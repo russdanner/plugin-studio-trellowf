@@ -2,7 +2,7 @@ import * as React from 'react';
 import { useEffect, useState } from 'react';
 import { Dispatch } from 'redux';
 import { useDispatch } from 'react-redux';
-import { Box, Button, List, ListItem, Typography } from '@mui/material';
+import { Box, Button, List, ListItem, Typography, Container, Stack } from '@mui/material';
 import { HashRouter, Link, Route, Switch } from 'react-router-dom';
 import GlobalState from '@craftercms/studio-ui/models/GlobalState';
 import {
@@ -92,11 +92,22 @@ function handlePreviewRequest(sandboxItem, { siteId, contentId, authoringBase, s
 
 function TrelloAppPage(props) {
   return (
-    <div style={{ textAlign: 'center', margin: '50px auto' }}>
-      <img src="/studio/static-assets/images/content_creation.svg" />
-      <h1>CrafterCMS ❤ Trello</h1>
-      <h3>{props.message}</h3>
-    </div>
+    <Container maxWidth="sm" sx={{ py: 6, px: 2 }}>
+      <Stack spacing={2} alignItems="center" textAlign="center">
+        <Box
+          component="img"
+          src="/studio/static-assets/images/content_creation.svg"
+          alt=""
+          sx={{ width: 'min(240px, 80%)', opacity: 0.95 }}
+        />
+        <Typography variant="h5" component="h1" fontWeight={600}>
+          CrafterCMS and Trello
+        </Typography>
+        <Typography variant="body1" color="text.secondary">
+          {props.message}
+        </Typography>
+      </Stack>
+    </Container>
   );
 }
 
@@ -138,11 +149,7 @@ function Preview(props) {
 }
 
 function Index() {
-  return (
-    <>
-      <TrelloAppPage message="OOPS! We don't recognize your request" />
-    </>
-  );
+  return <TrelloAppPage message="We don't recognize that URL. Open the board from the Tools panel or use a valid preview link." />;
 }
 
 function App() {

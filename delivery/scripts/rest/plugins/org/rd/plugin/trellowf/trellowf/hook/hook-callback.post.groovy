@@ -1,7 +1,5 @@
-@Grab(group='io.github.http-builder-ng', module='http-builder-ng-core', version='1.0.4', initClass=false)
-
-import groovyx.net.http.HttpBuilder
-import static groovyx.net.http.HttpBuilder.configure
+import java.net.HttpURLConnection
+import java.net.URL
 
 /**
  * This script assumes Studio is running on localhost and that
@@ -13,10 +11,18 @@ try{
     def apiUrl = "${studioServer}/studio/api/2/plugin/script/plugins/org/rd/plugin/trellowf/trellowf/cache/clear.json?siteId=${siteId}"
     def studioJwtToken = pluginConfig.getString("studioJwtToken")
 
-    HttpBuilder.configure { 
-        request.raw = apiUrl
-        request.headers['Authorization'] = "Bearer "+studioJwtToken 
-    }.get()
+    HttpURLConnection conn = (HttpURLConnection) new URL(apiUrl).openConnection()
+    conn.setRequestMethod('GET')
+    conn.setConnectTimeout(30000)
+    conn.setReadTimeout(60000)
+    conn.setRequestProperty('Authorization', "Bearer ${studioJwtToken}")
+
+    int code = conn.getResponseCode()
+    if (code >= HttpURLConnection.HTTP_BAD_REQUEST) {
+        def err = conn.getErrorStream() != null ? conn.getErrorStream().getText('UTF-8') : ''
+        logger.warn("Studio cache clear returned {}: {}", code, err)
+    }
+    conn.disconnect()
 
 }
 catch(err) {

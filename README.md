@@ -2,6 +2,20 @@
 
 Add a the ability to view and link to Trello boards in your Studio project
 
+## CrafterCMS 4.x Compatibility
+
+This plugin is modernized for CrafterCMS 4.x and uses the `@craftercms/studio-ui` 4.x SDK.
+It is intended for CrafterCMS `4.0` through `4.4`.
+
+## Build
+
+```bash
+cd src
+yarn install
+yarn workspace trello-board-components dist
+yarn workspace trello-app dist
+```
+
 # Installation
 
 Install the plugin via Studio's Plugin Management UI under `Site Tools` > `Plugin Management`.

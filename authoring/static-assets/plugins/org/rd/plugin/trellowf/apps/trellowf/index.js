@@ -1,9 +1,9 @@
 const React = craftercms.libs.React;
 const { useState, useRef, useEffect, useContext, useLayoutEffect } = craftercms.libs.React;
 const React__default = craftercms.libs.React && Object.prototype.hasOwnProperty.call(craftercms.libs.React, 'default') ? craftercms.libs.React['default'] : craftercms.libs.React;
-const EditRoundedIcon = craftercms.utils.constants.components.get('@mui/icons-material/EditRounded') && Object.prototype.hasOwnProperty.call(craftercms.utils.constants.components.get('@mui/icons-material/EditRounded'), 'default') ? craftercms.utils.constants.components.get('@mui/icons-material/EditRounded')['default'] : craftercms.utils.constants.components.get('@mui/icons-material/EditRounded');
+const LaunchRoundedIcon = craftercms.utils.constants.components.get('@mui/icons-material/LaunchRounded') && Object.prototype.hasOwnProperty.call(craftercms.utils.constants.components.get('@mui/icons-material/LaunchRounded'), 'default') ? craftercms.utils.constants.components.get('@mui/icons-material/LaunchRounded')['default'] : craftercms.utils.constants.components.get('@mui/icons-material/LaunchRounded');
 const RefreshRoundedIcon = craftercms.utils.constants.components.get('@mui/icons-material/RefreshRounded') && Object.prototype.hasOwnProperty.call(craftercms.utils.constants.components.get('@mui/icons-material/RefreshRounded'), 'default') ? craftercms.utils.constants.components.get('@mui/icons-material/RefreshRounded')['default'] : craftercms.utils.constants.components.get('@mui/icons-material/RefreshRounded');
-const { Typography, Link, Card, CardHeader, CardActions: CardActions$1, Badge, Dialog, DialogTitle, DialogContent, DialogActions, Button, Box, Fab, Paper, cardClasses, TextField } = craftercms.libs.MaterialUI;
+const { Stack, Typography, Divider, Box, Link, Card, CardHeader, CardActions: CardActions$1, Badge, Dialog, DialogTitle, DialogContent, DialogActions, Button, Paper, cardClasses, Tooltip, Fab, TextField } = craftercms.libs.MaterialUI;
 const { connect, Provider, useSelector, useDispatch } = craftercms.libs.ReactRedux;
 const ReactDOM = craftercms.libs.ReactDOM && Object.prototype.hasOwnProperty.call(craftercms.libs.ReactDOM, 'default') ? craftercms.libs.ReactDOM['default'] : craftercms.libs.ReactDOM;
 const { createCustomDocumentEventListener } = craftercms.utils.dom;
@@ -19,10 +19,9 @@ const ListItemText = craftercms.libs.MaterialUI.ListItemText && Object.prototype
 const ItemDisplay = craftercms.components.ItemDisplay && Object.prototype.hasOwnProperty.call(craftercms.components.ItemDisplay, 'default') ? craftercms.components.ItemDisplay['default'] : craftercms.components.ItemDisplay;
 const Menu = craftercms.libs.MaterialUI.Menu && Object.prototype.hasOwnProperty.call(craftercms.libs.MaterialUI.Menu, 'default') ? craftercms.libs.MaterialUI.Menu['default'] : craftercms.libs.MaterialUI.Menu;
 const MenuItem = craftercms.libs.MaterialUI.MenuItem && Object.prototype.hasOwnProperty.call(craftercms.libs.MaterialUI.MenuItem, 'default') ? craftercms.libs.MaterialUI.MenuItem['default'] : craftercms.libs.MaterialUI.MenuItem;
-const Divider = craftercms.libs.MaterialUI.Divider && Object.prototype.hasOwnProperty.call(craftercms.libs.MaterialUI.Divider, 'default') ? craftercms.libs.MaterialUI.Divider['default'] : craftercms.libs.MaterialUI.Divider;
+const Divider$1 = craftercms.libs.MaterialUI.Divider && Object.prototype.hasOwnProperty.call(craftercms.libs.MaterialUI.Divider, 'default') ? craftercms.libs.MaterialUI.Divider['default'] : craftercms.libs.MaterialUI.Divider;
 const MoreVertRoundedIcon = craftercms.utils.constants.components.get('@mui/icons-material/MoreVertRounded') && Object.prototype.hasOwnProperty.call(craftercms.utils.constants.components.get('@mui/icons-material/MoreVertRounded'), 'default') ? craftercms.utils.constants.components.get('@mui/icons-material/MoreVertRounded')['default'] : craftercms.utils.constants.components.get('@mui/icons-material/MoreVertRounded');
 const { createAction } = craftercms.libs.ReduxToolkit;
-const FormControl = craftercms.libs.MaterialUI.FormControl && Object.prototype.hasOwnProperty.call(craftercms.libs.MaterialUI.FormControl, 'default') ? craftercms.libs.MaterialUI.FormControl['default'] : craftercms.libs.MaterialUI.FormControl;
 const ToolsPanelListItemButton = craftercms.components.ToolsPanelListItemButton && Object.prototype.hasOwnProperty.call(craftercms.components.ToolsPanelListItemButton, 'default') ? craftercms.components.ToolsPanelListItemButton['default'] : craftercms.components.ToolsPanelListItemButton;
 
 /******************************************************************************
@@ -8986,25 +8985,43 @@ function useActiveSiteId() {
 }
 
 var dense = true;
+/** Long paths/URLs in list rows need this so flex layout does not overflow the dialog. */
+var listItemRowSx = { alignItems: 'flex-start', py: 0.5, minWidth: 0 };
+var listItemTextSx = { minWidth: 0, pr: 1 };
+var longTextSx = { wordBreak: 'break-all', overflowWrap: 'anywhere' };
 var CardDetails = function (_a) {
     var _b, _c;
     var card = _a.card, cardDetails = _a.cardDetails, onRemoveAttachment = _a.onRemoveAttachment;
     var handleRemoveAttachment = function (id) {
         onRemoveAttachment(id);
     };
-    return (React.createElement(React.Fragment, null,
-        React.createElement(Typography, { variant: "h6", component: "h4" }, "Description"),
-        React.createElement(Typography, { paragraph: true }, card.desc),
-        React.createElement(Typography, { variant: "h6", component: "h4" }, "Related Content"),
-        React.createElement(List, { dense: dense }, (_b = cardDetails.attachedContentItems) === null || _b === void 0 ? void 0 : _b.map(function (contentItem, contentIndex) { return (React.createElement(ListItem, { secondaryAction: React.createElement(IconButton, { edge: "end", "aria-label": "remove attachment", onClick: function () {
-                    handleRemoveAttachment(contentItem.path);
-                } },
-                React.createElement(ClearRoundedIcon, null)) },
-            React.createElement(ListItemText, { primary: React.createElement(ItemDisplay, { key: contentItem.path, item: contentItem, showNavigableAsLinks: false }), secondary: contentItem.path  }))); })),
-        React.createElement(Typography, { variant: "h6", component: "h4" }, "Related\u00A0Documents\u00A0&\u00A0Assets"),
-        React.createElement(List, { dense: dense }, (_c = cardDetails.attachedDocuments) === null || _c === void 0 ? void 0 : _c.map(function (document, docIndex) { return (React.createElement(ListItem, { secondaryAction: React.createElement(IconButton, { edge: "end", "aria-label": "remove attachment", onClick: handleRemoveAttachment },
-                React.createElement(ClearRoundedIcon, null)) },
-            React.createElement(ListItemText, { primary: React.createElement(Link, { href: document.url, target: "_new", variant: "body2" }, document.name), secondary: null }))); }))));
+    var contentItems = (_b = cardDetails.attachedContentItems) !== null && _b !== void 0 ? _b : [];
+    var documents = (_c = cardDetails.attachedDocuments) !== null && _c !== void 0 ? _c : [];
+    return (React.createElement(Stack, { spacing: 1.25, sx: { py: 0, px: 0, minWidth: 0, maxWidth: '100%' } },
+        React.createElement(Stack, { spacing: 0.35, sx: { minWidth: 0 } },
+            React.createElement(Typography, { variant: "caption", color: "text.secondary", sx: { fontWeight: 600, letterSpacing: 0.06, textTransform: 'uppercase' } }, "Description"),
+            React.createElement(Typography, { variant: "body2", color: "text.primary", sx: __assign({ whiteSpace: 'pre-wrap', lineHeight: 1.5 }, longTextSx) }, card.desc || '—')),
+        React.createElement(Divider, { flexItem: true, sx: { my: 0.25 } }),
+        React.createElement(Stack, { spacing: 0.5 },
+            React.createElement(Typography, { variant: "caption", color: "text.secondary", sx: { fontWeight: 600, letterSpacing: 0.06, textTransform: 'uppercase' } }, "Related content"),
+            contentItems.length === 0 ? (React.createElement(Typography, { variant: "body2", color: "text.secondary", sx: { py: 0.5 } }, "No linked content items.")) : (React.createElement(List, { dense: dense, disablePadding: true, sx: { bgcolor: 'action.hover', borderRadius: 1, minWidth: 0, overflowX: 'hidden' } }, contentItems.map(function (contentItem, contentIndex) {
+                var _a;
+                return (React.createElement(ListItem, { key: (_a = contentItem.path) !== null && _a !== void 0 ? _a : contentIndex, secondaryAction: React.createElement(IconButton, { edge: "end", "aria-label": "remove attachment", size: "small", onClick: function () {
+                            handleRemoveAttachment(contentItem.path);
+                        } },
+                        React.createElement(ClearRoundedIcon, { fontSize: "small" })), sx: listItemRowSx },
+                    React.createElement(ListItemText, { sx: listItemTextSx, primary: React.createElement(Box, { sx: __assign({ minWidth: 0, maxWidth: '100%' }, longTextSx) },
+                            React.createElement(ItemDisplay, { key: contentItem.path, item: contentItem, showNavigableAsLinks: false })), secondary: contentItem.path , primaryTypographyProps: { variant: 'body2' }, secondaryTypographyProps: { variant: 'caption', sx: longTextSx } })));
+            })))),
+        React.createElement(Divider, { flexItem: true, sx: { my: 0.25 } }),
+        React.createElement(Stack, { spacing: 0.5 },
+            React.createElement(Typography, { variant: "caption", color: "text.secondary", sx: { fontWeight: 600, letterSpacing: 0.06, textTransform: 'uppercase' } }, "Documents & assets"),
+            documents.length === 0 ? (React.createElement(Typography, { variant: "body2", color: "text.secondary", sx: { py: 0.5 } }, "No file attachments.")) : (React.createElement(List, { dense: dense, disablePadding: true, sx: { bgcolor: 'action.hover', borderRadius: 1, minWidth: 0, overflowX: 'hidden' } }, documents.map(function (document, docIndex) {
+                var _a, _b;
+                return (React.createElement(ListItem, { key: (_b = (_a = document.id) !== null && _a !== void 0 ? _a : document.url) !== null && _b !== void 0 ? _b : docIndex, secondaryAction: React.createElement(IconButton, { edge: "end", "aria-label": "remove attachment", size: "small", onClick: function () { return handleRemoveAttachment(document.url); } },
+                        React.createElement(ClearRoundedIcon, { fontSize: "small" })), sx: listItemRowSx },
+                    React.createElement(ListItemText, { sx: listItemTextSx, primary: React.createElement(Link, { href: document.url, target: "_blank", rel: "noopener noreferrer", variant: "body2", sx: __assign(__assign({}, longTextSx), { display: 'block', maxWidth: '100%', minWidth: 0 }) }, document.name), primaryTypographyProps: { variant: 'body2', component: 'div' } })));
+            }))))));
 };
 
 /*
@@ -9073,7 +9090,6 @@ var CardActions = function (_a) {
     var dispatch = useDispatch();
     var _c = React.useState(null), anchorEl = _c[0], setAnchorEl = _c[1];
     var open = Boolean(anchorEl);
-    var _d = React.useState(null); _d[0]; _d[1];
     var attachContent = function (contentName, siteId, cardId, contentId) {
         var serverAddress = window.location.protocol + '//' + window.location.hostname + ':' + window.location.port;
         var serviceUrl = "".concat(PLUGIN_SERVICE_BASE, "/card/attach-content.json?siteId=").concat(siteId, "&name=").concat(contentName, "&cardId=").concat(cardId, "&contentId=").concat(contentId, "&server=").concat(serverAddress);
@@ -9218,25 +9234,25 @@ var CardActions = function (_a) {
     return (React.createElement(React.Fragment, null,
         React.createElement(IconButton, { id: "long-button", "aria-label": "settings", "aria-controls": open ? 'long-menu' : undefined, "aria-expanded": open ? 'true' : undefined, "aria-haspopup": "true", onClick: handleClickActions },
             React.createElement(MoreVertRoundedIcon, null)),
-        React.createElement(Menu, { id: "long-menu", anchorEl: anchorEl, open: open, onClose: handleCardActionsClose, MenuListProps: {
+        React.createElement(Menu, { id: "long-menu", anchorEl: anchorEl, open: open, onClose: handleCardActionsClose, PaperProps: {
+                sx: { maxHeight: 360, minWidth: 220 }
+            }, MenuListProps: {
                 'aria-labelledby': 'long-button'
             } },
-            ' ',
             React.createElement(MenuItem, { key: "createPage", onClick: handleCreatePage },
                 React.createElement(Typography, null, "New Page")),
             React.createElement(MenuItem, { key: "createComponent", onClick: handleCreateComponent },
                 React.createElement(Typography, null, "New Component")),
-            React.createElement(MenuItem, { key: "exustubgContent", onClick: handleAttachExistingContent },
+            React.createElement(MenuItem, { key: "attachExistingContent", onClick: handleAttachExistingContent },
                 React.createElement(Typography, null, "Existing Content")),
-            ' ',
-            React.createElement(Divider, null),
+            React.createElement(Divider$1, null),
             React.createElement(MenuItem, { key: "handleRequestReviewOfContent", onClick: handleRequestReviewOfContent, style: { display: hasItemsForReview ? 'block' : 'none' } },
                 React.createElement(Typography, null, "Request Review")),
             React.createElement(MenuItem, { key: "rejectContent", onClick: handleRejectContent, style: { display: hasItemsInReview ? 'block' : 'none' } },
                 React.createElement(Typography, null, "Reject Submission")),
             React.createElement(MenuItem, { key: "publishContent", onClick: handlePublishContent, style: { display: hasItemsForPublish ? 'block' : 'none' } },
                 React.createElement(Typography, null, "Publish")),
-            React.createElement(Divider, { style: { display: hasItems ? 'block' : 'none' } }),
+            React.createElement(Divider$1, { style: { display: hasItems ? 'block' : 'none' } }),
             React.createElement(MenuItem, { key: "deleteCard", onClick: handleDeleteCard },
                 React.createElement(Typography, null, "Close Card")),
             React.createElement(MenuItem, { key: "openInTrello" },
@@ -9244,6 +9260,45 @@ var CardActions = function (_a) {
                     React.createElement(Link, { href: card.url, target: "new" }, "Open Card in Trello"))))));
 };
 
+/**
+ * Trello `cover.color` is often a named token (e.g. `blue`). MUI `getContrastText` / color
+ * utilities only accept #hex, rgb(), hsl(), etc. — named CSS colors throw minified error #9.
+ */
+var TRELLO_COVER_NAMED_HEX = {
+    black: '#000000',
+    blue: '#0079bf',
+    green: '#61bd4f',
+    lime: '#51e898',
+    orange: '#ff9f1a',
+    pink: '#ff78cb',
+    purple: '#c377e0',
+    red: '#eb5a46',
+    sky: '#00c2e0',
+    yellow: '#f2d600'
+};
+/** Color string safe for `theme.palette.getContrastText` (hex / rgb / hsl only). */
+function trelloCoverColorToMuiColor(color) {
+    if (color == null || typeof color !== 'string')
+        return undefined;
+    var t = color.trim();
+    if (!t)
+        return undefined;
+    if (t.startsWith('#'))
+        return t;
+    if (/^rgba?\(/i.test(t))
+        return t;
+    if (/^hsla?\(/i.test(t))
+        return t;
+    var mapped = TRELLO_COVER_NAMED_HEX[t.toLowerCase()];
+    if (mapped)
+        return mapped;
+    return undefined;
+}
+/** Resolved color for borders/backgrounds; falls back to raw only when truthy (CSS accepts named colors). */
+function trelloCoverColorForCss(color) {
+    var _a;
+    return (_a = trelloCoverColorToMuiColor(color)) !== null && _a !== void 0 ? _a : ((color === null || color === void 0 ? void 0 : color.trim()) || undefined);
+}
 var BoardCard = function (_a) {
     var card = _a.card;
     var PLUGIN_SERVICE_BASE = '/studio/api/2/plugin/script/plugins/org/rd/plugin/trellowf/trellowf';
@@ -9344,20 +9399,63 @@ var BoardCard = function (_a) {
         });
     };
     return (React.createElement(React.Fragment, null,
-        React.createElement(Card, { elevation: 3, sx: { borderTop: card.cover.color ? "10px solid ".concat(card.cover.color) : "" } },
-            React.createElement(CardHeader, { action: React.createElement(CardActions, { card: card, cardDetails: cardDetailsData, onMenuOpen: loadCardDetailsData }), title: card.name, titleTypographyProps: { variant: 'body1' }, onClick: function (e) {
+        React.createElement(Card, { elevation: 0, sx: function (theme) {
+                var _a;
+                return ({
+                    borderRadius: 2,
+                    border: "1px solid ".concat(theme.palette.divider),
+                    borderTop: ((_a = card.cover) === null || _a === void 0 ? void 0 : _a.color) ? "4px solid ".concat(trelloCoverColorForCss(card.cover.color)) : undefined,
+                    boxShadow: theme.shadows[1],
+                    transition: theme.transitions.create(['box-shadow', 'border-color'], {
+                        duration: theme.transitions.duration.short
+                    }),
+                    '&:hover': {
+                        boxShadow: theme.shadows[3],
+                        borderColor: 'action.hover'
+                    }
+                });
+            } },
+            React.createElement(CardHeader, { action: React.createElement(CardActions, { card: card, cardDetails: cardDetailsData, onMenuOpen: loadCardDetailsData }), title: card.name, titleTypographyProps: { variant: 'body2', fontWeight: 600 }, sx: { py: 1, cursor: 'pointer', '& .MuiCardHeader-action': { alignSelf: 'center', m: 0 } }, onClick: function (e) {
                     handleCardClick(e);
                 } }),
             card.badges.attachments > 0 && (React.createElement(CardActions$1, { disableSpacing: true, onClick: handleShowMoreClick },
                 React.createElement(IconButton, { size: "small", "aria-label": "cart" },
                     React.createElement(Badge, { badgeContent: card.badges.attachments, color: "primary" },
                         React.createElement(AttachmentRoundedIcon, null)))))),
-        React.createElement(Dialog, { open: detailsOpen, "aria-describedby": "alert-dialog-slide-description" },
-            React.createElement(DialogTitle, { sx: { minWidth: '500px', backgroundColor: card.cover.color ? "".concat(card.cover.color) : "" } }, card.name),
-            React.createElement(DialogContent, null,
+        React.createElement(Dialog, { open: detailsOpen, onClose: handleCardCloseClick, fullWidth: true, maxWidth: "sm", scroll: "paper", "aria-labelledby": "trello-card-details-title", PaperProps: {
+                sx: { borderRadius: 2, maxWidth: '100%', overflow: 'hidden' }
+            } },
+            React.createElement(DialogTitle, { id: "trello-card-details-title", sx: function (theme) {
+                    var _a;
+                    var cover = trelloCoverColorToMuiColor((_a = card.cover) === null || _a === void 0 ? void 0 : _a.color);
+                    if (cover) {
+                        return {
+                            py: 1.5,
+                            pr: 5,
+                            backgroundColor: cover,
+                            color: theme.palette.getContrastText(cover),
+                            borderBottom: "1px solid ".concat(theme.palette.divider)
+                        };
+                    }
+                    return {
+                        py: 1.5,
+                        pr: 5,
+                        borderBottom: "1px solid ".concat(theme.palette.divider)
+                    };
+                } },
+                React.createElement(Typography, { component: "span", variant: "subtitle1", fontWeight: 600, sx: { color: 'inherit', wordBreak: 'break-word', overflowWrap: 'anywhere' } }, card.name)),
+            React.createElement(DialogContent, { dividers: true, sx: {
+                    overflowY: 'auto',
+                    overflowX: 'hidden',
+                    maxHeight: { xs: 'min(72vh, 560px)', sm: 'min(65vh, 520px)' },
+                    scrollbarWidth: 'thin',
+                    px: 2,
+                    py: 1.5,
+                    minWidth: 0
+                } },
                 React.createElement(CardDetails, { card: card, cardDetails: cardDetailsData, onRemoveAttachment: handleRemoveAttachment })),
-            React.createElement(DialogActions, null,
-                React.createElement(Button, { onClick: handleCardCloseClick }, "Close")))));
+            React.createElement(DialogActions, { sx: { px: 2, py: 1.5, justifyContent: 'flex-end' } },
+                React.createElement(Button, { onClick: handleCardCloseClick, variant: "contained", color: "primary", size: "medium" }, "Close")))));
 };
 
 var Board = function (_a) {
@@ -9519,56 +9617,141 @@ var Board = function (_a) {
             clearInterval(intervalRef);
         };
     }, []);
-    return (React.createElement(React.Fragment, null,
+    return (React.createElement(Box, { sx: function (theme) {
+            var _a, _b;
+            return (__assign({ position: 'relative', display: 'flex', flexDirection: 'column', flex: 1, alignSelf: 'stretch', width: '100%', minWidth: 0, minHeight: '100%', height: '100%', boxSizing: 'border-box', 
+                // Keep inside the dialog — no negative margin (avoids harsh right/bottom edge against chrome)
+                margin: 0, paddingTop: theme.spacing(2.5), paddingLeft: theme.spacing(2.5), paddingRight: theme.spacing(2), paddingBottom: theme.spacing(2) }, (((_b = (_a = state.board) === null || _a === void 0 ? void 0 : _a.prefs) === null || _b === void 0 ? void 0 : _b.backgroundImage)
+                ? {
+                    // Photo only — columns provide their own readable surfaces
+                    backgroundImage: "url(".concat(state.board.prefs.backgroundImage, ")"),
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center',
+                    backgroundRepeat: 'no-repeat',
+                    backgroundAttachment: 'local'
+                }
+                : {
+                    bgcolor: 'background.default'
+                })));
+        } },
         React.createElement(DragDropContext, { onDragEnd: function (result) { return onDragEnd(result); } },
             React.createElement(Box, { sx: {
-                    backgroundImage: state.board ? "url(".concat(state.board.prefs.backgroundImage, ")") : null,
-                    flexDirection: 'row',
                     position: 'relative',
-                    width: '300%;',
-                    height: '500%'
+                    display: 'flex',
+                    flexDirection: 'column',
+                    flex: 1,
+                    minHeight: 0,
+                    width: '100%',
+                    overflow: 'hidden'
                 } },
                 error && React.createElement(ApiResponseErrorState, { error: error }),
-                state.board && (React.createElement(React.Fragment, null,
-                    React.createElement(Fab, { onClick: loadBoardData, href: state.board.url, target: "new", "aria-label": "Open Board in Trello", sx: { position: 'fixed', bottom: 60, right: 50 }, color: "info" },
-                        React.createElement(EditRoundedIcon, null)),
-                    React.createElement(Fab, { onClick: refreshBoard, "aria-label": "Refresh Board", sx: { position: 'fixed', bottom: 60, right: 150 }, color: "info" },
-                        React.createElement(RefreshRoundedIcon, null)))),
-                state.lists &&
+                React.createElement(Box, { sx: {
+                        display: 'flex',
+                        flexDirection: 'row',
+                        flexWrap: 'nowrap',
+                        alignItems: 'stretch',
+                        gap: 1.5,
+                        minWidth: 0,
+                        flex: 1,
+                        minHeight: 0,
+                        overflowX: 'auto',
+                        overflowY: 'hidden',
+                        scrollbarWidth: 'thin',
+                        WebkitOverflowScrolling: 'touch',
+                        '&::-webkit-scrollbar': { height: 6 },
+                        '&::-webkit-scrollbar-thumb': {
+                            borderRadius: 6,
+                            backgroundColor: 'action.selected'
+                        }
+                    } }, state.lists &&
                     state.lists.map(function (list) {
-                        return (React.createElement(Paper, { elevation: 1, style: {}, sx: function (theme) { return ({
-                                width: '280px',
-                                display: 'inline-table',
-                                margin: '5px',
-                                p: 1,
-                                bgcolor: theme.palette.mode === 'dark' ? 'grey' : 'grey.A200'
+                        return (React.createElement(Paper, { key: list.id, elevation: 0, sx: function (theme) { return ({
+                                flex: '1 1 200px',
+                                minWidth: 176,
+                                maxWidth: 300,
+                                maxHeight: 'min(70vh, 640px)',
+                                minHeight: 0,
+                                display: 'flex',
+                                flexDirection: 'column',
+                                p: 1.25,
+                                pt: 1,
+                                borderRadius: 2,
+                                border: "1px solid ".concat(theme.palette.divider),
+                                bgcolor: theme.palette.mode === 'dark' ? 'rgba(18, 18, 18, 0.94)' : 'rgba(245, 245, 245, 0.96)',
+                                boxShadow: theme.shadows[1]
                             }); } },
-                            React.createElement(Typography, { variant: "h6", component: "h2", sx: { mb: 1 } }, list.name),
-                            React.createElement(ConnectedDroppable, { droppableId: list.id, key: list.id }, function (provided, snapshot) {
-                                var _a;
-                                return (React.createElement(Box, __assign({ sx: (_a = {}, _a[".".concat(cardClasses.root, ":not(:last-child)")] = { mb: 1 }, _a) }, provided.droppableProps, { ref: provided.innerRef }),
+                            React.createElement(Typography, { variant: "subtitle2", component: "h2", sx: { mb: 0.75, fontWeight: 600, letterSpacing: 0.02, flexShrink: 0 } }, list.name),
+                            React.createElement(ConnectedDroppable, { droppableId: list.id }, function (provided, snapshot) {
+                                return (React.createElement(Box, __assign({ sx: function (theme) {
+                                        var _a;
+                                        return (_a = {
+                                                flex: 1,
+                                                minHeight: 0,
+                                                display: 'flex',
+                                                flexDirection: 'column'
+                                            },
+                                            _a[".".concat(cardClasses.root, ":not(:last-child)")] = { mb: 1 },
+                                            _a.overflowY = 'auto',
+                                            _a.overflowX = 'hidden',
+                                            _a.pr = 0.5,
+                                            _a.scrollbarWidth = 'thin',
+                                            _a['&::-webkit-scrollbar'] = { width: 6 },
+                                            _a['&::-webkit-scrollbar-thumb'] = {
+                                                borderRadius: 8,
+                                                backgroundColor: theme.palette.mode === 'dark'
+                                                    ? theme.palette.grey[700]
+                                                    : theme.palette.grey[400]
+                                            },
+                                            _a);
+                                    } }, provided.droppableProps, { ref: provided.innerRef }),
                                     list.cards &&
                                         Object.values(list.cards).map(function (card, cardIndex) {
                                             return (React.createElement(PublicDraggable, { key: card.id, draggableId: card.id, index: cardIndex }, function (provided, snapshot) {
                                                 return (React.createElement("div", __assign({ ref: provided.innerRef }, provided.draggableProps, provided.dragHandleProps),
-                                                    React.createElement("div", { style: { padding: '5px' } },
+                                                    React.createElement(Box, { sx: { py: 0.25 } },
                                                         React.createElement(BoardCard, { card: card })),
                                                     provided.placeholder));
                                             }));
                                         }),
-                                    React.createElement("div", { style: { height: snapshot.isDraggingOver ? '120px' : '80px' } }, "\u00A0"),
-                                    React.createElement(Button, { size: "small", "aria-label": "add card", onClick: function () {
-                                            handleAddCardToList(list.id);
-                                        } }, "Add a Card")));
-                            })));
-                    }))),
-        React.createElement(Dialog, { open: createCardOpen, "aria-describedby": "alert-dialog-slide-description" },
-            React.createElement(DialogTitle, null, "Create Card"),
+                                    React.createElement(Box, { sx: { minHeight: snapshot.isDraggingOver ? 48 : 12, flexShrink: 0 }, "aria-hidden": true })));
+                            }),
+                            React.createElement(Button, { size: "small", variant: "text", "aria-label": "add card", onClick: function () {
+                                    handleAddCardToList(list.id);
+                                }, sx: function (theme) { return ({
+                                    flexShrink: 0,
+                                    alignSelf: 'stretch',
+                                    mt: 'auto',
+                                    py: 0.75,
+                                    borderTop: "1px solid ".concat(theme.palette.divider),
+                                    borderRadius: 0,
+                                    justifyContent: 'flex-start',
+                                    fontWeight: 600
+                                }); } }, "Add card")));
+                    })))),
+        state.board && (React.createElement(React.Fragment, null,
+            React.createElement(Tooltip, { title: "Open in Trello" },
+                React.createElement(Fab, { component: "a", href: state.board.url, target: "_blank", rel: "noopener noreferrer", "aria-label": "Open board in Trello", size: "medium", sx: function (theme) { return ({
+                        position: 'fixed',
+                        bottom: 24,
+                        right: 24,
+                        zIndex: theme.zIndex.modal + 2
+                    }); }, color: "primary" },
+                    React.createElement(LaunchRoundedIcon, null))),
+            React.createElement(Tooltip, { title: "Refresh from server" },
+                React.createElement(Fab, { onClick: refreshBoard, "aria-label": "Refresh board", size: "medium", sx: function (theme) { return ({
+                        position: 'fixed',
+                        bottom: 96,
+                        right: 24,
+                        zIndex: theme.zIndex.modal + 2
+                    }); }, color: "secondary" },
+                    React.createElement(RefreshRoundedIcon, null))))),
+        React.createElement(Dialog, { open: createCardOpen, onClose: handleAddCardToListCancel, fullWidth: true, maxWidth: "sm", "aria-describedby": "trello-create-card-description" },
+            React.createElement(DialogTitle, null, "New card"),
             React.createElement(DialogContent, null,
-                React.createElement(FormControl, { margin: "normal", fullWidth: true },
-                    React.createElement(TextField, { defaultValue: "New Card", onChange: handleTitleChange, id: "outlined-basic", label: "Title", variant: "outlined" })),
-                React.createElement(FormControl, { margin: "normal", fullWidth: true },
-                    React.createElement(TextField, { defaultValue: "A description", onChange: handleDescriptionChange, id: "outlined-basic", label: "Description", variant: "outlined" }))),
+                React.createElement(Typography, { id: "trello-create-card-description", variant: "body2", color: "text.secondary", sx: { mb: 2 } }, "Add a card to the selected list."),
+                React.createElement(Stack, { spacing: 2 },
+                    React.createElement(TextField, { defaultValue: "New Card", onChange: handleTitleChange, id: "create-card-title", label: "Title", variant: "outlined", fullWidth: true }),
+                    React.createElement(TextField, { defaultValue: "A description", onChange: handleDescriptionChange, id: "create-card-description", label: "Description", variant: "outlined", fullWidth: true, multiline: true, minRows: 2 }))),
             React.createElement(DialogActions, null,
                 React.createElement(Button, { onClick: handleAddCardToListCancel }, "Cancel"),
                 React.createElement(Button, { onClick: handleCreateCard }, "Create")))));

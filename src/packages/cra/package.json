@@ -5,7 +5,7 @@
   "proxy": "http://localhost:8080",
   "dependencies": {
     "@craco/craco": "^6.4.3",
-    "@craftercms/studio-ui": "^1.0.0-rc.3",
+    "@craftercms/studio-ui": "^4.3.0",
     "@emotion/css": "^11.5.0",
     "@emotion/react": "^11.5.0",
     "@emotion/styled": "^11.3.0",

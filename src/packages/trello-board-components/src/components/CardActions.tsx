@@ -51,8 +51,6 @@ const CardActions = ({ card, cardDetails, onMenuOpen }: CardActionsProps) => {
 
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
-  const [attachAnchorEl, setAttachAnchorEl] = React.useState<null | HTMLElement>(null);
-  const attachOpen = Boolean(attachAnchorEl);
 
   const attachContent = (contentName, siteId, cardId, contentId) => {
     const serverAddress = window.location.protocol + '//' + window.location.hostname + ':' + window.location.port;
@@ -67,11 +65,6 @@ const CardActions = ({ card, cardDetails, onMenuOpen }: CardActionsProps) => {
 
   const handleCardActionsClose = () => {
     setAnchorEl(null);
-  };
-
-  const handleCardAttachActionsClose = () => {
-    setAnchorEl(null);
-    setAttachAnchorEl(null);
   };
 
   const handleCreatePage = () => {
@@ -234,10 +227,6 @@ const CardActions = ({ card, cardDetails, onMenuOpen }: CardActionsProps) => {
     setAnchorEl(event.currentTarget);
   };
 
-  const handleClickAttactActions = (event: React.MouseEvent<HTMLElement>) => {
-    setAttachAnchorEl(event.currentTarget);
-  };
-
   const handleDeleteCard = () => {
     let serviceUrl = `${PLUGIN_SERVICE_BASE}/card/delete.json?siteId=${siteId}&cardId=${card.id}`;
 
@@ -287,39 +276,22 @@ const CardActions = ({ card, cardDetails, onMenuOpen }: CardActionsProps) => {
         anchorEl={anchorEl}
         open={open}
         onClose={handleCardActionsClose}
+        PaperProps={{
+          sx: { maxHeight: 360, minWidth: 220 }
+        }}
         MenuListProps={{
           'aria-labelledby': 'long-button'
         }}
       >
-        {/*        <MenuItem onClick={handleClickAttactActions}>
-          <Typography>Attach Content to Card</Typography>
-
-          <Menu
-            id="attach-menu"
-            anchorEl={attachAnchorEl}
-            open={attachOpen}
-            onClose={handleCardAttachActionsClose}
-            MenuListProps={{
-              'aria-labelledby': 'long-button'
-            }}
-          >
-*/}{' '}
         <MenuItem key="createPage" onClick={handleCreatePage}>
           <Typography>New Page</Typography>
         </MenuItem>
         <MenuItem key="createComponent" onClick={handleCreateComponent}>
           <Typography>New Component</Typography>
         </MenuItem>
-        <MenuItem key="exustubgContent" onClick={handleAttachExistingContent}>
+        <MenuItem key="attachExistingContent" onClick={handleAttachExistingContent}>
           <Typography>Existing Content</Typography>
         </MenuItem>
-        {/*        Can't reliably listen for upload events that we generate so disabling for now
-        <MenuItem key="uploadAsset" onClick={handleUploadAsset}>
-          <Typography>Upload Asset(s)</Typography>
-        </MenuItem>
-*/}{' '}
-        {/*          </Menu>
-        </MenuItem>*/}
         <Divider />
         <MenuItem
           key="handleRequestReviewOfContent"

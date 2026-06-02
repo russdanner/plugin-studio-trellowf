@@ -1,7 +1,5 @@
 import * as React from 'react';
 import { useEffect, useState } from 'react';
-import { Dispatch } from 'redux';
-import { useDispatch } from 'react-redux';
 import {
   Box,
   Button,
@@ -11,41 +9,23 @@ import {
   Dialog,
   DialogActions,
   DialogContent,
-  DialogContentText,
   DialogTitle,
-  TextField
+  TextField,
+  Paper,
+  Container,
+  Stack
 } from '@mui/material';
-import { HashRouter, Link, Route, Switch } from 'react-router-dom';
-import GlobalState from '@craftercms/studio-ui/models/GlobalState';
-import {
-  blockUI,
-  showSystemNotification,
-  showEditItemSuccessNotification,
-  unblockUI
-} from '@craftercms/studio-ui/state/actions/system';
 
-import IconButton, { IconButtonProps } from '@mui/material/IconButton';
+import IconButton from '@mui/material/IconButton';
 import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
-import AddRoundedIcon from '@mui/icons-material/AddRounded';
 
 import ListItemAvatar from '@mui/material/ListItemAvatar';
-import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import Avatar from '@mui/material/Avatar';
 import PhishingRoundedIcon from '@mui/icons-material/PhishingRounded';
 
-import { batchActions } from '@craftercms/studio-ui/state/actions/misc';
-import { useSelection } from '@craftercms/studio-ui/hooks/useSelection';
-
-import { reloadDetailedItem } from '@craftercms/studio-ui/state/actions/content';
-import { showEditDialog, showPreviewDialog } from '@craftercms/studio-ui/state/actions/dialogs';
-import { isImage } from '@craftercms/studio-ui/utils/content';
-//import { isPreviewable, isVideo } from '@craftercms/studio-ui/components/PathNavigator/utils';
-import { fetchSandboxItem } from '@craftercms/studio-ui/services/content';
-
 import useActiveSiteId from '@craftercms/studio-ui/hooks/useActiveSiteId';
 import { get } from '@craftercms/studio-ui/utils/ajax';
-import { ApiResponse, ApiResponseErrorState } from '@craftercms/studio-ui';
 
 export interface HookConsoleProps {}
 
@@ -98,16 +78,11 @@ const HookConsole = ({}: HookConsoleProps) => {
     deleteHook(id);
   };
 
-  const handleNewHook = () => {
-    setAddHookOpen(true);
-  };
-
   const handleCloseDialog = () => {
     setAddHookOpen(false);
   };
 
-  const handleSubmitAddHook = (id) => {
-    const description = document.getElementById('hook-description');
+  const handleSubmitAddHook = () => {
     alert('This operation is not supported at this time. Hooks are automatically added for each board.');
     setAddHookOpen(false);
   };
@@ -118,46 +93,73 @@ const HookConsole = ({}: HookConsoleProps) => {
 
   return (
     <>
-      <div style={{ textAlign: 'center', margin: '50px auto' }}>
-        <img style={{ width: '300px' }} src="/studio/static-assets/images/content_creation.svg" />
-        <h1>CrafterCMS ❤ Trello</h1>
-        <List>
-          {hooks.items &&
-            Object.values(hooks.items).map((hook, hookIndex) => {
-              return (
-                <ListItem
-                  secondaryAction={
-                    <IconButton
-                      edge="end"
-                      aria-label="delete"
-                      onClick={() => {
-                        handleDeleteHook(hook.id);
-                      }}
+      <Container maxWidth="md" sx={{ py: 3, px: 2 }}>
+        <Stack spacing={3} alignItems="center" textAlign="center">
+          <Box
+            component="img"
+            sx={{ width: 'min(280px, 100%)', maxHeight: 160, objectFit: 'contain' }}
+            src="/studio/static-assets/images/content_creation.svg"
+            alt=""
+          />
+          <Stack spacing={0.5}>
+            <Typography variant="h5" component="h1" fontWeight={600}>
+              Trello webhooks
+            </Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 520 }}>
+              Hooks registered for this site. Delete a hook to stop delivery callbacks.
+            </Typography>
+          </Stack>
+          <Paper
+            variant="outlined"
+            sx={{
+              width: '100%',
+              borderRadius: 2,
+              overflow: 'hidden',
+              textAlign: 'left'
+            }}
+          >
+            <List dense disablePadding sx={{ maxHeight: 'min(60vh, 480px)', overflowY: 'auto', scrollbarWidth: 'thin' }}>
+              {hooks.items &&
+                Object.values(hooks.items).map((hook, hookIndex) => {
+                  return (
+                    <ListItem
+                      key={hook.id}
+                      divider
+                      secondaryAction={
+                        <IconButton
+                          edge="end"
+                          aria-label="delete"
+                          onClick={() => {
+                            handleDeleteHook(hook.id);
+                          }}
+                        >
+                          <DeleteOutlineRoundedIcon />
+                        </IconButton>
+                      }
                     >
-                      <DeleteOutlineRoundedIcon />
-                    </IconButton>
-                  }
-                >
-                  <ListItemAvatar>
-                    <Avatar color="blue">
-                      <PhishingRoundedIcon />
-                    </Avatar>
-                  </ListItemAvatar>
-                  <ListItemText primary={hook.description} secondary={hook.callbackURL} />
-                </ListItem>
-              );
-            })}
-        </List>
-        {/*        <IconButton edge="start" aria-label="new" onClick={handleNewHook}>
-          <AddRoundedIcon />
-        </IconButton>
-*/}{' '}
-      </div>
+                      <ListItemAvatar>
+                        <Avatar sx={{ bgcolor: 'primary.main', width: 36, height: 36 }}>
+                          <PhishingRoundedIcon fontSize="small" />
+                        </Avatar>
+                      </ListItemAvatar>
+                      <ListItemText
+                        primary={hook.description}
+                        secondary={hook.callbackURL}
+                        primaryTypographyProps={{ variant: 'body2', fontWeight: 500 }}
+                        secondaryTypographyProps={{ variant: 'caption', sx: { wordBreak: 'break-all' } }}
+                      />
+                    </ListItem>
+                  );
+                })}
+            </List>
+          </Paper>
+        </Stack>
+      </Container>
 
-      <Dialog open={addHookOpen} aria-describedby="alert-dialog-slide-description">
+      <Dialog open={addHookOpen} onClose={handleCloseDialog} fullWidth maxWidth="sm">
         <DialogTitle>Add Hook</DialogTitle>
         <DialogContent>
-          <TextField id="hook-description" label="Hook Description" variant="outlined" />
+          <TextField id="hook-description" label="Hook Description" variant="outlined" fullWidth margin="normal" />
         </DialogContent>
         <DialogActions>
           <Button onClick={handleCloseDialog}>Cancel</Button>

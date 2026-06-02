@@ -7,14 +7,11 @@ import {
   Card,
   CardHeader,
   CardActions,
-  CardContent,
   Typography,
-  cardClasses,
   Button,
   Dialog,
   DialogActions,
   DialogContent,
-  DialogContentText,
   DialogTitle,
   Badge
 } from '@mui/material';
@@ -33,6 +30,41 @@ import BoardCardActions from './CardActions';
 
 export interface BoardCardProps {
   card: CardRecord;
+}
+
+/**
+ * Trello `cover.color` is often a named token (e.g. `blue`). MUI `getContrastText` / color
+ * utilities only accept #hex, rgb(), hsl(), etc. — named CSS colors throw minified error #9.
+ */
+const TRELLO_COVER_NAMED_HEX: Record<string, string> = {
+  black: '#000000',
+  blue: '#0079bf',
+  green: '#61bd4f',
+  lime: '#51e898',
+  orange: '#ff9f1a',
+  pink: '#ff78cb',
+  purple: '#c377e0',
+  red: '#eb5a46',
+  sky: '#00c2e0',
+  yellow: '#f2d600'
+};
+
+/** Color string safe for `theme.palette.getContrastText` (hex / rgb / hsl only). */
+function trelloCoverColorToMuiColor(color: string | undefined | null): string | undefined {
+  if (color == null || typeof color !== 'string') return undefined;
+  const t = color.trim();
+  if (!t) return undefined;
+  if (t.startsWith('#')) return t;
+  if (/^rgba?\(/i.test(t)) return t;
+  if (/^hsla?\(/i.test(t)) return t;
+  const mapped = TRELLO_COVER_NAMED_HEX[t.toLowerCase()];
+  if (mapped) return mapped;
+  return undefined;
+}
+
+/** Resolved color for borders/backgrounds; falls back to raw only when truthy (CSS accepts named colors). */
+function trelloCoverColorForCss(color: string | undefined | null): string | undefined {
+  return trelloCoverColorToMuiColor(color) ?? (color?.trim() || undefined);
 }
 
 const BoardCard = ({ card }: BoardCardProps) => {
@@ -151,11 +183,27 @@ const BoardCard = ({ card }: BoardCardProps) => {
 
   return (
     <>
-      <Card elevation={3} sx={{ borderTop: card.cover.color ? `10px solid ${card.cover.color}` : `` }}>
+      <Card
+        elevation={0}
+        sx={(theme) => ({
+          borderRadius: 2,
+          border: `1px solid ${theme.palette.divider}`,
+          borderTop: card.cover?.color ? `4px solid ${trelloCoverColorForCss(card.cover.color)}` : undefined,
+          boxShadow: theme.shadows[1],
+          transition: theme.transitions.create(['box-shadow', 'border-color'], {
+            duration: theme.transitions.duration.short
+          }),
+          '&:hover': {
+            boxShadow: theme.shadows[3],
+            borderColor: 'action.hover'
+          }
+        })}
+      >
         <CardHeader
           action={<BoardCardActions card={card} cardDetails={cardDetailsData} onMenuOpen={loadCardDetailsData} />}
           title={card.name}
-          titleTypographyProps={{ variant: 'body1' }}
+          titleTypographyProps={{ variant: 'body2', fontWeight: 600 }}
+          sx={{ py: 1, cursor: 'pointer', '& .MuiCardHeader-action': { alignSelf: 'center', m: 0 } }}
           onClick={(e) => {
             handleCardClick(e);
           }}
@@ -171,15 +219,64 @@ const BoardCard = ({ card }: BoardCardProps) => {
         )}
       </Card>
 
-      <Dialog open={detailsOpen} aria-describedby="alert-dialog-slide-description">
-        <DialogTitle sx={{ minWidth: '500px', backgroundColor: card.cover.color ? `${card.cover.color}` : `` }}>
-          {card.name}
+      <Dialog
+        open={detailsOpen}
+        onClose={handleCardCloseClick}
+        fullWidth
+        maxWidth="sm"
+        scroll="paper"
+        aria-labelledby="trello-card-details-title"
+        PaperProps={{
+          sx: { borderRadius: 2, maxWidth: '100%', overflow: 'hidden' }
+        }}
+      >
+        <DialogTitle
+          id="trello-card-details-title"
+          sx={(theme) => {
+            const cover = trelloCoverColorToMuiColor(card.cover?.color);
+            if (cover) {
+              return {
+                py: 1.5,
+                pr: 5,
+                backgroundColor: cover,
+                color: theme.palette.getContrastText(cover),
+                borderBottom: `1px solid ${theme.palette.divider}`
+              };
+            }
+            return {
+              py: 1.5,
+              pr: 5,
+              borderBottom: `1px solid ${theme.palette.divider}`
+            };
+          }}
+        >
+          <Typography
+            component="span"
+            variant="subtitle1"
+            fontWeight={600}
+            sx={{ color: 'inherit', wordBreak: 'break-word', overflowWrap: 'anywhere' }}
+          >
+            {card.name}
+          </Typography>
         </DialogTitle>
-        <DialogContent>
+        <DialogContent
+          dividers
+          sx={{
+            overflowY: 'auto',
+            overflowX: 'hidden',
+            maxHeight: { xs: 'min(72vh, 560px)', sm: 'min(65vh, 520px)' },
+            scrollbarWidth: 'thin',
+            px: 2,
+            py: 1.5,
+            minWidth: 0
+          }}
+        >
           <CardDetails card={card} cardDetails={cardDetailsData} onRemoveAttachment={handleRemoveAttachment} />
         </DialogContent>
-        <DialogActions>
-          <Button onClick={handleCardCloseClick}>Close</Button>
+        <DialogActions sx={{ px: 2, py: 1.5, justifyContent: 'flex-end' }}>
+          <Button onClick={handleCardCloseClick} variant="contained" color="primary" size="medium">
+            Close
+          </Button>
         </DialogActions>
       </Dialog>
     </>

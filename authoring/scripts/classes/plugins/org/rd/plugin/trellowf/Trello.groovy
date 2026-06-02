@@ -1,14 +1,14 @@
 package plugins.org.rd.plugin.trellowf
 
-@Grab(group='io.github.http-builder-ng', module='http-builder-ng-core', version='1.0.4', initClass=false)
-
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 
+import groovy.json.JsonBuilder
 import groovy.json.JsonSlurper
-import groovyx.net.http.HttpBuilder
 
-import static groovyx.net.http.HttpBuilder.configure
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
 
 /**
  * API service wrapper for Trello
@@ -240,13 +240,7 @@ public class Trello {
      */
     def trelloPut(url, payload) {
         def apiUrl = createTelloApiUrl(url)
-        def result = HttpBuilder.configure { 
-            request.raw = apiUrl
-            request.contentType = "application/json" 
-            request.body = payload            
-        }.put()
-        
-        return result
+        return httpJson(apiUrl, 'PUT', payload ?: [:])
     }
 
     /**
@@ -255,13 +249,7 @@ public class Trello {
      */
     def trelloPost(url, payload) {
         def apiUrl = createTelloApiUrl(url)
-        def result = HttpBuilder.configure { 
-            request.raw = apiUrl 
-            request.contentType = "application/json" 
-            request.body = payload            
-        }.post()
-
-        return result
+        return httpJson(apiUrl, 'POST', payload != null ? payload : [:])
     }
 
     /**
@@ -270,9 +258,7 @@ public class Trello {
      */
     def trelloDelete(url) {
         def apiUrl = createTelloApiUrl(url)
-        def result = HttpBuilder.configure { request.raw = apiUrl }.delete()
-        
-        return result
+        return httpJson(apiUrl, 'DELETE', null)
     }
 
     /**
@@ -281,7 +267,47 @@ public class Trello {
      */
     def trelloGet(url) {
         def apiUrl = createTelloApiUrl(url)
-        def result = HttpBuilder.configure { request.raw = apiUrl }.get()
+        return httpJson(apiUrl, 'GET', null)
+    }
+
+    /**
+     * JSON HTTP using JDK only (compatible with CrafterCMS 4.x / Groovy 4 — avoids http-builder-ng / GPathResult issues).
+     */
+    private Object httpJson(String urlString, String method, Map body) {
+        HttpURLConnection conn = null
+        try {
+            conn = (HttpURLConnection) new URL(urlString).openConnection()
+            conn.setRequestMethod(method)
+            conn.setConnectTimeout(30000)
+            conn.setReadTimeout(120000)
+            conn.setRequestProperty('Accept', 'application/json')
+
+            if (method == 'POST' || method == 'PUT') {
+                conn.setDoOutput(true)
+                def json = (body == null || body.isEmpty()) ? '{}' : new JsonBuilder(body).toString()
+                conn.setRequestProperty('Content-Type', 'application/json; charset=UTF-8')
+                conn.outputStream.withWriter('UTF-8') { Writer w -> w << json }
+            }
+
+            int code = conn.getResponseCode()
+            InputStream stream = (code >= HttpURLConnection.HTTP_OK && code < HttpURLConnection.HTTP_MULT_CHOICE) \
+                ? conn.getInputStream() : conn.getErrorStream()
+            String text = stream != null ? stream.getText('UTF-8') : ''
+
+            if (code >= HttpURLConnection.HTTP_BAD_REQUEST) {
+                logger.warn("Trello API HTTP {} for {} {}: {}", code, method, urlString, text)
+                throw new IOException("Trello HTTP ${code}: ${text}")
+            }
+
+            if (text == null || text.trim().isEmpty()) {
+                return null
+            }
+            return new JsonSlurper().parseText(text)
+        } finally {
+            if (conn != null) {
+                conn.disconnect()
+            }
+        }
     }
 
     def createTelloApiUrl(url) {

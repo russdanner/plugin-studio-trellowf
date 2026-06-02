@@ -1,16 +1,10 @@
 import * as React from 'react';
-import { styled } from '@mui/material/styles';
 import { useEffect, useState } from 'react';
-import EditRoundedIcon from '@mui/icons-material/EditRounded';
+import LaunchRoundedIcon from '@mui/icons-material/LaunchRounded';
 import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
 
 import {
   Box,
-  Card,
-  CardHeader,
-  CardActions,
-  CardContent,
-  Collapse,
   Paper,
   Typography,
   cardClasses,
@@ -19,12 +13,12 @@ import {
   Dialog,
   DialogActions,
   DialogContent,
-  DialogContentText,
   DialogTitle,
-  TextField
+  TextField,
+  Stack,
+  Tooltip
 } from '@mui/material';
 
-import IconButton, { IconButtonProps } from '@mui/material/IconButton';
 import { DragDropContext, Draggable, Droppable } from 'react-beautiful-dnd';
 
 import { createCustomDocumentEventListener } from '@craftercms/studio-ui/utils/dom';
@@ -34,30 +28,11 @@ import { ApiResponse, ApiResponseErrorState } from '@craftercms/studio-ui';
 import BoardCard from './BoardCard';
 import CardRecord from '../types/CardRecord';
 
-import Select, { SelectChangeEvent } from '@mui/material/Select';
-import FormControl from '@mui/material/FormControl';
-import InputLabel from '@mui/material/InputLabel';
-import MenuItem from '@mui/material/MenuItem';
-
 export interface BoardProps {
   boardId: string;
 }
 
 const Board = ({ boardId }: BoardProps) => {
-  const palette = {
-    red: 'red',
-    blue: 'blue',
-    green: 'green',
-    yellow: 'yellow',
-    cyan: 'cyan',
-    lime: 'lime',
-    gray: 'gray',
-    orange: 'orange',
-    purple: 'purple',
-    black: 'black',
-    pink: 'pink'
-  };
-
   const siteId = useActiveSiteId();
   const [error, setError] = useState();
 
@@ -74,10 +49,6 @@ const Board = ({ boardId }: BoardProps) => {
 
   const handleDescriptionChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setNewCardDescription(event.target.value as string);
-  };
-
-  const handleColorChange = (event: SelectChangeEvent) => {
-    setNewCardColor(event.target.value as string);
   };
 
   let hooked = false;
@@ -261,154 +232,260 @@ const Board = ({ boardId }: BoardProps) => {
   }, []);
 
   return (
-    <>
+    <Box
+      sx={(theme) => ({
+        position: 'relative',
+        display: 'flex',
+        flexDirection: 'column',
+        flex: 1,
+        alignSelf: 'stretch',
+        width: '100%',
+        minWidth: 0,
+        minHeight: '100%',
+        height: '100%',
+        boxSizing: 'border-box',
+        // Keep inside the dialog — no negative margin (avoids harsh right/bottom edge against chrome)
+        margin: 0,
+        paddingTop: theme.spacing(2.5),
+        paddingLeft: theme.spacing(2.5),
+        paddingRight: theme.spacing(2),
+        paddingBottom: theme.spacing(2),
+        ...(state.board?.prefs?.backgroundImage
+          ? {
+              // Photo only — columns provide their own readable surfaces
+              backgroundImage: `url(${state.board.prefs.backgroundImage})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+              backgroundRepeat: 'no-repeat',
+              backgroundAttachment: 'local'
+            }
+          : {
+              bgcolor: 'background.default'
+            })
+      })}
+    >
       <DragDropContext onDragEnd={(result) => onDragEnd(result)}>
         <Box
           sx={{
-            backgroundImage: state.board ? `url(${state.board.prefs.backgroundImage})` : null,
-            flexDirection: 'row',
             position: 'relative',
-            width: '300%;',
-            height: '500%'
+            display: 'flex',
+            flexDirection: 'column',
+            flex: 1,
+            minHeight: 0,
+            width: '100%',
+            overflow: 'hidden'
           }}
         >
           {error && <ApiResponseErrorState error={error} />}
-          {state.board && (
-            <>
-              <Fab
-                onClick={loadBoardData}
-                href={state.board.url}
-                target="new"
-                aria-label="Open Board in Trello"
-                sx={{ position: 'fixed', bottom: 60, right: 50 }}
-                color="info"
-              >
-                <EditRoundedIcon />
-              </Fab>
-              <Fab
-                onClick={refreshBoard}
-                aria-label="Refresh Board"
-                sx={{ position: 'fixed', bottom: 60, right: 150 }}
-                color="info"
-              >
-                <RefreshRoundedIcon />
-              </Fab>
-            </>
-          )}
-          {state.lists &&
-            state.lists.map((list) => {
-              return (
-                <Paper
-                  elevation={1}
-                  style={{}}
-                  sx={(theme) => ({
-                    width: '280px',
-                    display: 'inline-table',
-                    margin: '5px',
-                    p: 1,
-                    bgcolor: theme.palette.mode === 'dark' ? 'grey' : 'grey.A200'
-                  })}
-                >
-                  <Typography variant="h6" component="h2" sx={{ mb: 1 }}>
-                    {list.name}
-                  </Typography>
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: 'row',
+              flexWrap: 'nowrap',
+              alignItems: 'stretch',
+              gap: 1.5,
+              minWidth: 0,
+              flex: 1,
+              minHeight: 0,
+              overflowX: 'auto',
+              overflowY: 'hidden',
+              scrollbarWidth: 'thin',
+              WebkitOverflowScrolling: 'touch',
+              '&::-webkit-scrollbar': { height: 6 },
+              '&::-webkit-scrollbar-thumb': {
+                borderRadius: 6,
+                backgroundColor: 'action.selected'
+              }
+            }}
+          >
+            {state.lists &&
+              state.lists.map((list) => {
+                return (
+                  <Paper
+                    key={list.id}
+                    elevation={0}
+                    sx={(theme) => ({
+                      flex: '1 1 200px',
+                      minWidth: 176,
+                      maxWidth: 300,
+                      maxHeight: 'min(70vh, 640px)',
+                      minHeight: 0,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      p: 1.25,
+                      pt: 1,
+                      borderRadius: 2,
+                      border: `1px solid ${theme.palette.divider}`,
+                      bgcolor:
+                        theme.palette.mode === 'dark' ? 'rgba(18, 18, 18, 0.94)' : 'rgba(245, 245, 245, 0.96)',
+                      boxShadow: theme.shadows[1]
+                    })}
+                  >
+                    <Typography
+                      variant="subtitle2"
+                      component="h2"
+                      sx={{ mb: 0.75, fontWeight: 600, letterSpacing: 0.02, flexShrink: 0 }}
+                    >
+                      {list.name}
+                    </Typography>
 
-                  <Droppable droppableId={list.id} key={list.id}>
-                    {(provided, snapshot) => {
-                      return (
-                        <Box
-                          sx={{ [`.${cardClasses.root}:not(:last-child)`]: { mb: 1 } }}
-                          {...provided.droppableProps}
-                          ref={provided.innerRef}
-                        >
-                          {list.cards &&
-                            Object.values(list.cards).map((card, cardIndex) => {
-                              return (
-                                <Draggable key={card.id} draggableId={card.id} index={cardIndex}>
-                                  {(provided, snapshot) => {
-                                    return (
-                                      <div
-                                        ref={provided.innerRef}
-                                        {...provided.draggableProps}
-                                        {...provided.dragHandleProps}
-                                      >
-                                        <div style={{ padding: '5px' }}>
-                                          <BoardCard card={card} />
-                                        </div>
-                                        {provided.placeholder}
-                                      </div>
-                                    );
-                                  }}
-                                </Draggable>
-                              );
+                    <Droppable droppableId={list.id}>
+                      {(provided, snapshot) => {
+                        return (
+                          <Box
+                            sx={(theme) => ({
+                              flex: 1,
+                              minHeight: 0,
+                              display: 'flex',
+                              flexDirection: 'column',
+                              [`.${cardClasses.root}:not(:last-child)`]: { mb: 1 },
+                              overflowY: 'auto',
+                              overflowX: 'hidden',
+                              pr: 0.5,
+                              scrollbarWidth: 'thin',
+                              '&::-webkit-scrollbar': { width: 6 },
+                              '&::-webkit-scrollbar-thumb': {
+                                borderRadius: 8,
+                                backgroundColor:
+                                  theme.palette.mode === 'dark'
+                                    ? theme.palette.grey[700]
+                                    : theme.palette.grey[400]
+                              }
                             })}
-                          <div style={{ height: snapshot.isDraggingOver ? '120px' : '80px' }}>&nbsp;</div>
-                          <Button
-                            size="small"
-                            aria-label="add card"
-                            onClick={() => {
-                              handleAddCardToList(list.id);
-                            }}
+                            {...provided.droppableProps}
+                            ref={provided.innerRef}
                           >
-                            Add a Card
-                          </Button>
-                        </Box>
-                      );
-                    }}
-                  </Droppable>
-                </Paper>
-              );
-            })}
+                            {list.cards &&
+                              Object.values(list.cards).map((card, cardIndex) => {
+                                return (
+                                  <Draggable key={card.id} draggableId={card.id} index={cardIndex}>
+                                    {(provided, snapshot) => {
+                                      return (
+                                        <div
+                                          ref={provided.innerRef}
+                                          {...provided.draggableProps}
+                                          {...provided.dragHandleProps}
+                                        >
+                                          <Box sx={{ py: 0.25 }}>
+                                            <BoardCard card={card} />
+                                          </Box>
+                                          {provided.placeholder}
+                                        </div>
+                                      );
+                                    }}
+                                  </Draggable>
+                                );
+                              })}
+                            <Box sx={{ minHeight: snapshot.isDraggingOver ? 48 : 12, flexShrink: 0 }} aria-hidden />
+                          </Box>
+                        );
+                      }}
+                    </Droppable>
+                    <Button
+                      size="small"
+                      variant="text"
+                      aria-label="add card"
+                      onClick={() => {
+                        handleAddCardToList(list.id);
+                      }}
+                      sx={(theme) => ({
+                        flexShrink: 0,
+                        alignSelf: 'stretch',
+                        mt: 'auto',
+                        py: 0.75,
+                        borderTop: `1px solid ${theme.palette.divider}`,
+                        borderRadius: 0,
+                        justifyContent: 'flex-start',
+                        fontWeight: 600
+                      })}
+                    >
+                      Add card
+                    </Button>
+                  </Paper>
+                );
+              })}
+          </Box>
         </Box>
       </DragDropContext>
+      {state.board && (
+        <>
+          <Tooltip title="Open in Trello">
+            <Fab
+              component="a"
+              href={state.board.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Open board in Trello"
+              size="medium"
+              sx={(theme) => ({
+                position: 'fixed',
+                bottom: 24,
+                right: 24,
+                zIndex: theme.zIndex.modal + 2
+              })}
+              color="primary"
+            >
+              <LaunchRoundedIcon />
+            </Fab>
+          </Tooltip>
+          <Tooltip title="Refresh from server">
+            <Fab
+              onClick={refreshBoard}
+              aria-label="Refresh board"
+              size="medium"
+              sx={(theme) => ({
+                position: 'fixed',
+                bottom: 96,
+                right: 24,
+                zIndex: theme.zIndex.modal + 2
+              })}
+              color="secondary"
+            >
+              <RefreshRoundedIcon />
+            </Fab>
+          </Tooltip>
+        </>
+      )}
 
-      <Dialog open={createCardOpen} aria-describedby="alert-dialog-slide-description">
-        <DialogTitle>Create Card</DialogTitle>
+      <Dialog
+        open={createCardOpen}
+        onClose={handleAddCardToListCancel}
+        fullWidth
+        maxWidth="sm"
+        aria-describedby="trello-create-card-description"
+      >
+        <DialogTitle>New card</DialogTitle>
         <DialogContent>
-          <FormControl margin="normal" fullWidth>
+          <Typography id="trello-create-card-description" variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            Add a card to the selected list.
+          </Typography>
+          <Stack spacing={2}>
             <TextField
               defaultValue="New Card"
               onChange={handleTitleChange}
-              id="outlined-basic"
+              id="create-card-title"
               label="Title"
               variant="outlined"
+              fullWidth
             />
-          </FormControl>
-          <FormControl margin="normal" fullWidth>
             <TextField
               defaultValue="A description"
               onChange={handleDescriptionChange}
-              id="outlined-basic"
+              id="create-card-description"
               label="Description"
               variant="outlined"
+              fullWidth
+              multiline
+              minRows={2}
             />
-          </FormControl>
-          {/*          <FormControl margin="normal" fullWidth>
-            <InputLabel id="demo-simple-select-label">Color</InputLabel>
-            <Select
-              labelId="demo-simple-select-label"
-              id="demo-simple-select"
-              value={newCardColor}
-              label="Color"
-              onChange={handleColorChange}
-            >
-              {palette &&
-                Object.keys(palette).map((color, colorIndex) => {
-                  return (
-                    <MenuItem sx={{ backgroundColor: color, color: 'white' }} value={color}>
-                      {color}
-                    </MenuItem>
-                  );
-                })}
-            </Select>
-          </FormControl>*/}
+          </Stack>
         </DialogContent>
         <DialogActions>
           <Button onClick={handleAddCardToListCancel}>Cancel</Button>
           <Button onClick={handleCreateCard}>Create</Button>
         </DialogActions>
       </Dialog>
-    </>
+    </Box>
   );
 };
 
