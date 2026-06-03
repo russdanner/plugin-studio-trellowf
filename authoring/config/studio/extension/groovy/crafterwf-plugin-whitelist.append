@@ -1,0 +1,43 @@
+# Crafter Workflow plugin (org.rd.plugin.crafterwf) — append to site whitelist when
+# studio.scripting.sandbox.whitelist.enable is true.
+# See docs/GROOVY_SANDBOX.md
+
+# JDBC pool (javax.sql.DataSource)
+method javax.sql.DataSource getConnection
+
+# groovy.sql.Sql
+new groovy.sql.Sql javax.sql.DataSource
+new groovy.sql.Sql java.sql.Connection
+method groovy.sql.Sql close
+method groovy.sql.Sql execute java.lang.String
+method groovy.sql.Sql execute java.lang.String java.lang.Object[]
+method groovy.sql.Sql firstRow java.lang.String
+method groovy.sql.Sql firstRow java.lang.String java.lang.Object[]
+method groovy.sql.Sql rows java.lang.String
+method groovy.sql.Sql rows java.lang.String java.lang.Object[]
+method groovy.sql.Sql executeInsert java.lang.String
+method groovy.sql.Sql executeInsert java.lang.String java.lang.Object[]
+method groovy.sql.Sql executeUpdate java.lang.String
+method groovy.sql.Sql executeUpdate java.lang.String java.lang.Object[]
+method groovy.sql.Sql executeUpdate java.lang.String java.lang.Object[]
+
+# java.sql.Connection (transactions)
+method java.sql.Connection close
+method java.sql.Connection setAutoCommit boolean
+method java.sql.Connection commit
+method java.sql.Connection rollback
+
+# Groovy row results (column access from sql.firstRow / sql.rows)
+method groovy.sql.GroovyRowResult getProperty java.lang.String
+method groovy.sql.GroovyRowResult get java.lang.String
+
+# Current user (optional; audit fields fall back to 0 if unavailable)
+method org.craftercms.studio.api.v1.service.security.SecurityService getCurrentUser
+method org.craftercms.studio.api.v2.service.security.SecurityService getCurrentUser
+method org.craftercms.studio.api.v1.service.security.SecurityService getAuthentication
+method org.craftercms.studio.api.v1.service.security.SecurityService getUserProfile java.lang.String
+
+# User lookup for @mentions and notification recipients (getUserProfile has no numeric id)
+method org.craftercms.studio.api.v2.service.security.UserService getUserByIdOrUsername long java.lang.String
+method org.craftercms.studio.api.v2.dal.User getId
+method javax.servlet.http.HttpServletRequest getRemoteUser

@@ -6,24 +6,24 @@ descriptorVersion: 2
 # Describe the plugin
 plugin:
   type: site
-  id: org.rd.plugin.trellowf
-  name: Trello Workflow
+  id: org.rd.plugin.crafterwf
+  name: Crafter Workflow Board
   tags:
     - workflow
-    - trello
+    - kanban
   version:
     major: 1
     minor: 0
     patch: 10
-  description: A plugin to provide a Trello-based workflow
+  description: A plugin to provide a kanban workflow board backed by MariaDB
   documentation: "https://raw.githubusercontent.com/russdanner/plugin-studio-trellowf/master/README.md"
   website:
-    name: Trello Plugin
+    name: Crafter Workflow Plugin
     url: https://github.com/russdanner/plugin-studio-trellowf
   media:
     screenshots:
       - title: CrafterCMS
-        description: CrafterCMS Plugin for Trello
+        description: CrafterCMS Workflow Board Plugin
         url: "https://raw.githubusercontent.com/russdanner/plugin-studio-trellowf/master/.crafter/logo.png"
   developer:
     company:
@@ -50,38 +50,134 @@ plugin:
   crafterCmsEditions:
     - community
     - enterprise
-  parameters:
-    - label: Trello Key
-      name: trelloApiKey
-      description: Trello Key
-    - label: Trello Token
-      name: trelloApiToken
-      description: Trello Token
-    - label: Default Board Id
-      name: trelloDefaultBoardId
-      description: Default Board Id
-    - label: Studio JWT Token
-      name: studioJwtToken
-      description: Security token Studio on Trello callback      
   installation:
     - type: preview-app
-      elementXpath: //widget[@id='org.rd.plugin.trellowf.openBoardButton']
+      elementXpath: //widget[@id='org.rd.plugin.crafterwf.openBoardButton']
       parentXpath: //widget[@id='craftercms.components.ToolsPanel']/configuration/widgets
       element:
         name: widget
         attributes:
           - name: id
-            value: org.rd.plugin.trellowf.openBoardButton
+            value: org.rd.plugin.crafterwf.openBoardButton
         children:
           - name: plugin
             attributes:
               - name: id
-                value: org.rd.plugin.trellowf
+                value: org.rd.plugin.crafterwf
               - name: site
                 value: "{site}"
               - name: type
                 value: apps
               - name: name
-                value: trellowf
+                value: crafterwf
               - name: file
                 value: index.js
+    - type: preview-app
+      elementXpath: //widget[@id='org.rd.plugin.crafterwf.contentCommentsToolbarButton']
+      parentXpath: //widget[@id='craftercms.components.PreviewToolbar']/configuration/rightSection/widgets
+      element:
+        name: widget
+        attributes:
+          - name: id
+            value: org.rd.plugin.crafterwf.contentCommentsToolbarButton
+        children:
+          - name: plugin
+            attributes:
+              - name: id
+                value: org.rd.plugin.crafterwf
+              - name: site
+                value: "{site}"
+              - name: type
+                value: apps
+              - name: name
+                value: crafterwf
+              - name: file
+                value: index.js
+          - name: configuration
+            children:
+              - name: title
+                value: Comments
+    - type: preview-app
+      elementXpath: //widget[@id='org.rd.plugin.crafterwf.notificationsToolbarButton']
+      parentXpath: //widget[@id='craftercms.components.PreviewToolbar']/configuration/rightSection/widgets
+      element:
+        name: widget
+        attributes:
+          - name: id
+            value: org.rd.plugin.crafterwf.notificationsToolbarButton
+        children:
+          - name: plugin
+            attributes:
+              - name: id
+                value: org.rd.plugin.crafterwf
+              - name: site
+                value: "{site}"
+              - name: type
+                value: apps
+              - name: name
+                value: crafterwf
+              - name: file
+                value: index.js
+          - name: configuration
+            children:
+              - name: title
+                value: Notifications
+    - type: preview-app
+      elementXpath: //widget[@id='org.rd.plugin.crafterwf.tasksToolbarButton']
+      parentXpath: //widget[@id='craftercms.components.PreviewToolbar']/configuration/rightSection/widgets
+      element:
+        name: widget
+        attributes:
+          - name: id
+            value: org.rd.plugin.crafterwf.tasksToolbarButton
+        children:
+          - name: plugin
+            attributes:
+              - name: id
+                value: org.rd.plugin.crafterwf
+              - name: site
+                value: "{site}"
+              - name: type
+                value: apps
+              - name: name
+                value: crafterwf
+              - name: file
+                value: index.js
+          - name: configuration
+            children:
+              - name: title
+                value: Tasks
+    - type: preview-app
+      parentXpath: //reference[@id='craftercms.siteTools']
+      elementXpath: //widget[@id='org.rd.plugin.crafterwf.ProjectToolsConfiguration']
+      element:
+        name: tools
+        children:
+          - name: tool
+            children:
+              # Plain string title — Studio formatjs requires `id` on message descriptors
+              - name: title
+                value: Crafter Workflow
+              - name: icon
+                attributes:
+                  - name: id
+                    value: "@mui/icons-material/AccountTreeOutlined"
+              - name: url
+                value: crafter-workflow-config
+              - name: widget
+                attributes:
+                  - name: id
+                    value: org.rd.plugin.crafterwf.ProjectToolsConfiguration
+                children:
+                  - name: plugin
+                    attributes:
+                      - name: id
+                        value: org.rd.plugin.crafterwf
+                      - name: site
+                        value: "{site}"
+                      - name: type
+                        value: apps
+                      - name: name
+                        value: crafterwf
+                      - name: file
+                        value: index.js

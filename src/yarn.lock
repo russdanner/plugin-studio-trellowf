@@ -6383,9 +6383,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"authoring-trello-plugin@workspace:.":
+"authoring-crafterwf-plugin@workspace:.":
   version: 0.0.0-use.local
-  resolution: "authoring-trello-plugin@workspace:."
+  resolution: "authoring-crafterwf-plugin@workspace:."
   dependencies:
     prettier: ^2.5.1
   languageName: unknown
@@ -7450,6 +7450,88 @@ __metadata:
   checksum: 4be63e7117955fd88333d7460e4c466a90f556df6ef34efd59034d2463484e339666c41f02b523d574a797ec61f4a91918c5b89a316db2ea2f834e0d2d09465b
   languageName: node
   linkType: hard
+
+"crafterwf-app@workspace:packages/crafterwf-app":
+  version: 0.0.0-use.local
+  resolution: "crafterwf-app@workspace:packages/crafterwf-app"
+  dependencies:
+    "@craftercms/studio-ui": ^4.3.0
+    "@emotion/css": ^11.5.0
+    "@emotion/react": ^11.5.0
+    "@emotion/styled": ^11.3.0
+    "@formatjs/cli": ^2.13.12
+    "@mui/icons-material": ^5.10.9
+    "@mui/lab": ^5.0.0-alpha.65
+    "@mui/material": ^5.3.0
+    "@rollup/plugin-commonjs": ^23.0.2
+    "@rollup/plugin-json": ^5.0.1
+    "@rollup/plugin-node-resolve": ^15.0.1
+    "@rollup/plugin-replace": ^5.0.1
+    "@types/node": ^16.7.13
+    "@types/react": ^18.0.22
+    "@types/react-dom": ^18.0.7
+    crafterwf-board-components: "workspace:^"
+    npm-run-all: ^4.1.5
+    prettier: ^2.5.1
+    prop-types: ^15.8.1
+    query-string: ^6.14.1
+    react: ^18.1.0
+    react-dom: ^18.1.0
+    react-intl: ^5.10.1
+    react-intl-translations-manager: ^5.0.3
+    react-redux: ^7.2.6
+    react-router-dom: ^5.3.0
+    redux: ^4.1.2
+    rollup: ^3.2.5
+    rollup-plugin-copy: ^3.4.0
+    rollup-plugin-peer-deps-external: ^2.2.4
+    rollup-plugin-replace-imports-with-vars: ^1.1.0
+    rollup-plugin-terser: ^7.0.2
+    rollup-plugin-typescript2: ^0.34.1
+    rxjs: ^7.5.5
+    typescript: ^4.6.4
+  languageName: unknown
+  linkType: soft
+
+"crafterwf-board-components@workspace:^, crafterwf-board-components@workspace:packages/crafterwf-board-components":
+  version: 0.0.0-use.local
+  resolution: "crafterwf-board-components@workspace:packages/crafterwf-board-components"
+  dependencies:
+    "@craftercms/studio-ui": ^4.3.0
+    "@emotion/css": ^11.5.0
+    "@emotion/react": ^11.5.0
+    "@emotion/styled": ^11.3.0
+    "@formatjs/cli": ^2.13.12
+    "@mui/icons-material": ^5.10.9
+    "@mui/lab": ^5.0.0-alpha.65
+    "@mui/material": ^5.3.0
+    "@rollup/plugin-commonjs": ^23.0.2
+    "@rollup/plugin-json": ^5.0.1
+    "@rollup/plugin-node-resolve": ^15.0.1
+    "@rollup/plugin-replace": ^5.0.1
+    "@types/node": ^16.7.13
+    "@types/react": ^18.0.22
+    "@types/react-dom": ^18.0.7
+    npm-run-all: ^4.1.5
+    prettier: ^2.5.1
+    query-string: ^6.14.1
+    react: ^18.1.0
+    react-beautiful-dnd: ^13.1.1
+    react-dom: ^18.1.0
+    react-intl: ^5.10.1
+    react-intl-translations-manager: ^5.0.3
+    react-redux: ^7.2.6
+    redux: ^4.1.2
+    rollup: ^3.2.5
+    rollup-plugin-copy: ^3.4.0
+    rollup-plugin-peer-deps-external: ^2.2.4
+    rollup-plugin-replace-imports-with-vars: ^1.1.0
+    rollup-plugin-terser: ^7.0.2
+    rollup-plugin-typescript2: ^0.34.1
+    rxjs: ^7.5.5
+    typescript: ^4.6.4
+  languageName: unknown
+  linkType: soft
 
 "create-require@npm:^1.1.0":
   version: 1.1.1
@@ -8954,6 +9036,7 @@ __metadata:
     "@types/node": ^16.7.13
     "@types/react": ^18.0.22
     "@types/react-dom": ^18.0.7
+    crafterwf-board-components: "workspace:^"
     nanoid: ^3.1.30
     prettier: ^2.5.1
     query-string: ^6.14.1
@@ -8967,7 +9050,6 @@ __metadata:
     redux-observable: ^2.0.0
     rxjs: ^7.5.5
     sass: ^1.51.0
-    trello-board-components: "workspace:^"
     typescript: ^4.6.4
     video.js: ^7.16.0
     web-vitals: ^2.1.0
@@ -16765,88 +16847,6 @@ __metadata:
   checksum: ffe6049b9dca3ae329b059aada7f515b0f0064c611b39b51ff6b53897e954650f6f63d9319c6c008d36ead477c7b55e5f64c9dc60588ddc91ff720d64eb710b3
   languageName: node
   linkType: hard
-
-"trello-app@workspace:packages/trello-app":
-  version: 0.0.0-use.local
-  resolution: "trello-app@workspace:packages/trello-app"
-  dependencies:
-    "@craftercms/studio-ui": ^4.3.0
-    "@emotion/css": ^11.5.0
-    "@emotion/react": ^11.5.0
-    "@emotion/styled": ^11.3.0
-    "@formatjs/cli": ^2.13.12
-    "@mui/icons-material": ^5.10.9
-    "@mui/lab": ^5.0.0-alpha.65
-    "@mui/material": ^5.3.0
-    "@rollup/plugin-commonjs": ^23.0.2
-    "@rollup/plugin-json": ^5.0.1
-    "@rollup/plugin-node-resolve": ^15.0.1
-    "@rollup/plugin-replace": ^5.0.1
-    "@types/node": ^16.7.13
-    "@types/react": ^18.0.22
-    "@types/react-dom": ^18.0.7
-    npm-run-all: ^4.1.5
-    prettier: ^2.5.1
-    prop-types: ^15.8.1
-    query-string: ^6.14.1
-    react: ^18.1.0
-    react-dom: ^18.1.0
-    react-intl: ^5.10.1
-    react-intl-translations-manager: ^5.0.3
-    react-redux: ^7.2.6
-    react-router-dom: ^5.3.0
-    redux: ^4.1.2
-    rollup: ^3.2.5
-    rollup-plugin-copy: ^3.4.0
-    rollup-plugin-peer-deps-external: ^2.2.4
-    rollup-plugin-replace-imports-with-vars: ^1.1.0
-    rollup-plugin-terser: ^7.0.2
-    rollup-plugin-typescript2: ^0.34.1
-    rxjs: ^7.5.5
-    trello-board-components: "workspace:^"
-    typescript: ^4.6.4
-  languageName: unknown
-  linkType: soft
-
-"trello-board-components@workspace:^, trello-board-components@workspace:packages/trello-board-components":
-  version: 0.0.0-use.local
-  resolution: "trello-board-components@workspace:packages/trello-board-components"
-  dependencies:
-    "@craftercms/studio-ui": ^4.3.0
-    "@emotion/css": ^11.5.0
-    "@emotion/react": ^11.5.0
-    "@emotion/styled": ^11.3.0
-    "@formatjs/cli": ^2.13.12
-    "@mui/icons-material": ^5.10.9
-    "@mui/lab": ^5.0.0-alpha.65
-    "@mui/material": ^5.3.0
-    "@rollup/plugin-commonjs": ^23.0.2
-    "@rollup/plugin-json": ^5.0.1
-    "@rollup/plugin-node-resolve": ^15.0.1
-    "@rollup/plugin-replace": ^5.0.1
-    "@types/node": ^16.7.13
-    "@types/react": ^18.0.22
-    "@types/react-dom": ^18.0.7
-    npm-run-all: ^4.1.5
-    prettier: ^2.5.1
-    query-string: ^6.14.1
-    react: ^18.1.0
-    react-beautiful-dnd: ^13.1.1
-    react-dom: ^18.1.0
-    react-intl: ^5.10.1
-    react-intl-translations-manager: ^5.0.3
-    react-redux: ^7.2.6
-    redux: ^4.1.2
-    rollup: ^3.2.5
-    rollup-plugin-copy: ^3.4.0
-    rollup-plugin-peer-deps-external: ^2.2.4
-    rollup-plugin-replace-imports-with-vars: ^1.1.0
-    rollup-plugin-terser: ^7.0.2
-    rollup-plugin-typescript2: ^0.34.1
-    rxjs: ^7.5.5
-    typescript: ^4.6.4
-  languageName: unknown
-  linkType: soft
 
 "tryer@npm:^1.0.1":
   version: 1.0.1

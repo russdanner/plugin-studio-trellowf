@@ -1,5 +1,5 @@
 {
-  "name": "authoring-trello-plugin",
+  "name": "authoring-crafterwf-plugin",
   "version": "1.0.0",
   "main": "index.js",
   "repository": "",
@@ -8,12 +8,13 @@
   "private": true,
   "packageManager": "yarn@3.2.2",
   "workspaces": [
-    "packages/trello-board-components",
-    "packages/trello-app",
+    "packages/crafterwf-board-components",
+    "packages/crafterwf-app",
     "packages/cra"
   ],
   "scripts": {
-    "w:prettier": "yarn prettier --write './packages/**/*.{ts,tsx}'"
+    "w:prettier": "yarn prettier --write './packages/**/*.{ts,tsx}'",
+    "dist": "yarn workspace crafterwf-board-components dist && yarn workspace crafterwf-app dist"
   },
   "dependencies": {
     "prettier": "^2.5.1"

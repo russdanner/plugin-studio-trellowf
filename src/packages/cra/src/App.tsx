@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { CrafterCMSNextBridge } from '@craftercms/studio-ui';
-import { default as descriptor, OpenBoardDialogPanelButton } from 'trello-board-components';
+import { default as descriptor, OpenBoardDialogPanelButton } from 'crafterwf-board-components';
 import { registerPlugin } from '@craftercms/studio-ui/services/plugin';
 import { useLayoutEffect } from 'react';
 

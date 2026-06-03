@@ -1,1 +1,13 @@
 .DS_Store
+
+# Dependencies
+node_modules/
+src/node_modules/
+src/packages/*/node_modules/
+
+# Local Studio auth (never commit)
+scripts/.studio-token
+.env.local
+
+# Build output (optional local artifacts)
+src/packages/*/build/

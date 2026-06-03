@@ -1,19 +1,31 @@
-# Trello Workflow Plugin for CrafterCMS
+# Crafter Workflow Plugin for CrafterCMS
 
-Add a the ability to view and link to Trello boards in your Studio project
+Kanban workflow board inside CrafterCMS Studio, backed by MariaDB.
 
 ## CrafterCMS 4.x Compatibility
 
 This plugin is modernized for CrafterCMS 4.x and uses the `@craftercms/studio-ui` 4.x SDK.
 It is intended for CrafterCMS `4.0` through `4.4`.
 
+## Design documentation
+
+The **`crafter-workflow`** plugin (MariaDB schema, Groovy services, Studio UI) is documented in [docs/README.md](./docs/README.md).
+
+Implemented features include kanban workflows, comments, in-app notifications, tasks, audit log, and Project Tools administration. See [docs/FUNCTIONAL_SPEC.md](./docs/FUNCTIONAL_SPEC.md) for the full capability list.
+
 ## Build
 
 ```bash
 cd src
 yarn install
-yarn workspace trello-board-components dist
-yarn workspace trello-app dist
+yarn dist
+```
+
+Or build packages individually:
+
+```bash
+yarn workspace crafterwf-board-components dist
+yarn workspace crafterwf-app dist
 ```
 
 # Installation
@@ -38,12 +50,12 @@ You may alter `name` and `expiration` parameters as is desired.
 # Adding more than one Trello board to a project
 You may add as many boards to your `Sidebar` as you like by adding the widget to Studio's UI.xml and specifying the board ID:
 ```xml
-<widget id="org.rd.plugin.trellowf.openBoardButton">
+<widget id="org.rd.plugin.crafterwf.openBoardButton">
     <plugin
-        id="org.rd.plugin.trellowf"
+        id="org.rd.plugin.crafterwf"
         site="{site}"
         type="apps"
-        name="trellowf"
+        name="crafterwf"
         file="index.js"
     />
     <configuration>
@@ -56,7 +68,7 @@ You may add as many boards to your `Sidebar` as you like by adding the widget to
 # Hooks
 Each board will auto register for hooks. You can monitor these here.
 Localhost instances and servers which are not reachable by Trello do not get registered.
-https://`STUDIOSERVER`/studio/plugin?site=`A_SITEID_HERE`&type=apps&pluginId=org.rd.plugin.trellowf&name=trellowf&file=app.js#/hooks
+https://`STUDIOSERVER`/studio/plugin?site=`A_SITEID_HERE`&type=apps&pluginId=org.rd.plugin.crafterwf&name=crafterwf&file=app.js#/hooks
 
 # Screenshots
 <img width="1446" alt="craftercms-trello-board-screenshot-1" src="https://user-images.githubusercontent.com/169432/198916799-f081ab78-e6ca-4866-9429-4ac746f415df.png">
