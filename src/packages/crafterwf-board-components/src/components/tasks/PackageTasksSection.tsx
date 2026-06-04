@@ -29,12 +29,16 @@ import {
   updateTask,
   WorkflowTask
 } from '../../api/taskApi';
+import {
+  AssigneeMenuItem,
+  findAssigneeOption,
+  resolveAssigneeLabel,
+  TaskAssigneeOption,
+  UserAvatarLabel,
+  userLabel
+} from '../users/studioUserDisplay';
 
-export interface TaskAssigneeOption {
-  id: number;
-  username: string;
-  label: string;
-}
+export type { TaskAssigneeOption };
 
 function formatDateTime(value?: string | null): string {
   if (!value) {
@@ -69,18 +73,9 @@ function toDateTimeInputValue(value?: string | null): string {
   return `${year}-${month}-${day}T${hours}:${minutes}`;
 }
 
-function userLabel(user: { firstName?: string; lastName?: string; username: string }): string {
-  const name = [user.firstName, user.lastName].filter(Boolean).join(' ').trim();
-  return name ? `${name} (${user.username})` : user.username;
-}
-
-function findAssigneeOption(options: TaskAssigneeOption[], id: number, username?: string): TaskAssigneeOption | undefined {
-  return options.find((option) => option.id === id) ?? options.find((option) => option.username === username);
-}
-
 export interface PackageTasksSectionProps {
   tasks: WorkflowTask[];
-  onCreateTask?: (title: string, priority: TaskPriority, dueOn?: string) => void;
+  onCreateTask?: (title: string, priority: TaskPriority, dueOn?: string, startOn?: string) => void;
   onCompleteTask?: (taskId: string, complete: boolean) => void;
   onArchiveTask?: (taskId: string, archived: boolean) => void;
   onTasksChange?: () => void;
@@ -101,12 +96,14 @@ const PackageTasksSection = ({
   const [titleDraft, setTitleDraft] = useState('');
   const [priority, setPriority] = useState<TaskPriority>('medium');
   const [dueOn, setDueOn] = useState('');
+  const [startOn, setStartOn] = useState('');
   const [showAddForm, setShowAddForm] = useState(false);
   const [assigneeOptions, setAssigneeOptions] = useState<TaskAssigneeOption[]>([]);
   const [assigneesLoading, setAssigneesLoading] = useState(false);
   const [editingTitleTaskId, setEditingTitleTaskId] = useState<string | null>(null);
   const [editingTitleDraft, setEditingTitleDraft] = useState('');
   const [editingDueTaskId, setEditingDueTaskId] = useState<string | null>(null);
+  const [editingStartTaskId, setEditingStartTaskId] = useState<string | null>(null);
 
   const assigneeById = useMemo(() => {
     const map = new Map<number, TaskAssigneeOption>();
@@ -125,6 +122,8 @@ const PackageTasksSection = ({
               enabled.map((user) => ({
                 id: user.id,
                 username: user.username,
+                firstName: user.firstName,
+                lastName: user.lastName,
                 label: userLabel(user)
               }))
             );
@@ -137,6 +136,8 @@ const PackageTasksSection = ({
                 {
                   id: currentUser.id,
                   username: currentUser.username,
+                  firstName: currentUser.firstName,
+                  lastName: currentUser.lastName,
                   label: userLabel(currentUser)
                 }
               ]);
@@ -164,6 +165,7 @@ const PackageTasksSection = ({
   const resetCreateForm = () => {
     setTitleDraft('');
     setDueOn('');
+    setStartOn('');
     setPriority('medium');
   };
 
@@ -172,7 +174,7 @@ const PackageTasksSection = ({
     if (!title || !onCreateTask) {
       return;
     }
-    onCreateTask(title, priority, dueOn || undefined);
+    onCreateTask(title, priority, dueOn || undefined, startOn || undefined);
     resetCreateForm();
     setShowAddForm(false);
   };
@@ -220,6 +222,21 @@ const PackageTasksSection = ({
     });
   };
 
+  const handleStartDateChange = (task: WorkflowTask, value: string | null) => {
+    if (!siteId) {
+      return;
+    }
+    updateTask(siteId, task.id, { startOn: formatDueOnForApi(value) }).subscribe({
+      next() {
+        setEditingStartTaskId(null);
+        refreshTasks();
+      },
+      error(e) {
+        console.error(e);
+      }
+    });
+  };
+
   const startTitleEdit = (task: WorkflowTask) => {
     setEditingTitleTaskId(task.id);
     setEditingTitleDraft(task.title);
@@ -252,13 +269,8 @@ const PackageTasksSection = ({
     });
   };
 
-  const resolveAssigneeLabel = (task: WorkflowTask): string => {
-    const option = findAssigneeOption(assigneeOptions, task.assigneeId, task.assigneeUsername);
-    if (option) {
-      return option.label;
-    }
-    return task.assigneeUsername || `User #${task.assigneeId}`;
-  };
+  const resolveAssigneeLabelForTask = (task: WorkflowTask): string =>
+    resolveAssigneeLabel(task.assigneeId, task.assigneeUsername, assigneeOptions);
 
   const showArchivedToggle = Boolean(onShowArchivedChange);
 
@@ -391,6 +403,43 @@ const PackageTasksSection = ({
                       Created {formatDateTime(task.createdOn)}
                     </Typography>
 
+                    {editingStartTaskId === task.id ? (
+                      <TextField
+                        size="small"
+                        type="datetime-local"
+                        autoFocus
+                        disabled={task.archived}
+                        value={toDateTimeInputValue(task.startOn)}
+                        onChange={(e) => handleStartDateChange(task, e.target.value || null)}
+                        onBlur={() => setEditingStartTaskId(null)}
+                        InputLabelProps={{ shrink: true }}
+                        sx={{ maxWidth: 240, '& .MuiInputBase-input': { fontWeight: 700, py: 0.5 } }}
+                      />
+                    ) : (
+                      <Typography
+                        variant="caption"
+                        component="button"
+                        type="button"
+                        disabled={task.archived}
+                        onClick={() => !task.archived && setEditingStartTaskId(task.id)}
+                        sx={{
+                          fontWeight: 700,
+                          border: 0,
+                          bgcolor: 'transparent',
+                          p: 0,
+                          m: 0,
+                          cursor: task.archived ? 'default' : 'pointer',
+                          color: task.startOn ? 'text.primary' : 'primary.main',
+                          textAlign: 'left',
+                          textDecoration: task.archived ? 'none' : 'underline',
+                          textUnderlineOffset: 2,
+                          '&:hover': task.archived ? undefined : { color: 'primary.main' }
+                        }}
+                      >
+                        {task.startOn ? `Start ${formatDateTime(task.startOn)}` : 'Add start date'}
+                      </Typography>
+                    )}
+
                     {editingDueTaskId === task.id ? (
                       <TextField
                         size="small"
@@ -461,21 +510,52 @@ const PackageTasksSection = ({
                           value={task.assigneeId}
                           onChange={(e) => handleAssigneeChange(task, e.target.value as number)}
                           disabled={task.archived}
+                          renderValue={(value) => {
+                            const option = assigneeById.get(value as number);
+                            const user = option ?? {
+                              username: task.assigneeUsername ?? `user-${task.assigneeId}`,
+                              firstName: undefined,
+                              lastName: undefined
+                            };
+                            return (
+                              <UserAvatarLabel
+                                user={user}
+                                label={option?.label ?? resolveAssigneeLabelForTask(task)}
+                                size={20}
+                                typographyVariant="body2"
+                              />
+                            );
+                          }}
                         >
                           {assigneeOptions.map((option) => (
-                            <MenuItem key={option.id} value={option.id}>
-                              {option.label}
-                            </MenuItem>
+                            <AssigneeMenuItem key={option.id} option={option} />
                           ))}
                           {!assigneeById.has(task.assigneeId) && (
-                            <MenuItem value={task.assigneeId}>{resolveAssigneeLabel(task)}</MenuItem>
+                            <MenuItem value={task.assigneeId}>
+                              <UserAvatarLabel
+                                user={{
+                                  username: task.assigneeUsername ?? `user-${task.assigneeId}`,
+                                  firstName: undefined,
+                                  lastName: undefined
+                                }}
+                                label={resolveAssigneeLabelForTask(task)}
+                                size={22}
+                              />
+                            </MenuItem>
                           )}
                         </Select>
                       </FormControl>
                     ) : (
-                      <Typography variant="caption" color="text.secondary" sx={{ alignSelf: 'center' }}>
-                        Assignee: {resolveAssigneeLabel(task)}
-                      </Typography>
+                      <UserAvatarLabel
+                        user={{
+                          username: task.assigneeUsername ?? `user-${task.assigneeId}`,
+                          firstName: undefined,
+                          lastName: undefined
+                        }}
+                        label={resolveAssigneeLabelForTask(task)}
+                        size={20}
+                        typographyVariant="caption"
+                      />
                     )}
                   </Box>
 
@@ -559,6 +639,15 @@ const PackageTasksSection = ({
                 <MenuItem value="low">Low</MenuItem>
               </Select>
             </FormControl>
+            <TextField
+              size="small"
+              type="datetime-local"
+              label="Start"
+              InputLabelProps={{ shrink: true }}
+              value={startOn}
+              onChange={(e) => setStartOn(e.target.value)}
+              sx={{ flex: 2, minWidth: 0 }}
+            />
             <TextField
               size="small"
               type="datetime-local"

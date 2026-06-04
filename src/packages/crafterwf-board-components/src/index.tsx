@@ -7,6 +7,9 @@ import NotificationsPanel from './components/notifications/NotificationsPanel';
 import NotificationsToolbarButton from './components/notifications/NotificationsToolbarButton';
 import TasksPanel from './components/tasks/TasksPanel';
 import TasksToolbarButton from './components/tasks/TasksToolbarButton';
+import CalendarDialog from './calendar/CalendarDialog';
+import CalendarToolbarButton from './calendar/CalendarToolbarButton';
+import ActiveWorkflowsToolbarButton from './components/activeWorkflows/ActiveWorkflowsToolbarButton';
 import ProjectToolsConfiguration from './components/projectTools/ProjectToolsConfiguration';
 import { projectToolsConfigurationWidgetId } from './consts';
 import { messages } from './messages';
@@ -29,6 +32,9 @@ const plugin: PluginDescriptor = {
     'org.rd.plugin.crafterwf.notificationsPanel': NotificationsPanel,
     'org.rd.plugin.crafterwf.tasksToolbarButton': TasksToolbarButton,
     'org.rd.plugin.crafterwf.tasksPanel': TasksPanel,
+    'org.rd.plugin.crafterwf.calendarToolbarButton': CalendarToolbarButton,
+    'org.rd.plugin.crafterwf.calendarDialog': CalendarDialog,
+    'org.rd.plugin.crafterwf.activeWorkflowsToolbarButton': ActiveWorkflowsToolbarButton,
     [projectToolsConfigurationWidgetId]: ProjectToolsConfiguration
   }
 };
@@ -42,6 +48,9 @@ export {
   NotificationsToolbarButton,
   TasksPanel,
   TasksToolbarButton,
+  CalendarDialog,
+  CalendarToolbarButton,
+  ActiveWorkflowsToolbarButton,
   ProjectToolsConfiguration,
   projectToolsConfigurationWidgetId
 };

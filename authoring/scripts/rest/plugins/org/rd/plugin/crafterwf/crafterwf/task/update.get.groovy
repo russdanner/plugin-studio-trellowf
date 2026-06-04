@@ -19,6 +19,9 @@ if (params.containsKey('priority')) {
 if (params.containsKey('dueOn')) {
     updates.dueOn = params.dueOn ? TaskService.parseDueOn(params.dueOn) : null
 }
+if (params.containsKey('startOn')) {
+    updates.startOn = params.startOn ? TaskService.parseDueOn(params.startOn) : null
+}
 if (params.containsKey('assigneeId')) {
     updates.assigneeId = Long.parseLong(params.assigneeId as String)
 }

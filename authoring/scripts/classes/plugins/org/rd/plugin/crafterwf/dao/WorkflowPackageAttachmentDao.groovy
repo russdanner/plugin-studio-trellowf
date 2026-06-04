@@ -25,18 +25,23 @@ class WorkflowPackageAttachmentDao {
         db.withSql { sql ->
             return sql.rows(
                 'SELECT p.id AS workflow_package_id, p.title, p.cover_color, p.workflow_step_id, ' +
+                'p.workflow_id, w.name AS workflow_name, ' +
                 's.name AS workflow_step_name ' +
                 'FROM ' + db.table('wf_workflow_package_content_ref') + ' r ' +
                 'INNER JOIN ' + db.table('wf_workflow_package') + ' p ' +
                 'ON p.id = r.workflow_package_id AND p.site_id = r.site_id ' +
+                'INNER JOIN ' + db.table('wf_workflow') + ' w ' +
+                'ON w.id = p.workflow_id AND w.site_id = p.site_id ' +
                 'INNER JOIN ' + db.table('wf_workflow_step') + ' s ' +
                 'ON s.id = p.workflow_step_id AND s.site_id = p.site_id ' +
                 'WHERE r.site_id = ? AND r.content_path = ? AND p.status = \'active\' ' +
-                'ORDER BY p.modified_on DESC',
+                'ORDER BY w.name ASC, p.modified_on DESC',
                 [siteId, contentPath]
             ).collect { row ->
                 [
                     workflow_package_id : row.workflow_package_id,
+                    workflow_id         : row.workflow_id,
+                    workflow_name       : row.workflow_name,
                     title               : row.title,
                     cover_color         : row.cover_color,
                     workflow_step_id    : row.workflow_step_id,

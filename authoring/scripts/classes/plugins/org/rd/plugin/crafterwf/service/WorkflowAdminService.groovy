@@ -4,6 +4,7 @@ import plugins.org.rd.plugin.crafterwf.dao.WorkflowDao
 import plugins.org.rd.plugin.crafterwf.dao.WorkflowPackageDao
 import plugins.org.rd.plugin.crafterwf.dao.WorkflowStepDao
 import plugins.org.rd.plugin.crafterwf.db.WorkflowDb
+import plugins.org.rd.plugin.crafterwf.model.StepActionType
 
 class WorkflowAdminService {
 
@@ -11,12 +12,15 @@ class WorkflowAdminService {
     private final WorkflowDao workflowDao
     private final WorkflowStepDao stepDao
     private final WorkflowPackageDao packageDao
+    private final def applicationContext
 
-    WorkflowAdminService(WorkflowDb db, WorkflowDao workflowDao, WorkflowStepDao stepDao, WorkflowPackageDao packageDao) {
+    WorkflowAdminService(WorkflowDb db, WorkflowDao workflowDao, WorkflowStepDao stepDao,
+                         WorkflowPackageDao packageDao, def applicationContext = null) {
         this.db = db
         this.workflowDao = workflowDao
         this.stepDao = stepDao
         this.packageDao = packageDao
+        this.applicationContext = applicationContext
     }
 
     Map getSchemaStatus() {
@@ -111,6 +115,8 @@ class WorkflowAdminService {
         def existingIds = existingSteps.collect { it.id as String } as Set
         def keptIds = [] as Set
         def firstKeptStepId = null
+        def savedStepIds = []
+        def clientKeyToStepId = [:]
 
         stepsInput.eachWithIndex { rawStep, idx ->
             def step = rawStep instanceof Map ? rawStep : [:]
@@ -120,25 +126,42 @@ class WorkflowAdminService {
             }
             def color = step.color?.toString() ?: 'blue'
             def isTerminal = step.isTerminal == true || step.isTerminal == 'true' || step.isTerminal == 1
+            def allowAddPackage = resolveAllowAddPackage(step)
             def position = new BigDecimal((idx + 1) * 1000)
             def stepId = step.id?.toString()
+            def stepActions = extractStepActions(step, false)
 
             if (stepId && existingIds.contains(stepId)) {
-                stepDao.update(siteId, stepId, name, color, isTerminal, position)
+                stepDao.update(siteId, stepId, name, color, isTerminal, position, allowAddPackage, stepActions)
                 keptIds << stepId
+                savedStepIds << stepId
+                if (step.clientKey) {
+                    clientKeyToStepId[step.clientKey as String] = stepId
+                }
                 if (!firstKeptStepId) {
                     firstKeptStepId = stepId
                 }
             } else {
                 def created = stepDao.insert(siteId, workflowId, name, position, color)
-                if (isTerminal) {
-                    stepDao.update(siteId, created.id, name, color, true, position)
-                }
+                stepDao.update(siteId, created.id, name, color, isTerminal, position, allowAddPackage, stepActions)
                 keptIds << created.id
+                savedStepIds.add(String.valueOf(created.id))
+                if (step.clientKey) {
+                    clientKeyToStepId[step.clientKey as String] = String.valueOf(created.id)
+                }
                 if (!firstKeptStepId) {
                     firstKeptStepId = created.id
                 }
             }
+        }
+
+        stepsInput.eachWithIndex { rawStep, idx ->
+            def step = rawStep instanceof Map ? rawStep : [:]
+            def stepId = savedStepIds[idx] as String
+            def stepActions = extractStepActions(step, true)
+            def actionType = stepActions.actionType
+            def successStepId = resolveSuccessStepId(step, stepActions, keptIds, clientKeyToStepId, savedStepIds)
+            stepDao.updateActionSuccessStep(siteId, stepId, successStepId)
         }
 
         def removedIds = existingIds - keptIds
@@ -162,6 +185,20 @@ class WorkflowAdminService {
         workflowDao.delete(siteId, workflowId)
     }
 
+    Map getPublishingTargets(String siteId) {
+        def environments = PublishingEnvironmentSupport.resolvePublishingEnvironments(applicationContext, siteId)
+        def targets = [environments.live]
+        if (environments.staging) {
+            targets << environments.staging
+        }
+        return [
+            stagingEnabled: environments.stagingEnabled as boolean,
+            targets       : targets,
+            live          : environments.live,
+            staging       : environments.staging
+        ]
+    }
+
     private Map requireWorkflow(String siteId, String workflowId) {
         def workflow = workflowDao.findById(siteId, workflowId)
         if (!workflow) {
@@ -183,13 +220,56 @@ class WorkflowAdminService {
     }
 
     private static Map toStepDto(Map step) {
+        def actionType = WorkflowStepDao.resolveActionType(step)
         return [
-            id         : step.id,
-            name       : step.name,
-            description: step.description,
-            position   : step.position,
-            color      : step.color ?: 'blue',
-            isTerminal : step.is_terminal as boolean
+            id                 : step.id,
+            name               : step.name,
+            description        : step.description,
+            position           : step.position,
+            color              : step.color ?: 'blue',
+            isTerminal         : step.is_terminal as boolean,
+            allowAddPackage    : WorkflowStepDao.allowsAddPackage(step),
+            actionType         : actionType ?: StepActionType.NONE,
+            actionSuccessStepId: step.step_action_success_step_id
         ]
+    }
+
+    private static boolean resolveAllowAddPackage(Map step) {
+        return step.allowAddPackage == true || step.allowAddPackage == 'true' || step.allowAddPackage == 1 ||
+            step.allowAddPackage == '1'
+    }
+
+    private static Map extractStepActions(Map step, boolean includeSuccessStep) {
+        def actionType = StepActionType.normalize(step.actionType)
+        def result = [actionType: actionType]
+        if (includeSuccessStep) {
+            result.actionSuccessStepId = step.actionSuccessStepId?.toString()?.trim()
+            result.actionSuccessStepClientKey = step.actionSuccessStepClientKey?.toString()?.trim()
+        }
+        return result
+    }
+
+    private static String resolveSuccessStepId(Map step, Map stepActions, Set keptIds,
+                                               Map clientKeyToStepId, List savedStepIds) {
+        if (!stepActions.actionType) {
+            return null
+        }
+        def successStepId = stepActions.actionSuccessStepId
+        if (successStepId && keptIds.contains(successStepId)) {
+            return successStepId
+        }
+        def clientKey = stepActions.actionSuccessStepClientKey
+        if (clientKey && clientKeyToStepId[clientKey]) {
+            return String.valueOf(clientKeyToStepId[clientKey])
+        }
+        if (step.actionSuccessStepIndex != null) {
+            def index = step.actionSuccessStepIndex instanceof Number
+                ? (step.actionSuccessStepIndex as Number).intValue()
+                : Integer.parseInt(step.actionSuccessStepIndex as String)
+            if (index >= 0 && index < savedStepIds.size()) {
+                return String.valueOf(savedStepIds[index])
+            }
+        }
+        return null
     }
 }

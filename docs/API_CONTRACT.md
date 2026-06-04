@@ -309,6 +309,7 @@ User tasks with optional links to arbitrary targets (`targetType` / `targetId`).
 | `includeArchived` | `true` \| `false` (default: false) |
 | `targetType` | Optional filter |
 | `targetId` | Optional filter |
+| `allTasks` | `true` to list all tasks for the site (ignores assignee filter). Alias: `scope=all` |
 
 Returns `{ tasks: [...] }`.
 

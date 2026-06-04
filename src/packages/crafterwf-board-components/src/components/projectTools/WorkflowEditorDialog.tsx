@@ -10,8 +10,15 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  FormControl,
   FormControlLabel,
+  FormLabel,
   IconButton,
+  InputLabel,
+  MenuItem,
+  Radio,
+  RadioGroup,
+  Select,
   Stack,
   TextField,
   Typography
@@ -22,7 +29,7 @@ import DragIndicatorRoundedIcon from '@mui/icons-material/DragIndicatorRounded';
 
 import { ApiResponse, ApiResponseErrorState } from '@craftercms/studio-ui';
 import useActiveSiteId from '@craftercms/studio-ui/hooks/useActiveSiteId';
-import { saveWorkflowDefinition, WorkflowDetail, WorkflowStepDto } from '../../api/adminApi';
+import { saveWorkflowDefinition, getPublishingTargets, WorkflowDetail, WorkflowStepDto } from '../../api/adminApi';
 import {
   BOARD_BACKGROUND_SWATCHES,
   normalizeBoardBackgroundId,
@@ -33,6 +40,14 @@ import {
 import ColorSwatchPicker from '../ColorSwatchPicker';
 import { STEP_NAME_MAX_LENGTH, WORKFLOW_NAME_MAX_LENGTH } from '../../consts';
 import { resolveBoardBackgroundColor } from '../../colors';
+import {
+  normalizeStepActionType,
+  PUBLISH_ACTION_OPTIONS,
+  STEP_ACTION_NONE,
+  SUCCESS_STEP_NONE,
+  StepActionType,
+  stepActionTypeFromLegacy
+} from '../../stepActions';
 
 type EditorStep = WorkflowStepDto & { clientKey: string };
 
@@ -50,12 +65,40 @@ function reorderSteps(steps: EditorStep[], from: number, to: number): EditorStep
   return next;
 }
 
+function mapDetailSteps(steps: WorkflowStepDto[]): EditorStep[] {
+  const mapped = (steps || []).map((step, index) => {
+    const actionType = normalizeStepActionType(step.actionType);
+    const resolvedAction =
+      actionType !== STEP_ACTION_NONE ? actionType : stepActionTypeFromLegacy(step);
+    return {
+      ...step,
+      clientKey: step.id || `existing-${index}`,
+      color: normalizeStepColorId(step.color),
+      isTerminal: !!step.isTerminal,
+      allowAddPackage: step.allowAddPackage === true,
+      actionType: resolvedAction
+    };
+  });
+
+  mapped.forEach((step) => {
+    if (step.actionSuccessStepId) {
+      const target = mapped.find((candidate) => candidate.id === step.actionSuccessStepId);
+      if (target) {
+        step.actionSuccessStepClientKey = target.clientKey;
+      }
+    }
+  });
+
+  return mapped;
+}
+
 const WorkflowEditorDialog = ({ open, detail, onClose, onSaved }: WorkflowEditorDialogProps) => {
   const siteId = useActiveSiteId();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [boardBackground, setBoardBackground] = useState(BOARD_BACKGROUND_SWATCHES[0].id);
   const [steps, setSteps] = useState<EditorStep[]>([]);
+  const [stagingEnabled, setStagingEnabled] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<ApiResponse>();
 
@@ -66,17 +109,24 @@ const WorkflowEditorDialog = ({ open, detail, onClose, onSaved }: WorkflowEditor
       setBoardBackground(
         normalizeBoardBackgroundId(detail.workflow.backgroundColor || detail.workflow.backgroundUrl)
       );
-      setSteps(
-        (detail.steps || []).map((step, index) => ({
-          ...step,
-          clientKey: step.id || `existing-${index}`,
-          color: normalizeStepColorId(step.color),
-          isTerminal: !!step.isTerminal
-        }))
-      );
+      setSteps(mapDetailSteps(detail.steps || []));
       setError(undefined);
     }
   }, [open, detail]);
+
+  useEffect(() => {
+    if (!open || !siteId) {
+      return;
+    }
+    getPublishingTargets(siteId).subscribe({
+      next(response) {
+        setStagingEnabled(!!response.response?.result?.stagingEnabled);
+      },
+      error() {
+        setStagingEnabled(false);
+      }
+    });
+  }, [open, siteId]);
 
   const handleDragEnd = (result: DropResult) => {
     if (!result.destination) {
@@ -92,7 +142,9 @@ const WorkflowEditorDialog = ({ open, detail, onClose, onSaved }: WorkflowEditor
         clientKey: `new-${Date.now()}-${Math.random()}`,
         name: 'New Step',
         color: STEP_COLOR_SWATCHES[0].id,
-        isTerminal: false
+        isTerminal: false,
+        allowAddPackage: false,
+        actionType: STEP_ACTION_NONE
       }
     ]);
   };
@@ -102,11 +154,37 @@ const WorkflowEditorDialog = ({ open, detail, onClose, onSaved }: WorkflowEditor
       window.alert('A workflow must have at least one step.');
       return;
     }
-    setSteps(steps.filter((_, i) => i !== index));
+    const removedKey = steps[index].clientKey;
+    setSteps(
+      steps
+        .filter((_, i) => i !== index)
+        .map((step) =>
+          step.actionSuccessStepClientKey === removedKey
+            ? { ...step, actionSuccessStepClientKey: undefined, actionSuccessStepId: undefined }
+            : step
+        )
+    );
   };
 
   const updateStep = (index: number, patch: Partial<WorkflowStepDto>) => {
     setSteps(steps.map((step, i) => (i === index ? { ...step, ...patch } : step)));
+  };
+
+  const handleActionTypeChange = (index: number, actionType: StepActionType) => {
+    const patch: Partial<EditorStep> = { actionType };
+    if (actionType === STEP_ACTION_NONE) {
+      patch.actionSuccessStepClientKey = undefined;
+      patch.actionSuccessStepId = undefined;
+    } else {
+      const current = steps[index];
+      if (!current.actionSuccessStepClientKey && !current.actionSuccessStepId) {
+        const nextStep = steps[index + 1];
+        if (nextStep) {
+          patch.actionSuccessStepClientKey = nextStep.clientKey;
+        }
+      }
+    }
+    updateStep(index, patch);
   };
 
   const handleSave = () => {
@@ -122,7 +200,6 @@ const WorkflowEditorDialog = ({ open, detail, onClose, onSaved }: WorkflowEditor
       window.alert(`Step names must be ${STEP_NAME_MAX_LENGTH} characters or fewer.`);
       return;
     }
-
     if (!siteId) {
       window.alert('No active site selected.');
       return;
@@ -139,9 +216,15 @@ const WorkflowEditorDialog = ({ open, detail, onClose, onSaved }: WorkflowEditor
       },
       steps: steps.map((step, index) => ({
         id: step.id,
+        clientKey: step.clientKey,
         name: step.name.trim(),
         color: normalizeStepColorId(step.color),
         isTerminal: !!step.isTerminal,
+        allowAddPackage: !!step.allowAddPackage,
+        actionType:
+          !step.actionType || step.actionType === STEP_ACTION_NONE ? STEP_ACTION_NONE : step.actionType,
+        actionSuccessStepId: step.actionSuccessStepId,
+        actionSuccessStepClientKey: step.actionSuccessStepClientKey,
         position: (index + 1) * 1000
       }))
     }).subscribe({
@@ -230,75 +313,168 @@ const WorkflowEditorDialog = ({ open, detail, onClose, onSaved }: WorkflowEditor
                 {...provided.droppableProps}
                 sx={{ flex: 1, minHeight: 0, overflowY: 'auto', pr: 0.5 }}
               >
-                {steps.map((step, index) => (
-                  <Draggable key={step.clientKey} draggableId={step.clientKey} index={index}>
-                    {(dragProvided) => (
-                      <Box
-                        ref={dragProvided.innerRef}
-                        {...dragProvided.draggableProps}
-                        sx={(theme) => ({
-                          display: 'flex',
-                          gap: 1,
-                          alignItems: 'center',
-                          p: 1.25,
-                          pl: 1,
-                          borderRadius: 1,
-                          border: `1px solid ${theme.palette.divider}`,
-                          borderLeft: `4px solid ${resolveStepColor(step.color)}`,
-                          bgcolor: 'background.paper'
-                        })}
-                      >
-                        <Box {...dragProvided.dragHandleProps} sx={{ color: 'text.secondary', flexShrink: 0 }}>
-                          <DragIndicatorRoundedIcon />
-                        </Box>
+                {steps.map((step, index) => {
+                  const hasAction = !!step.actionType && step.actionType !== STEP_ACTION_NONE;
+                  const successValue =
+                    step.actionSuccessStepClientKey || step.actionSuccessStepId || SUCCESS_STEP_NONE;
+                  const successOptions = steps.filter((candidate) => candidate.clientKey !== step.clientKey);
+
+                  return (
+                    <Draggable key={step.clientKey} draggableId={step.clientKey} index={index}>
+                      {(dragProvided) => (
                         <Box
-                          sx={{
+                          ref={dragProvided.innerRef}
+                          {...dragProvided.draggableProps}
+                          sx={(theme) => ({
                             display: 'flex',
-                            flex: 1,
-                            minWidth: 0,
-                            alignItems: 'center',
-                            gap: 1.5,
-                            flexWrap: { xs: 'wrap', md: 'nowrap' }
-                          }}
+                            flexDirection: 'column',
+                            gap: 1,
+                            p: 1.25,
+                            pl: 1,
+                            borderRadius: 1,
+                            border: `1px solid ${theme.palette.divider}`,
+                            borderLeft: `4px solid ${resolveStepColor(step.color)}`,
+                            bgcolor: 'background.paper'
+                          })}
                         >
-                          <TextField
-                            label="Step name"
-                            value={step.name}
-                            onChange={(e) => updateStep(index, { name: e.target.value })}
-                            size="small"
-                            inputProps={{ maxLength: STEP_NAME_MAX_LENGTH }}
-                            sx={{ width: { xs: '100%', sm: 200, md: 220 }, flexShrink: 0 }}
-                          />
-                          <ColorSwatchPicker
-                            label="Color"
-                            swatches={STEP_COLOR_SWATCHES}
-                            value={normalizeStepColorId(step.color)}
-                            onChange={(color) => updateStep(index, { color })}
-                            size={22}
-                          />
-                          <FormControlLabel
-                            sx={{ m: 0, flexShrink: 0 }}
-                            control={
-                              <Checkbox
+                          <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+                            <Box {...dragProvided.dragHandleProps} sx={{ color: 'text.secondary', flexShrink: 0 }}>
+                              <DragIndicatorRoundedIcon />
+                            </Box>
+                            <Box
+                              sx={{
+                                display: 'flex',
+                                flex: 1,
+                                minWidth: 0,
+                                alignItems: 'center',
+                                gap: 1.5,
+                                flexWrap: { xs: 'wrap', md: 'nowrap' }
+                              }}
+                            >
+                              <TextField
+                                label="Step name"
+                                value={step.name}
+                                onChange={(e) => updateStep(index, { name: e.target.value })}
                                 size="small"
-                                checked={!!step.isTerminal}
-                                onChange={(e) => updateStep(index, { isTerminal: e.target.checked })}
+                                inputProps={{ maxLength: STEP_NAME_MAX_LENGTH }}
+                                sx={{ width: { xs: '100%', sm: 200, md: 220 }, flexShrink: 0 }}
                               />
-                            }
-                            label="Terminal"
-                          />
+                              <ColorSwatchPicker
+                                label="Color"
+                                swatches={STEP_COLOR_SWATCHES}
+                                value={normalizeStepColorId(step.color)}
+                                onChange={(color) => updateStep(index, { color })}
+                                size={22}
+                              />
+                              <FormControlLabel
+                                sx={{ m: 0, flexShrink: 0 }}
+                                control={
+                                  <Checkbox
+                                    size="small"
+                                    checked={!!step.isTerminal}
+                                    onChange={(e) => updateStep(index, { isTerminal: e.target.checked })}
+                                  />
+                                }
+                                label="Terminal"
+                              />
+                              <FormControlLabel
+                                sx={{ m: 0, flexShrink: 0 }}
+                                control={
+                                  <Checkbox
+                                    size="small"
+                                    checked={!!step.allowAddPackage}
+                                    onChange={(e) => updateStep(index, { allowAddPackage: e.target.checked })}
+                                  />
+                                }
+                                label="Allow add package"
+                              />
+                            </Box>
+                            <IconButton
+                              aria-label="Remove step"
+                              onClick={() => handleRemoveStep(index)}
+                              sx={{ alignSelf: 'center' }}
+                            >
+                              <DeleteOutlineRoundedIcon />
+                            </IconButton>
+                          </Box>
+
+                          <Box sx={{ pl: 4.5, display: 'flex', flexDirection: 'column', gap: 1 }}>
+                            <RadioGroup
+                              value={step.actionType || STEP_ACTION_NONE}
+                              onChange={(event) =>
+                                handleActionTypeChange(index, event.target.value as StepActionType)
+                              }
+                            >
+                              <FormControlLabel
+                                value={STEP_ACTION_NONE}
+                                control={<Radio size="small" />}
+                                label="None"
+                                sx={{ mb: 0.5 }}
+                              />
+                              <FormControl component="fieldset" variant="standard" sx={{ mt: 0.5 }}>
+                                <FormLabel component="legend" sx={{ typography: 'caption', color: 'text.secondary' }}>
+                                  Publish Actions
+                                </FormLabel>
+                                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, pl: 0.5, pt: 0.25 }}>
+                                  {PUBLISH_ACTION_OPTIONS.map((option) => (
+                                    <FormControlLabel
+                                      key={option.value}
+                                      value={option.value}
+                                      control={<Radio size="small" />}
+                                      label={option.label}
+                                      disabled={option.requiresStaging && !stagingEnabled}
+                                      sx={{ mr: 1.5 }}
+                                    />
+                                  ))}
+                                </Box>
+                              </FormControl>
+                            </RadioGroup>
+
+                            <FormControl size="small" sx={{ maxWidth: 320 }} disabled={!hasAction}>
+                              <InputLabel id={`success-step-label-${step.clientKey}`}>Step on success</InputLabel>
+                              <Select
+                                labelId={`success-step-label-${step.clientKey}`}
+                                label="Step on success"
+                                value={successValue}
+                                renderValue={(selected) => {
+                                  if (selected === SUCCESS_STEP_NONE) {
+                                    return 'None — stay on current step';
+                                  }
+                                  const target = successOptions.find(
+                                    (candidate) =>
+                                      candidate.clientKey === selected || candidate.id === selected
+                                  );
+                                  return target?.name?.trim() || 'Untitled step';
+                                }}
+                                onChange={(event) => {
+                                  const value = event.target.value as string;
+                                  if (value === SUCCESS_STEP_NONE) {
+                                    updateStep(index, {
+                                      actionSuccessStepClientKey: undefined,
+                                      actionSuccessStepId: undefined
+                                    });
+                                  } else {
+                                    updateStep(index, {
+                                      actionSuccessStepClientKey: value,
+                                      actionSuccessStepId: undefined
+                                    });
+                                  }
+                                }}
+                              >
+                                <MenuItem value={SUCCESS_STEP_NONE}>None — stay on current step</MenuItem>
+                                {successOptions.map((candidate) => (
+                                  <MenuItem key={candidate.clientKey} value={candidate.clientKey}>
+                                    {candidate.name?.trim() || 'Untitled step'}
+                                  </MenuItem>
+                                ))}
+                              </Select>
+                            </FormControl>
+                          </Box>
                         </Box>
-                        <IconButton
-                          aria-label="Remove step"
-                          onClick={() => handleRemoveStep(index)}
-                          sx={{ alignSelf: 'center' }}
-                        >
-                          <DeleteOutlineRoundedIcon />
-                        </IconButton>
-                      </Box>
-                    )}
-                  </Draggable>
-                ))}
+                      )}
+                    </Draggable>
+                  );
+                })}
                 {provided.placeholder}
               </Stack>
             )}

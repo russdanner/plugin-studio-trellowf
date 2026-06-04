@@ -76,6 +76,8 @@ class AuditLogDao {
 
         def whereClause = where.join(' AND ')
         def table = db.table('wf_audit_log')
+        def sortColumn = resolveSortColumn(filters.sortBy)
+        def sortOrder = resolveSortOrder(filters.sortOrder)
 
         return db.withSql { sql ->
             def total = (sql.firstRow(
@@ -85,7 +87,7 @@ class AuditLogDao {
 
             def rows = sql.rows(
                 'SELECT id, site_id, user_id, username, operation, target_type, target_id, note, created_on FROM ' +
-                table + ' WHERE ' + whereClause + ' ORDER BY created_on DESC LIMIT ? OFFSET ?',
+                table + ' WHERE ' + whereClause + " ORDER BY ${sortColumn} ${sortOrder} LIMIT ? OFFSET ?",
                 args + [pageSize, offset]
             ).collect { toMap(it) }
 
@@ -100,6 +102,24 @@ class AuditLogDao {
                 hasPreviousPage: page > 1
             ]
         }
+    }
+
+    private static String resolveSortColumn(value) {
+        switch ((value ?: 'createdOn') as String) {
+            case 'username':
+                return 'username'
+            case 'operation':
+                return 'operation'
+            case 'note':
+                return 'note'
+            case 'createdOn':
+            default:
+                return 'created_on'
+        }
+    }
+
+    private static String resolveSortOrder(value) {
+        return 'asc'.equalsIgnoreCase(value as String) ? 'ASC' : 'DESC'
     }
 
     private static Map toMap(row) {

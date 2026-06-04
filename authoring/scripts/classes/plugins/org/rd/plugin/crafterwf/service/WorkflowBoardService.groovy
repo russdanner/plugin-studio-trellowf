@@ -66,6 +66,8 @@ class WorkflowBoardService {
             position          : step.position != null ? step.position.doubleValue() : 0,
             color             : step.color,
             isTerminal        : step.is_terminal as boolean,
+            actionType        : WorkflowStepDao.resolveActionType(step),
+            allowAddPackage   : WorkflowStepDao.allowsAddPackage(step),
             workflowPackages  : packages
         ]
     }
@@ -77,6 +79,7 @@ class WorkflowBoardService {
             description     : pkg.description,
             position        : pkg.position != null ? pkg.position.doubleValue() : 0,
             coverColor      : pkg.cover_color ?: 'blue',
+            dueOn           : pkg.due_on,
             status          : pkg.status,
             attachmentCount : counts.attachments,
             commentCount    : counts.comments

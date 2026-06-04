@@ -4,6 +4,10 @@ import plugins.org.rd.plugin.crafterwf.db.WorkflowDb
 
 class TaskDao {
 
+    private static final String TASK_COLUMNS =
+        'id, site_id, title, priority, assignee_id, assignee_username, start_on, due_on, ' +
+        'complete_b, archived_b, target_type, target_id, created_on, modified_on, completed_on'
+
     private final WorkflowDb db
 
     TaskDao(WorkflowDb db) {
@@ -13,8 +17,7 @@ class TaskDao {
     List<Map> findByAssignee(String siteId, Long assigneeId, boolean includeComplete = true,
                              boolean includeArchived = false, String targetType = null, String targetId = null) {
         db.withSql { sql ->
-            def query = 'SELECT id, site_id, title, priority, assignee_id, assignee_username, due_on, ' +
-                'complete_b, archived_b, target_type, target_id, created_on, modified_on, completed_on FROM ' +
+            def query = 'SELECT ' + TASK_COLUMNS + ' FROM ' +
                 db.table('wf_task') + ' WHERE site_id = ? AND assignee_id = ?'
             def args = [siteId, assigneeId]
             if (!includeComplete) {
@@ -31,7 +34,23 @@ class TaskDao {
                 query += ' AND target_id = ?'
                 args << targetId.trim()
             }
-            query += ' ORDER BY complete_b ASC, due_on IS NULL, due_on ASC, created_on DESC'
+            query += ' ORDER BY complete_b ASC, start_on IS NULL, start_on ASC, due_on IS NULL, due_on ASC, created_on DESC'
+            return sql.rows(query, args).collect { toMap(it) }
+        }
+    }
+
+    List<Map> findBySite(String siteId, boolean includeComplete = true, boolean includeArchived = false) {
+        db.withSql { sql ->
+            def query = 'SELECT ' + TASK_COLUMNS + ' FROM ' +
+                db.table('wf_task') + ' WHERE site_id = ?'
+            def args = [siteId]
+            if (!includeComplete) {
+                query += ' AND complete_b = 0'
+            }
+            if (!includeArchived) {
+                query += ' AND archived_b = 0'
+            }
+            query += ' ORDER BY start_on IS NULL, start_on ASC, due_on IS NULL, due_on ASC, complete_b ASC, created_on DESC'
             return sql.rows(query, args).collect { toMap(it) }
         }
     }
@@ -39,8 +58,7 @@ class TaskDao {
     List<Map> findByTarget(String siteId, String targetType, String targetId, boolean includeComplete = true,
                            boolean includeArchived = false) {
         db.withSql { sql ->
-            def query = 'SELECT id, site_id, title, priority, assignee_id, assignee_username, due_on, ' +
-                'complete_b, archived_b, target_type, target_id, created_on, modified_on, completed_on FROM ' +
+            def query = 'SELECT ' + TASK_COLUMNS + ' FROM ' +
                 db.table('wf_task') + ' WHERE site_id = ? AND target_type = ? AND target_id = ?'
             def args = [siteId, targetType.trim(), targetId.trim()]
             if (!includeComplete) {
@@ -49,7 +67,7 @@ class TaskDao {
             if (!includeArchived) {
                 query += ' AND archived_b = 0'
             }
-            query += ' ORDER BY complete_b ASC, due_on IS NULL, due_on ASC, created_on DESC'
+            query += ' ORDER BY complete_b ASC, start_on IS NULL, start_on ASC, due_on IS NULL, due_on ASC, created_on DESC'
             return sql.rows(query, args).collect { toMap(it) }
         }
     }
@@ -77,16 +95,17 @@ class TaskDao {
     }
 
     Map insert(String siteId, String title, String priority, Long assigneeId, String assigneeUsername,
-               Date dueOn, String targetType, String targetId) {
+               Date startOn, Date dueOn, String targetType, String targetId) {
         def id = WorkflowDb.uuid()
         def now = WorkflowDb.now()
         db.withSql { sql ->
             sql.executeInsert(
                 'INSERT INTO ' + db.table('wf_task') +
-                ' (id, site_id, title, priority, assignee_id, assignee_username, due_on, complete_b, archived_b, ' +
-                'target_type, target_id, created_on, modified_on, completed_on) ' +
-                'VALUES (?, ?, ?, ?, ?, ?, ?, 0, 0, ?, ?, ?, ?, NULL)',
-                [id, siteId, title, priority, assigneeId, assigneeUsername, dueOn, targetType, targetId, now, now]
+                ' (id, site_id, title, priority, assignee_id, assignee_username, start_on, due_on, ' +
+                'complete_b, archived_b, target_type, target_id, created_on, modified_on, completed_on) ' +
+                'VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?, ?, ?, ?, NULL)',
+                [id, siteId, title, priority, assigneeId, assigneeUsername, startOn, dueOn,
+                 targetType, targetId, now, now]
             )
         }
         return findById(siteId, id)
@@ -95,9 +114,7 @@ class TaskDao {
     Map findById(String siteId, String taskId) {
         db.withSql { sql ->
             def row = sql.firstRow(
-                'SELECT id, site_id, title, priority, assignee_id, assignee_username, due_on, ' +
-                'complete_b, archived_b, target_type, target_id, created_on, modified_on, completed_on FROM ' +
-                db.table('wf_task') + ' WHERE site_id = ? AND id = ?',
+                'SELECT ' + TASK_COLUMNS + ' FROM ' + db.table('wf_task') + ' WHERE site_id = ? AND id = ?',
                 [siteId, taskId]
             )
             return row ? toMap(row) : null
@@ -158,20 +175,21 @@ class TaskDao {
 
     private static Map toMap(row) {
         return [
-            id                 : row.id,
-            site_id            : row.site_id,
-            title              : row.title,
-            priority           : row.priority,
-            assignee_id        : row.assignee_id,
-            assignee_username  : row.assignee_username,
-            due_on             : row.due_on,
-            complete_b         : row.complete_b,
-            archived_b         : row.archived_b,
-            target_type        : row.target_type,
-            target_id          : row.target_id,
-            created_on         : row.created_on,
-            modified_on        : row.modified_on,
-            completed_on       : row.completed_on
+            id                   : row.id,
+            site_id              : row.site_id,
+            title                : row.title,
+            priority             : row.priority,
+            assignee_id          : row.assignee_id,
+            assignee_username    : row.assignee_username,
+            start_on             : row.start_on,
+            due_on               : row.due_on,
+            complete_b           : row.complete_b,
+            archived_b           : row.archived_b,
+            target_type          : row.target_type,
+            target_id            : row.target_id,
+            created_on           : row.created_on,
+            modified_on          : row.modified_on,
+            completed_on         : row.completed_on
         ]
     }
 }

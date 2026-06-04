@@ -12,10 +12,15 @@ import {
   DialogContent,
   DialogTitle,
   Badge,
-  Box
+  Box,
+  TextField,
+  IconButton,
+  Tooltip
 } from '@mui/material';
-import IconButton from '@mui/material/IconButton';
 import AttachmentRoundedIcon from '@mui/icons-material/AttachmentRounded';
+import EditRoundedIcon from '@mui/icons-material/EditRounded';
+import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
+import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 
 import { ApiResponse } from '@craftercms/studio-ui';
 import { fetchItemsByPath } from '@craftercms/studio-ui/services/content';
@@ -31,7 +36,10 @@ import {
   listPackageComments,
   loadPackageDetails,
   removeAttachment,
-  resolveComment
+  resolveComment,
+  updatePackageTitle,
+  updatePackageDescription,
+  updatePackageDueOn
 } from '../api/workflowApi';
 import {
   archiveTask,
@@ -43,6 +51,9 @@ import {
   TaskPriority
 } from '../api/taskApi';
 import { resolveStepColor } from '../colors';
+import { PACKAGE_TITLE_MAX_LENGTH } from '../consts';
+import { notifyWorkflowsUpdated } from '../utils/activeWorkflows';
+import { notifyCalendarUpdated } from '../types/calendarEvent';
 import {
   extractContentPathFromAttachmentUrl,
   isStaticAssetPath,
@@ -57,6 +68,8 @@ export interface BoardCardProps {
   onDetailsOpen?: () => void;
   onDetailsClose?: () => void;
   onPackageChanged?: () => void;
+  /** When true, only render the details dialog (no board card face). */
+  dialogOnly?: boolean;
 }
 
 function coverColorToMuiColor(color: string | undefined | null): string | undefined {
@@ -82,13 +95,22 @@ const BoardCard = ({
   detailsOpen = false,
   onDetailsOpen,
   onDetailsClose,
-  onPackageChanged
+  onPackageChanged,
+  dialogOnly = false
 }: BoardCardProps) => {
   const siteId = useActiveSiteId();
   const [error, setError] = useState<ApiResponse>();
   const [cardDetailsData, setCardDetailsData] = useState<CardDetailsRecord>(emptyDetails);
   const [showArchivedComments, setShowArchivedComments] = useState(false);
   const [showArchivedTasks, setShowArchivedTasks] = useState(false);
+  const [packageTitle, setPackageTitle] = useState(card.name);
+  const [packageDescription, setPackageDescription] = useState(card.desc);
+  const [packageDueOn, setPackageDueOn] = useState(card.dueOn);
+  const [editingTitle, setEditingTitle] = useState(false);
+  const [savingTitle, setSavingTitle] = useState(false);
+  const [savingDescription, setSavingDescription] = useState(false);
+  const [savingDueOn, setSavingDueOn] = useState(false);
+  const [auditRefreshKey, setAuditRefreshKey] = useState(0);
   const ignoreBackdropCloseRef = useRef(false);
   const boardRefreshTimerRef = useRef<number>();
 
@@ -128,6 +150,7 @@ const BoardCard = ({
 
         const contentItemPaths: string[] = [];
         const documentItems: Array<{ id: string; name: string; url: string; path: string }> = [];
+        const pathsToFetch = new Set<string>();
 
         details.attachments?.forEach((attachment) => {
           const contentPath =
@@ -142,8 +165,10 @@ const BoardCard = ({
               url: assetUrl,
               path: contentPath
             });
+            pathsToFetch.add(contentPath);
           } else if (contentPath && isValidContentPath(contentPath) && attachment.url?.includes('contentId')) {
             contentItemPaths.push(contentPath);
+            pathsToFetch.add(contentPath);
           } else if (contentPath && isValidContentPath(contentPath)) {
             documentItems.push({
               id: attachment.id,
@@ -151,6 +176,7 @@ const BoardCard = ({
               url: assetUrl,
               path: contentPath
             });
+            pathsToFetch.add(contentPath);
           } else if (attachment.url && !attachment.url.includes('contentId=undefined')) {
             documentItems.push({
               id: attachment.id,
@@ -165,13 +191,30 @@ const BoardCard = ({
           ...prev,
           attachments: details.attachments,
           attachedDocuments: documentItems,
-          attachedContentItems: contentItemPaths.length === 0 ? [] : null
+          attachedContentItems: pathsToFetch.size === 0 ? [] : []
         }));
 
-        if (contentItemPaths.length > 0) {
-          fetchItemsByPath(siteId, contentItemPaths, { castAsDetailedItem: true }).subscribe({
+        if (pathsToFetch.size > 0) {
+          fetchItemsByPath(siteId, Array.from(pathsToFetch), { castAsDetailedItem: true }).subscribe({
             next(sandboxItems) {
-              setCardDetailsData((prev) => ({ ...prev, attachedContentItems: sandboxItems }));
+              const byPath: Record<string, (typeof sandboxItems)[number]> = {};
+              sandboxItems.forEach((item) => {
+                if (item?.path) {
+                  byPath[item.path] = item;
+                }
+              });
+              const attachedContentItems = contentItemPaths
+                .map((path) => byPath[path])
+                .filter((item): item is NonNullable<typeof item> => !!item);
+              const attachedDocuments = documentItems.map((doc) => ({
+                ...doc,
+                sandboxItem: doc.path ? byPath[doc.path] : undefined
+              }));
+              setCardDetailsData((prev) => ({
+                ...prev,
+                attachedContentItems,
+                attachedDocuments
+              }));
             }
           });
         }
@@ -197,9 +240,14 @@ const BoardCard = ({
     }, 400);
   };
 
+  const bumpAuditRefresh = () => {
+    setAuditRefreshKey((current) => current + 1);
+  };
+
   const handleDetailsChanged = () => {
     loadCardDetailsData();
     scheduleBoardRefresh();
+    bumpAuditRefresh();
   };
 
   const handlePackageChanged = () => {
@@ -216,6 +264,10 @@ const BoardCard = ({
   };
 
   const handleCardCloseClick = () => {
+    setEditingTitle(false);
+    setPackageTitle(card.name);
+    setPackageDescription(card.desc);
+    setPackageDueOn(card.dueOn);
     onDetailsClose?.();
   };
 
@@ -240,6 +292,113 @@ const BoardCard = ({
       loadCardDetailsData();
     }
   }, [detailsOpen, card.id]);
+
+  useEffect(() => {
+    setPackageTitle(card.name);
+    setPackageDescription(card.desc);
+    setPackageDueOn(card.dueOn);
+    setEditingTitle(false);
+  }, [card.id, card.name, card.desc, card.dueOn]);
+
+  const savePackageTitle = (onComplete?: () => void) => {
+    const trimmed = packageTitle.trim();
+    if (!trimmed) {
+      setPackageTitle(card.name);
+      onComplete?.();
+      return;
+    }
+    if (trimmed === card.name || savingTitle) {
+      onComplete?.();
+      return;
+    }
+    setSavingTitle(true);
+    updatePackageTitle(siteId, card.id, trimmed).subscribe({
+      next: () => {
+        setSavingTitle(false);
+        setPackageTitle(trimmed);
+        scheduleBoardRefresh();
+        notifyWorkflowsUpdated();
+        bumpAuditRefresh();
+        onComplete?.();
+      },
+      error(e) {
+        console.error(e);
+        setSavingTitle(false);
+        setPackageTitle(card.name);
+        onComplete?.();
+      }
+    });
+  };
+
+  const startEditingTitle = () => {
+    setPackageTitle(card.name);
+    setEditingTitle(true);
+  };
+
+  const cancelEditingTitle = () => {
+    setPackageTitle(card.name);
+    setEditingTitle(false);
+  };
+
+  const confirmEditingTitle = () => {
+    savePackageTitle(() => setEditingTitle(false));
+  };
+
+  const handleTitleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      confirmEditingTitle();
+    }
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      cancelEditingTitle();
+    }
+  };
+
+  const handleSaveDescription = (nextDescription: string) => {
+    const normalized = nextDescription.trim();
+    if (normalized === (packageDescription.trim() || '') || savingDescription) {
+      return;
+    }
+    setSavingDescription(true);
+    updatePackageDescription(siteId, card.id, normalized).subscribe({
+      next: () => {
+        setSavingDescription(false);
+        setPackageDescription(normalized);
+        scheduleBoardRefresh();
+        notifyWorkflowsUpdated();
+        bumpAuditRefresh();
+      },
+      error(e) {
+        console.error(e);
+        setSavingDescription(false);
+        setPackageDescription(card.desc);
+      }
+    });
+  };
+
+  const handleDueOnChange = (dueOn: string | null) => {
+    const apiValue = formatDueOnForApi(dueOn);
+    const currentApi = formatDueOnForApi(packageDueOn ?? null);
+    if (apiValue === currentApi || savingDueOn) {
+      return;
+    }
+    setSavingDueOn(true);
+    updatePackageDueOn(siteId, card.id, apiValue).subscribe({
+      next: () => {
+        setSavingDueOn(false);
+        setPackageDueOn(apiValue ?? undefined);
+        scheduleBoardRefresh();
+        notifyCalendarUpdated();
+        bumpAuditRefresh();
+      },
+      error(e) {
+        console.error(e);
+        setSavingDueOn(false);
+        setPackageDueOn(card.dueOn);
+      }
+    });
+  };
 
   useEffect(() => {
     return () => {
@@ -337,8 +496,22 @@ const BoardCard = ({
     });
   };
 
-  const handleCreateTask = (title: string, priority: TaskPriority, dueOn?: string) => {
-    createPackageTask(siteId, card.id, title, priority, formatDueOnForApi(dueOn) || undefined).subscribe({
+  const handleCreateTask = (
+    title: string,
+    priority: TaskPriority,
+    dueOn?: string,
+    startOn?: string
+  ) => {
+    createPackageTask(
+      siteId,
+      card.id,
+      title,
+      priority,
+      formatDueOnForApi(dueOn) || undefined,
+      undefined,
+      undefined,
+      formatDueOnForApi(startOn) || undefined
+    ).subscribe({
       next: () => {
         loadTasksOnly();
         notifyTasksUpdated();
@@ -388,6 +561,7 @@ const BoardCard = ({
 
   return (
     <>
+      {!dialogOnly && (
       <Card
         elevation={0}
         sx={(theme) => ({
@@ -430,6 +604,7 @@ const BoardCard = ({
           </CardActions>
         )}
       </Card>
+      )}
 
       <Dialog
         open={detailsOpen}
@@ -471,14 +646,88 @@ const BoardCard = ({
             };
           }}
         >
-          <Typography
-            component="span"
-            variant="subtitle1"
-            fontWeight={600}
-            sx={{ color: 'inherit', wordBreak: 'break-word', overflowWrap: 'anywhere', flex: 1, minWidth: 0 }}
-          >
-            {card.name}
-          </Typography>
+          <Box sx={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 0.5 }}>
+            {editingTitle ? (
+              <>
+                <TextField
+                  value={packageTitle}
+                  onChange={(event) => setPackageTitle(event.target.value)}
+                  onKeyDown={handleTitleKeyDown}
+                  onClick={(event) => event.stopPropagation()}
+                  disabled={savingTitle}
+                  variant="standard"
+                  fullWidth
+                  autoFocus
+                  placeholder="Package title"
+                  inputProps={{
+                    maxLength: PACKAGE_TITLE_MAX_LENGTH,
+                    'aria-label': 'Package title'
+                  }}
+                  sx={{
+                    flex: 1,
+                    minWidth: 0,
+                    '& .MuiInput-root': { color: 'inherit' },
+                    '& .MuiInput-root:before': { borderColor: 'rgba(128,128,128,0.42)' },
+                    '& .MuiInput-root:hover:not(.Mui-disabled):before': { borderColor: 'rgba(128,128,128,0.87)' },
+                    '& .MuiInput-root:after': { borderColor: 'primary.main' },
+                    '& .MuiInput-input': {
+                      fontWeight: 600,
+                      fontSize: '1rem',
+                      py: 0.25,
+                      wordBreak: 'break-word'
+                    }
+                  }}
+                />
+                <Tooltip title="Save title">
+                  <span>
+                    <IconButton
+                      size="small"
+                      onClick={confirmEditingTitle}
+                      disabled={savingTitle}
+                      aria-label="Save title"
+                      sx={{ color: 'inherit' }}
+                    >
+                      <CheckRoundedIcon fontSize="small" />
+                    </IconButton>
+                  </span>
+                </Tooltip>
+                <Tooltip title="Cancel">
+                  <span>
+                    <IconButton
+                      size="small"
+                      onClick={cancelEditingTitle}
+                      disabled={savingTitle}
+                      aria-label="Cancel title edit"
+                      sx={{ color: 'inherit' }}
+                    >
+                      <CloseRoundedIcon fontSize="small" />
+                    </IconButton>
+                  </span>
+                </Tooltip>
+              </>
+            ) : (
+              <>
+                <Typography
+                  id="workflow-package-details-title-text"
+                  variant="subtitle1"
+                  component="span"
+                  sx={{ flex: 1, minWidth: 0, fontWeight: 600, wordBreak: 'break-word' }}
+                >
+                  {packageTitle}
+                </Typography>
+                <Tooltip title="Rename package">
+                  <IconButton
+                    size="small"
+                    onClick={startEditingTitle}
+                    aria-label="Rename package"
+                    sx={{ color: 'inherit' }}
+                  >
+                    <EditRoundedIcon fontSize="small" />
+                  </IconButton>
+                </Tooltip>
+              </>
+            )}
+          </Box>
           <Box sx={{ flexShrink: 0 }}>
             <BoardCardActions
               card={card}
@@ -506,6 +755,13 @@ const BoardCard = ({
           <CardDetails
             card={card}
             cardDetails={cardDetailsData}
+            description={packageDescription}
+            onSaveDescription={handleSaveDescription}
+            savingDescription={savingDescription}
+            dueOn={packageDueOn}
+            onDueOnChange={handleDueOnChange}
+            savingDueOn={savingDueOn}
+            auditRefreshKey={auditRefreshKey}
             onRemoveAttachment={handleRemoveAttachment}
             onRemoveContentItem={handleRemoveContentItem}
             onAddComment={handleAddComment}

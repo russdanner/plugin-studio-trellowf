@@ -14,7 +14,7 @@ plugin:
   version:
     major: 1
     minor: 0
-    patch: 10
+    patch: 11
   description: A plugin to provide a kanban workflow board backed by MariaDB
   documentation: "https://raw.githubusercontent.com/russdanner/plugin-studio-trellowf/master/README.md"
   website:
@@ -72,6 +72,39 @@ plugin:
                 value: crafterwf
               - name: file
                 value: index.js
+          - name: configuration
+            children:
+              - name: title
+                value: Workflow
+              - name: icon
+                attributes:
+                  - name: id
+                    value: "@mui/icons-material/AccountTreeOutlined"
+    - type: preview-app
+      elementXpath: //widget[@id='org.rd.plugin.crafterwf.activeWorkflowsToolbarButton']
+      parentXpath: //widget[@id='craftercms.components.PreviewToolbar']/configuration/rightSection/widgets
+      element:
+        name: widget
+        attributes:
+          - name: id
+            value: org.rd.plugin.crafterwf.activeWorkflowsToolbarButton
+        children:
+          - name: plugin
+            attributes:
+              - name: id
+                value: org.rd.plugin.crafterwf
+              - name: site
+                value: "{site}"
+              - name: type
+                value: apps
+              - name: name
+                value: crafterwf
+              - name: file
+                value: index.js
+          - name: configuration
+            children:
+              - name: title
+                value: Active workflows
     - type: preview-app
       elementXpath: //widget[@id='org.rd.plugin.crafterwf.contentCommentsToolbarButton']
       parentXpath: //widget[@id='craftercms.components.PreviewToolbar']/configuration/rightSection/widgets
@@ -147,6 +180,136 @@ plugin:
             children:
               - name: title
                 value: Tasks
+    - type: preview-app
+      elementXpath: //widget[@id='org.rd.plugin.crafterwf.calendarToolbarButton']
+      parentXpath: //widget[@id='craftercms.components.PreviewToolbar']/configuration/rightSection/widgets
+      element:
+        name: widget
+        attributes:
+          - name: id
+            value: org.rd.plugin.crafterwf.calendarToolbarButton
+        children:
+          - name: plugin
+            attributes:
+              - name: id
+                value: org.rd.plugin.crafterwf
+              - name: site
+                value: "{site}"
+              - name: type
+                value: apps
+              - name: name
+                value: crafterwf
+              - name: file
+                value: index.js
+          - name: configuration
+            children:
+              - name: title
+                value: Calendar
+    - type: preview-app
+      parentXpath: /siteUi
+      elementXpath: //widget[@id='org.rd.plugin.crafterwf.tasksPanel']
+      element:
+        name: widget
+        attributes:
+          - name: id
+            value: org.rd.plugin.crafterwf.tasksPanel
+        children:
+          - name: plugin
+            attributes:
+              - name: id
+                value: org.rd.plugin.crafterwf
+              - name: site
+                value: "{site}"
+              - name: type
+                value: apps
+              - name: name
+                value: crafterwf
+              - name: file
+                value: index.js
+    - type: preview-app
+      parentXpath: /siteUi
+      elementXpath: //widget[@id='org.rd.plugin.crafterwf.notificationsPanel']
+      element:
+        name: widget
+        attributes:
+          - name: id
+            value: org.rd.plugin.crafterwf.notificationsPanel
+        children:
+          - name: plugin
+            attributes:
+              - name: id
+                value: org.rd.plugin.crafterwf
+              - name: site
+                value: "{site}"
+              - name: type
+                value: apps
+              - name: name
+                value: crafterwf
+              - name: file
+                value: index.js
+    - type: preview-app
+      parentXpath: /siteUi
+      elementXpath: //widget[@id='org.rd.plugin.crafterwf.contentCommentsPanel']
+      element:
+        name: widget
+        attributes:
+          - name: id
+            value: org.rd.plugin.crafterwf.contentCommentsPanel
+        children:
+          - name: plugin
+            attributes:
+              - name: id
+                value: org.rd.plugin.crafterwf
+              - name: site
+                value: "{site}"
+              - name: type
+                value: apps
+              - name: name
+                value: crafterwf
+              - name: file
+                value: index.js
+    - type: preview-app
+      parentXpath: /siteUi
+      elementXpath: //widget[@id='org.rd.plugin.crafterwf.board']
+      element:
+        name: widget
+        attributes:
+          - name: id
+            value: org.rd.plugin.crafterwf.board
+        children:
+          - name: plugin
+            attributes:
+              - name: id
+                value: org.rd.plugin.crafterwf
+              - name: site
+                value: "{site}"
+              - name: type
+                value: apps
+              - name: name
+                value: crafterwf
+              - name: file
+                value: index.js
+    - type: preview-app
+      parentXpath: /siteUi
+      elementXpath: //widget[@id='org.rd.plugin.crafterwf.calendarDialog']
+      element:
+        name: widget
+        attributes:
+          - name: id
+            value: org.rd.plugin.crafterwf.calendarDialog
+        children:
+          - name: plugin
+            attributes:
+              - name: id
+                value: org.rd.plugin.crafterwf
+              - name: site
+                value: "{site}"
+              - name: type
+                value: apps
+              - name: name
+                value: crafterwf
+              - name: file
+                value: index.js
     - type: preview-app
       parentXpath: //reference[@id='craftercms.siteTools']
       elementXpath: //widget[@id='org.rd.plugin.crafterwf.ProjectToolsConfiguration']

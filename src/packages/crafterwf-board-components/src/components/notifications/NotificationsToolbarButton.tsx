@@ -45,7 +45,7 @@ export function NotificationsToolbarButton(props: Record<string, unknown>) {
   }, [refreshUnreadCount]);
 
   const openNotificationsPanel = () => {
-    dispatch(buildOpenIcePanelAction(title, NOTIFICATIONS_PANEL_WIDGET_ID) as never);
+    dispatch(buildOpenIcePanelAction(title, NOTIFICATIONS_PANEL_WIDGET_ID, siteId ?? undefined) as never);
     refreshUnreadCount();
   };
 

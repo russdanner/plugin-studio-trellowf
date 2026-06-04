@@ -1,35 +1,50 @@
 const React = craftercms.libs.React;
-const { useState, useRef, useEffect, useContext, useLayoutEffect, useMemo: useMemo$1, useCallback: useCallback$1 } = craftercms.libs.React;
+const { useState, useRef, useEffect, useContext, useLayoutEffect, useMemo: useMemo$1, useCallback: useCallback$1, createContext } = craftercms.libs.React;
 const React__default = craftercms.libs.React && Object.prototype.hasOwnProperty.call(craftercms.libs.React, 'default') ? craftercms.libs.React['default'] : craftercms.libs.React;
 const RefreshRoundedIcon = craftercms.utils.constants.components.get('@mui/icons-material/RefreshRounded') && Object.prototype.hasOwnProperty.call(craftercms.utils.constants.components.get('@mui/icons-material/RefreshRounded'), 'default') ? craftercms.utils.constants.components.get('@mui/icons-material/RefreshRounded')['default'] : craftercms.utils.constants.components.get('@mui/icons-material/RefreshRounded');
-const { Stack, Typography, Box, Chip, Button, TextField, Popper, Paper, List, ListItemButton, IconButton, CircularProgress, Checkbox, FormControl, InputLabel, Select, MenuItem, Divider, Tooltip, Dialog, DialogContent, Card, CardHeader, CardActions: CardActions$1, Badge, DialogTitle, DialogActions, cardClasses, Fab, Accordion, AccordionSummary, AccordionDetails, Popover, FormControlLabel, TableContainer, Table, TableHead, TableRow, TableCell, TableBody, TablePagination, Tabs, Tab } = craftercms.libs.MaterialUI;
+const SettingsRoundedIcon = craftercms.utils.constants.components.get('@mui/icons-material/SettingsRounded') && Object.prototype.hasOwnProperty.call(craftercms.utils.constants.components.get('@mui/icons-material/SettingsRounded'), 'default') ? craftercms.utils.constants.components.get('@mui/icons-material/SettingsRounded')['default'] : craftercms.utils.constants.components.get('@mui/icons-material/SettingsRounded');
+const { Box, Typography, Stack, MenuItem, Avatar, Chip, Button, TextField, Popper, Paper, List, ListItemButton, IconButton, CircularProgress, Checkbox, FormControl, InputLabel, Select, Accordion, AccordionSummary, AccordionDetails, TableContainer, Table, TableHead, TableRow, TableCell, TableBody, TablePagination, TableSortLabel, Tooltip, Divider, Dialog, DialogContent, Card, CardHeader, CardActions: CardActions$1, Badge, DialogTitle, DialogActions, cardClasses, Fab, ToggleButtonGroup, ToggleButton, Menu: Menu$1, ListItemText: ListItemText$1, Popover, FormControlLabel, RadioGroup, Radio, FormLabel, Tabs, Tab } = craftercms.libs.MaterialUI;
 const { connect, Provider, useSelector, useDispatch } = craftercms.libs.ReactRedux;
 const ReactDOM = craftercms.libs.ReactDOM && Object.prototype.hasOwnProperty.call(craftercms.libs.ReactDOM, 'default') ? craftercms.libs.ReactDOM['default'] : craftercms.libs.ReactDOM;
 const { ApiResponseErrorState } = craftercms.components;
-const IconButton$1 = craftercms.libs.MaterialUI.IconButton && Object.prototype.hasOwnProperty.call(craftercms.libs.MaterialUI.IconButton, 'default') ? craftercms.libs.MaterialUI.IconButton['default'] : craftercms.libs.MaterialUI.IconButton;
 const AttachmentRoundedIcon = craftercms.utils.constants.components.get('@mui/icons-material/AttachmentRounded') && Object.prototype.hasOwnProperty.call(craftercms.utils.constants.components.get('@mui/icons-material/AttachmentRounded'), 'default') ? craftercms.utils.constants.components.get('@mui/icons-material/AttachmentRounded')['default'] : craftercms.utils.constants.components.get('@mui/icons-material/AttachmentRounded');
+const EditRoundedIcon = craftercms.utils.constants.components.get('@mui/icons-material/EditRounded') && Object.prototype.hasOwnProperty.call(craftercms.utils.constants.components.get('@mui/icons-material/EditRounded'), 'default') ? craftercms.utils.constants.components.get('@mui/icons-material/EditRounded')['default'] : craftercms.utils.constants.components.get('@mui/icons-material/EditRounded');
+const CheckRoundedIcon = craftercms.utils.constants.components.get('@mui/icons-material/CheckRounded') && Object.prototype.hasOwnProperty.call(craftercms.utils.constants.components.get('@mui/icons-material/CheckRounded'), 'default') ? craftercms.utils.constants.components.get('@mui/icons-material/CheckRounded')['default'] : craftercms.utils.constants.components.get('@mui/icons-material/CheckRounded');
+const CloseRoundedIcon = craftercms.utils.constants.components.get('@mui/icons-material/CloseRounded') && Object.prototype.hasOwnProperty.call(craftercms.utils.constants.components.get('@mui/icons-material/CloseRounded'), 'default') ? craftercms.utils.constants.components.get('@mui/icons-material/CloseRounded')['default'] : craftercms.utils.constants.components.get('@mui/icons-material/CloseRounded');
 const { fetchContentXML, fetchSandboxItem, fetchItemsByPath } = craftercms.services.content;
 const ClearRoundedIcon = craftercms.utils.constants.components.get('@mui/icons-material/ClearRounded') && Object.prototype.hasOwnProperty.call(craftercms.utils.constants.components.get('@mui/icons-material/ClearRounded'), 'default') ? craftercms.utils.constants.components.get('@mui/icons-material/ClearRounded')['default'] : craftercms.utils.constants.components.get('@mui/icons-material/ClearRounded');
 const List$1 = craftercms.libs.MaterialUI.List && Object.prototype.hasOwnProperty.call(craftercms.libs.MaterialUI.List, 'default') ? craftercms.libs.MaterialUI.List['default'] : craftercms.libs.MaterialUI.List;
 const ListItem = craftercms.libs.MaterialUI.ListItem && Object.prototype.hasOwnProperty.call(craftercms.libs.MaterialUI.ListItem, 'default') ? craftercms.libs.MaterialUI.ListItem['default'] : craftercms.libs.MaterialUI.ListItem;
 const ListItemText = craftercms.libs.MaterialUI.ListItemText && Object.prototype.hasOwnProperty.call(craftercms.libs.MaterialUI.ListItemText, 'default') ? craftercms.libs.MaterialUI.ListItemText['default'] : craftercms.libs.MaterialUI.ListItemText;
+const ItemTypeIcon = craftercms.components.ItemTypeIcon && Object.prototype.hasOwnProperty.call(craftercms.components.ItemTypeIcon, 'default') ? craftercms.components.ItemTypeIcon['default'] : craftercms.components.ItemTypeIcon;
+const ItemStateIcon = craftercms.components.ItemStateIcon && Object.prototype.hasOwnProperty.call(craftercms.components.ItemStateIcon, 'default') ? craftercms.components.ItemStateIcon['default'] : craftercms.components.ItemStateIcon;
+const ItemPublishingTargetIcon = craftercms.components.ItemPublishingTargetIcon && Object.prototype.hasOwnProperty.call(craftercms.components.ItemPublishingTargetIcon, 'default') ? craftercms.components.ItemPublishingTargetIcon['default'] : craftercms.components.ItemPublishingTargetIcon;
 const SendRoundedIcon = craftercms.utils.constants.components.get('@mui/icons-material/SendRounded') && Object.prototype.hasOwnProperty.call(craftercms.utils.constants.components.get('@mui/icons-material/SendRounded'), 'default') ? craftercms.utils.constants.components.get('@mui/icons-material/SendRounded')['default'] : craftercms.utils.constants.components.get('@mui/icons-material/SendRounded');
 const { fetchAll, me } = craftercms.services.users;
-const EditRoundedIcon = craftercms.utils.constants.components.get('@mui/icons-material/EditRounded') && Object.prototype.hasOwnProperty.call(craftercms.utils.constants.components.get('@mui/icons-material/EditRounded'), 'default') ? craftercms.utils.constants.components.get('@mui/icons-material/EditRounded')['default'] : craftercms.utils.constants.components.get('@mui/icons-material/EditRounded');
 const { get, post } = craftercms.utils.ajax;
+const ExpandMoreRoundedIcon = craftercms.utils.constants.components.get('@mui/icons-material/ExpandMoreRounded') && Object.prototype.hasOwnProperty.call(craftercms.utils.constants.components.get('@mui/icons-material/ExpandMoreRounded'), 'default') ? craftercms.utils.constants.components.get('@mui/icons-material/ExpandMoreRounded')['default'] : craftercms.utils.constants.components.get('@mui/icons-material/ExpandMoreRounded');
 const { createAction } = craftercms.libs.ReduxToolkit;
 const { getPreviewURLFromPath } = craftercms.utils.path;
 const Menu = craftercms.libs.MaterialUI.Menu && Object.prototype.hasOwnProperty.call(craftercms.libs.MaterialUI.Menu, 'default') ? craftercms.libs.MaterialUI.Menu['default'] : craftercms.libs.MaterialUI.Menu;
 const MenuItem$1 = craftercms.libs.MaterialUI.MenuItem && Object.prototype.hasOwnProperty.call(craftercms.libs.MaterialUI.MenuItem, 'default') ? craftercms.libs.MaterialUI.MenuItem['default'] : craftercms.libs.MaterialUI.MenuItem;
 const Divider$1 = craftercms.libs.MaterialUI.Divider && Object.prototype.hasOwnProperty.call(craftercms.libs.MaterialUI.Divider, 'default') ? craftercms.libs.MaterialUI.Divider['default'] : craftercms.libs.MaterialUI.Divider;
 const MoreVertRoundedIcon = craftercms.utils.constants.components.get('@mui/icons-material/MoreVertRounded') && Object.prototype.hasOwnProperty.call(craftercms.utils.constants.components.get('@mui/icons-material/MoreVertRounded'), 'default') ? craftercms.utils.constants.components.get('@mui/icons-material/MoreVertRounded')['default'] : craftercms.utils.constants.components.get('@mui/icons-material/MoreVertRounded');
+const IconButton$1 = craftercms.libs.MaterialUI.IconButton && Object.prototype.hasOwnProperty.call(craftercms.libs.MaterialUI.IconButton, 'default') ? craftercms.libs.MaterialUI.IconButton['default'] : craftercms.libs.MaterialUI.IconButton;
 const Search = craftercms.components.Search && Object.prototype.hasOwnProperty.call(craftercms.components.Search, 'default') ? craftercms.components.Search['default'] : craftercms.components.Search;
 const { createCustomDocumentEventListener } = craftercms.utils.dom;
+const ChevronRightRounded = craftercms.utils.constants.components.get('@mui/icons-material/ChevronRightRounded') && Object.prototype.hasOwnProperty.call(craftercms.utils.constants.components.get('@mui/icons-material/ChevronRightRounded'), 'default') ? craftercms.utils.constants.components.get('@mui/icons-material/ChevronRightRounded')['default'] : craftercms.utils.constants.components.get('@mui/icons-material/ChevronRightRounded');
+const Collapse = craftercms.libs.MaterialUI.Collapse && Object.prototype.hasOwnProperty.call(craftercms.libs.MaterialUI.Collapse, 'default') ? craftercms.libs.MaterialUI.Collapse['default'] : craftercms.libs.MaterialUI.Collapse;
+const ListItemButton$1 = craftercms.libs.MaterialUI.ListItemButton && Object.prototype.hasOwnProperty.call(craftercms.libs.MaterialUI.ListItemButton, 'default') ? craftercms.libs.MaterialUI.ListItemButton['default'] : craftercms.libs.MaterialUI.ListItemButton;
 const ToolsPanelListItemButton = craftercms.components.ToolsPanelListItemButton && Object.prototype.hasOwnProperty.call(craftercms.components.ToolsPanelListItemButton, 'default') ? craftercms.components.ToolsPanelListItemButton['default'] : craftercms.components.ToolsPanelListItemButton;
-const ExpandMoreRoundedIcon = craftercms.utils.constants.components.get('@mui/icons-material/ExpandMoreRounded') && Object.prototype.hasOwnProperty.call(craftercms.utils.constants.components.get('@mui/icons-material/ExpandMoreRounded'), 'default') ? craftercms.utils.constants.components.get('@mui/icons-material/ExpandMoreRounded')['default'] : craftercms.utils.constants.components.get('@mui/icons-material/ExpandMoreRounded');
 const CommentRoundedIcon = craftercms.utils.constants.components.get('@mui/icons-material/CommentRounded') && Object.prototype.hasOwnProperty.call(craftercms.utils.constants.components.get('@mui/icons-material/CommentRounded'), 'default') ? craftercms.utils.constants.components.get('@mui/icons-material/CommentRounded')['default'] : craftercms.utils.constants.components.get('@mui/icons-material/CommentRounded');
 const NotificationsNoneRoundedIcon = craftercms.utils.constants.components.get('@mui/icons-material/NotificationsNoneRounded') && Object.prototype.hasOwnProperty.call(craftercms.utils.constants.components.get('@mui/icons-material/NotificationsNoneRounded'), 'default') ? craftercms.utils.constants.components.get('@mui/icons-material/NotificationsNoneRounded')['default'] : craftercms.utils.constants.components.get('@mui/icons-material/NotificationsNoneRounded');
 const ContentPasteRoundedIcon = craftercms.utils.constants.components.get('@mui/icons-material/ContentPasteRounded') && Object.prototype.hasOwnProperty.call(craftercms.utils.constants.components.get('@mui/icons-material/ContentPasteRounded'), 'default') ? craftercms.utils.constants.components.get('@mui/icons-material/ContentPasteRounded')['default'] : craftercms.utils.constants.components.get('@mui/icons-material/ContentPasteRounded');
+const ChevronLeftRoundedIcon = craftercms.utils.constants.components.get('@mui/icons-material/ChevronLeftRounded') && Object.prototype.hasOwnProperty.call(craftercms.utils.constants.components.get('@mui/icons-material/ChevronLeftRounded'), 'default') ? craftercms.utils.constants.components.get('@mui/icons-material/ChevronLeftRounded')['default'] : craftercms.utils.constants.components.get('@mui/icons-material/ChevronLeftRounded');
+const { map, catchError } = craftercms.libs.rxjs;
+const { forkJoin, of } = craftercms.libs.rxjs;
+const AccountTreeOutlinedIcon = craftercms.utils.constants.components.get('@mui/icons-material/AccountTreeOutlined') && Object.prototype.hasOwnProperty.call(craftercms.utils.constants.components.get('@mui/icons-material/AccountTreeOutlined'), 'default') ? craftercms.utils.constants.components.get('@mui/icons-material/AccountTreeOutlined')['default'] : craftercms.utils.constants.components.get('@mui/icons-material/AccountTreeOutlined');
+const TaskAltRoundedIcon = craftercms.utils.constants.components.get('@mui/icons-material/TaskAltRounded') && Object.prototype.hasOwnProperty.call(craftercms.utils.constants.components.get('@mui/icons-material/TaskAltRounded'), 'default') ? craftercms.utils.constants.components.get('@mui/icons-material/TaskAltRounded')['default'] : craftercms.utils.constants.components.get('@mui/icons-material/TaskAltRounded');
+const CalendarMonthRoundedIcon = craftercms.utils.constants.components.get('@mui/icons-material/CalendarMonthRounded') && Object.prototype.hasOwnProperty.call(craftercms.utils.constants.components.get('@mui/icons-material/CalendarMonthRounded'), 'default') ? craftercms.utils.constants.components.get('@mui/icons-material/CalendarMonthRounded')['default'] : craftercms.utils.constants.components.get('@mui/icons-material/CalendarMonthRounded');
 const CheckCircleRoundedIcon = craftercms.utils.constants.components.get('@mui/icons-material/CheckCircleRounded') && Object.prototype.hasOwnProperty.call(craftercms.utils.constants.components.get('@mui/icons-material/CheckCircleRounded'), 'default') ? craftercms.utils.constants.components.get('@mui/icons-material/CheckCircleRounded')['default'] : craftercms.utils.constants.components.get('@mui/icons-material/CheckCircleRounded');
 const ErrorOutlineRoundedIcon = craftercms.utils.constants.components.get('@mui/icons-material/ErrorOutlineRounded') && Object.prototype.hasOwnProperty.call(craftercms.utils.constants.components.get('@mui/icons-material/ErrorOutlineRounded'), 'default') ? craftercms.utils.constants.components.get('@mui/icons-material/ErrorOutlineRounded')['default'] : craftercms.utils.constants.components.get('@mui/icons-material/ErrorOutlineRounded');
 const AddRoundedIcon = craftercms.utils.constants.components.get('@mui/icons-material/AddRounded') && Object.prototype.hasOwnProperty.call(craftercms.utils.constants.components.get('@mui/icons-material/AddRounded'), 'default') ? craftercms.utils.constants.components.get('@mui/icons-material/AddRounded')['default'] : craftercms.utils.constants.components.get('@mui/icons-material/AddRounded');
@@ -62,6 +77,44 @@ var __assign = function() {
     };
     return __assign.apply(this, arguments);
 };
+
+function __awaiter(thisArg, _arguments, P, generator) {
+    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
+    return new (P || (P = Promise))(function (resolve, reject) {
+        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
+        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
+        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
+        step((generator = generator.apply(thisArg, _arguments || [])).next());
+    });
+}
+
+function __generator(thisArg, body) {
+    var _ = { label: 0, sent: function() { if (t[0] & 1) throw t[1]; return t[1]; }, trys: [], ops: [] }, f, y, t, g;
+    return g = { next: verb(0), "throw": verb(1), "return": verb(2) }, typeof Symbol === "function" && (g[Symbol.iterator] = function() { return this; }), g;
+    function verb(n) { return function (v) { return step([n, v]); }; }
+    function step(op) {
+        if (f) throw new TypeError("Generator is already executing.");
+        while (g && (g = 0, op[0] && (_ = 0)), _) try {
+            if (f = 1, y && (t = op[0] & 2 ? y["return"] : op[0] ? y["throw"] || ((t = y["return"]) && t.call(y), 0) : y.next) && !(t = t.call(y, op[1])).done) return t;
+            if (y = 0, t) op = [op[0] & 2, t.value];
+            switch (op[0]) {
+                case 0: case 1: t = op; break;
+                case 4: _.label++; return { value: op[1], done: false };
+                case 5: _.label++; y = op[1]; op = [0]; continue;
+                case 7: op = _.ops.pop(); _.trys.pop(); continue;
+                default:
+                    if (!(t = _.trys, t = t.length > 0 && t[t.length - 1]) && (op[0] === 6 || op[0] === 2)) { _ = 0; continue; }
+                    if (op[0] === 3 && (!t || (op[1] > t[0] && op[1] < t[3]))) { _.label = op[1]; break; }
+                    if (op[0] === 6 && _.label < t[1]) { _.label = t[1]; t = op; break; }
+                    if (t && _.label < t[2]) { _.label = t[2]; _.ops.push(op); break; }
+                    if (t[2]) _.ops.pop();
+                    _.trys.pop(); continue;
+            }
+            op = body.call(thisArg, _);
+        } catch (e) { op = [6, e]; y = 0; } finally { f = t = 0; }
+        if (op[0] & 5) throw op[1]; return { value: op[0] ? op[1] : void 0, done: true };
+    }
+}
 
 function __spreadArray(to, from, pack) {
     if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
@@ -9007,6 +9060,119 @@ function useActiveSiteId() {
   return useSelector((state) => state.sites.active);
 }
 
+/** Local copy of Studio ItemDisplay state helpers (avoid broken `craftercms.components.utils` external). */
+function getItemStateId(stateMap) {
+    switch (true) {
+        case stateMap.deleted:
+            return 'deleted';
+        case stateMap.systemProcessing:
+            return 'systemProcessing';
+        case stateMap.locked:
+            return 'locked';
+        case stateMap.disabled:
+            return 'disabled';
+        case stateMap.submittedToLive:
+            return 'submittedToLive';
+        case stateMap.submittedToStaging:
+            return 'submittedToStaging';
+        case stateMap.submitted:
+            return 'submitted';
+        case stateMap.scheduled:
+            return 'scheduled';
+        case stateMap.new:
+            return 'new';
+        case stateMap.modified:
+            return 'modified';
+        case stateMap.publishing:
+            return 'publishing';
+        case stateMap.staged:
+            return 'staged';
+        case stateMap.live:
+            return 'live';
+        default:
+            return null;
+    }
+}
+function isInWorkflow(stateMap) {
+    return stateMap
+        ? Boolean(stateMap.deleted ||
+            stateMap.disabled ||
+            stateMap.systemProcessing ||
+            stateMap.locked ||
+            stateMap.submittedToLive ||
+            stateMap.submittedToStaging ||
+            stateMap.submitted ||
+            stateMap.scheduled ||
+            stateMap.new ||
+            stateMap.modified ||
+            stateMap.publishing)
+        : false;
+}
+
+var WORKFLOW_STATE_LABELS = {
+    new: 'New',
+    modified: 'Modified',
+    deleted: 'Deleted',
+    locked: 'Locked',
+    systemProcessing: 'System Processing',
+    submitted: 'Submitted',
+    scheduled: 'Scheduled',
+    publishing: 'Publishing',
+    submittedToStaging: 'Submitted to staging',
+    submittedToLive: 'Submitted to live',
+    disabled: 'Disabled'
+};
+/** Plain-text workflow/publishing state for attachment rows (matches Studio item navigator). */
+function getSandboxItemStateLabel(item) {
+    var _a, _b;
+    if (!(item === null || item === void 0 ? void 0 : item.stateMap)) {
+        return '';
+    }
+    if (!isInWorkflow(item.stateMap)) {
+        if (item.stateMap.live) {
+            return 'Live';
+        }
+        if (item.stateMap.staged) {
+            return 'Staged';
+        }
+        return 'Unpublished';
+    }
+    var stateId = getItemStateId(item.stateMap);
+    if (!stateId) {
+        return 'Not in workflow';
+    }
+    if (stateId === 'locked' && ((_a = item.lockOwner) === null || _a === void 0 ? void 0 : _a.username)) {
+        return "Locked by ".concat(item.lockOwner.username);
+    }
+    return (_b = WORKFLOW_STATE_LABELS[stateId]) !== null && _b !== void 0 ? _b : 'Not in workflow';
+}
+
+var rowSx = { display: 'flex', alignItems: 'center', gap: 0.75, minWidth: 0 };
+var iconWrapSx = { display: 'inline-flex', alignItems: 'center', flexShrink: 0, '& .MuiSvgIcon-root': { fontSize: '1.1rem' } };
+var AttachedSandboxItemDisplay = function (_a) {
+    var item = _a.item, label = _a.label, onClick = _a.onClick;
+    var inWorkflow = isInWorkflow(item.stateMap) || item.systemType === 'folder';
+    var stateLabel = getSandboxItemStateLabel(item);
+    return (React.createElement(Box, { sx: { minWidth: 0, py: 0.25 } },
+        React.createElement(Box, { sx: rowSx },
+            React.createElement(Box, { sx: iconWrapSx },
+                React.createElement(ItemTypeIcon, { item: item, fontSize: "small" })),
+            React.createElement(Typography, { variant: "body2", noWrap: true, onClick: onClick, sx: function (theme) { return ({
+                    minWidth: 0,
+                    flex: 1,
+                    cursor: onClick ? 'pointer' : 'default',
+                    color: onClick
+                        ? theme.palette.mode === 'dark'
+                            ? theme.palette.primary.light
+                            : theme.palette.primary.main
+                        : 'text.primary',
+                    '&:hover': onClick ? { textDecoration: 'underline' } : undefined
+                }); } }, label)),
+        stateLabel ? (React.createElement(Box, { sx: __assign(__assign({}, rowSx), { pl: 0.25, mt: 0.25 }) },
+            React.createElement(Box, { sx: iconWrapSx }, inWorkflow ? (React.createElement(ItemStateIcon, { item: item, fontSize: "small", displayTooltip: false })) : (React.createElement(ItemPublishingTargetIcon, { item: item, fontSize: "small", displayTooltip: false }))),
+            React.createElement(Typography, { variant: "body2", color: "text.secondary", noWrap: true, sx: { minWidth: 0, flex: 1 } }, stateLabel))) : null));
+};
+
 function extractMentionedUserIds(body, users) {
     if (!(body === null || body === void 0 ? void 0 : body.trim()) || !users.length) {
         return [];
@@ -9022,6 +9188,59 @@ function extractMentionedUserIds(body, users) {
     return Array.from(ids);
 }
 
+function userInitials(user) {
+    var _a, _b, _c;
+    var first = (_a = user.firstName) === null || _a === void 0 ? void 0 : _a.trim();
+    var last = (_b = user.lastName) === null || _b === void 0 ? void 0 : _b.trim();
+    if (first && last) {
+        return "".concat(first.charAt(0)).concat(last.charAt(0)).toUpperCase();
+    }
+    if (first) {
+        return first.slice(0, 2).toUpperCase();
+    }
+    var username = (_c = user.username) === null || _c === void 0 ? void 0 : _c.trim();
+    return username ? username.slice(0, 2).toUpperCase() : '?';
+}
+function UserInitialsAvatar(_a) {
+    var user = _a.user, _b = _a.size, size = _b === void 0 ? 24 : _b;
+    return (React.createElement(Avatar, { sx: {
+            width: size,
+            height: size,
+            fontSize: Math.max(10, Math.round(size * 0.42))
+        } }, userInitials(user)));
+}
+function userLabel(user) {
+    var name = [user.firstName, user.lastName].filter(Boolean).join(' ').trim();
+    return name ? "".concat(name, " (").concat(user.username, ")") : user.username;
+}
+function findAssigneeOption(options, id, username) {
+    var _a;
+    return (_a = options.find(function (option) { return option.id === id; })) !== null && _a !== void 0 ? _a : options.find(function (option) { return option.username === username; });
+}
+function resolveAssigneeLabel(assigneeId, assigneeUsername, options) {
+    var option = findAssigneeOption(options, assigneeId, assigneeUsername);
+    if (option) {
+        return option.label;
+    }
+    return assigneeUsername || "User #".concat(assigneeId);
+}
+function UserAvatarLabel(_a) {
+    var user = _a.user, label = _a.label, _b = _a.size, size = _b === void 0 ? 24 : _b, _c = _a.typographyVariant, typographyVariant = _c === void 0 ? 'body2' : _c, fontWeight = _a.fontWeight;
+    var display = label !== null && label !== void 0 ? label : userLabel(user);
+    return (React.createElement(Stack, { direction: "row", spacing: 0.75, alignItems: "center", sx: { minWidth: 0 } },
+        React.createElement(UserInitialsAvatar, { user: user, size: size }),
+        React.createElement(Typography, { variant: typographyVariant, fontWeight: fontWeight, noWrap: true, sx: { minWidth: 0 } }, display)));
+}
+function AssigneeMenuItem(_a) {
+    var option = _a.option;
+    return (React.createElement(MenuItem, { value: option.id },
+        React.createElement(UserAvatarLabel, { user: option, label: option.label, size: 22, typographyVariant: "body2" })));
+}
+function UserAvatarFromUsername(_a) {
+    var username = _a.username, label = _a.label, _b = _a.size, size = _b === void 0 ? 22 : _b;
+    return React.createElement(UserAvatarLabel, { user: { username: username }, label: label !== null && label !== void 0 ? label : username, size: size, typographyVariant: "caption" });
+}
+
 function formatCommentDate(value) {
     if (!value) {
         return '';
@@ -9031,10 +9250,6 @@ function formatCommentDate(value) {
         return value;
     }
     return date.toLocaleString();
-}
-function userLabel$2(user) {
-    var name = [user.firstName, user.lastName].filter(Boolean).join(' ').trim();
-    return name ? "".concat(name, " (").concat(user.username, ")") : user.username;
 }
 function getMentionQuery(text, cursor) {
     var before = text.slice(0, cursor);
@@ -9068,7 +9283,7 @@ var CommentsSection = function (_a) {
                     .map(function (user) { return ({
                     id: user.id,
                     username: user.username,
-                    label: userLabel$2(user)
+                    label: userLabel(user)
                 }); });
                 setMentionUsers(options);
             },
@@ -9151,7 +9366,7 @@ var CommentsSection = function (_a) {
                 minWidth: 0
             } },
             React.createElement(Stack, { direction: "row", spacing: 0.75, alignItems: "center", flexWrap: "wrap", sx: { mb: 0.5 } },
-                React.createElement(Typography, { variant: "caption", fontWeight: 600 }, comment.authorUsername || (comment.authorId ? "User #".concat(comment.authorId) : 'Unknown')),
+                React.createElement(UserAvatarFromUsername, { username: comment.authorUsername || (comment.authorId ? "user-".concat(comment.authorId) : 'unknown'), label: comment.authorUsername || (comment.authorId ? "User #".concat(comment.authorId) : 'Unknown'), size: 22 }),
                 comment.resolved && (React.createElement(Chip, { label: "Resolved", size: "small", color: "success", variant: "outlined", sx: { height: 20, fontSize: '0.65rem' } })),
                 comment.archived && (React.createElement(Chip, { label: "Archived", size: "small", color: "default", variant: "outlined", sx: { height: 20, fontSize: '0.65rem' } })),
                 React.createElement(Typography, { variant: "caption", color: "text.secondary", sx: { ml: 'auto' } }, formatCommentDate(comment.createdOn))),
@@ -9216,7 +9431,7 @@ var CommentsSection = function (_a) {
                             event.preventDefault();
                             insertMention(user.username);
                         } },
-                        React.createElement(Typography, { variant: "body2" }, user.label))); })))),
+                        React.createElement(UserAvatarLabel, { user: user, label: user.label, size: 22, typographyVariant: "body2" }))); })))),
             React.createElement(IconButton, { size: "small", color: "primary", disabled: !commentDraft.trim(), onClick: handleSubmitComment, "aria-label": "Send comment", sx: {
                     position: 'absolute',
                     right: 6,
@@ -9225,45 +9440,64 @@ var CommentsSection = function (_a) {
                 React.createElement(SendRoundedIcon, { fontSize: "small" }))))));
 };
 
-/*
- * Copyright (C) 2007-2022 Crafter Software Corporation. All Rights Reserved.
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Lesser General Public License version 3 as published by
- * the Free Software Foundation.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU Lesser General Public License for more details.
- *
- * You should have received a copy of the GNU Lesser General Public License
- * along with this program.  If not, see <http://www.gnu.org/licenses/>.
- */
-// endregion
-// region Publish
-const showPublishDialog = /*#__PURE__*/ createAction('SHOW_PUBLISH_DIALOG');
-const closePublishDialog = /*#__PURE__*/ createAction('CLOSE_PUBLISH_DIALOG');
-// endregion
-// region New Content
-const showNewContentDialog = /*#__PURE__*/ createAction('SHOW_NEW_CONTENT_DIALOG');
-const closeNewContentDialog = /*#__PURE__*/ createAction('CLOSE_NEW_CONTENT_DIALOG');
-// endregion
-// region Reject
-const showRejectDialog = /*#__PURE__*/ createAction('SHOW_REJECT_DIALOG');
-const closeRejectDialog = /*#__PURE__*/ createAction('CLOSE_REJECT_DIALOG');
-// endregion
-// region Legacy Form
-const showEditDialog = /*#__PURE__*/ createAction('SHOW_EDIT_DIALOG');
-const newContentCreationComplete = /*#__PURE__*/ createAction('NEW_CONTENT_CREATION_COMPLETE');
-// endregion
-// region Preview Dialog
-const showPreviewDialog = /*#__PURE__*/ createAction('SHOW_PREVIEW_DIALOG');
-const updatePreviewDialog = /*#__PURE__*/ createAction('UPDATE_PREVIEW_DIALOG');
-// endregion
-// region Widget Dialog
-const showWidgetDialog = /*#__PURE__*/ createAction('SHOW_WIDGET_DIALOG');
-// endregion
+var CRAFTERWF_PLUGIN_ID = 'org.rd.plugin.crafterwf';
+var CRAFTERWF_APP_NAME = 'crafterwf';
+var CRAFTERWF_APP_FILE = 'index.js';
+function resolveActiveSiteId(explicit) {
+    var _a, _b, _c, _d;
+    if (explicit === null || explicit === void 0 ? void 0 : explicit.trim()) {
+        return explicit.trim();
+    }
+    if (typeof window === 'undefined') {
+        return '';
+    }
+    var params = new URLSearchParams(window.location.search);
+    var fromQuery = params.get('site') || params.get('crafterSite');
+    if (fromQuery) {
+        return fromQuery;
+    }
+    var hashMatch = window.location.hash.match(/[?&]site=([^&]+)/);
+    if (hashMatch === null || hashMatch === void 0 ? void 0 : hashMatch[1]) {
+        return decodeURIComponent(hashMatch[1]);
+    }
+    var state = (_c = (_b = (_a = window.craftercms) === null || _a === void 0 ? void 0 : _a.store) === null || _b === void 0 ? void 0 : _b.getState) === null || _c === void 0 ? void 0 : _c.call(_b);
+    return (_d = state === null || state === void 0 ? void 0 : state.activeSite) !== null && _d !== void 0 ? _d : '';
+}
+function createCrafterwfPluginBinding(siteId) {
+    var _a, _b;
+    var craftercms = window.craftercms;
+    var createFileBuilder = (_b = (_a = craftercms === null || craftercms === void 0 ? void 0 : craftercms.utils) === null || _a === void 0 ? void 0 : _a.state) === null || _b === void 0 ? void 0 : _b.createFileBuilder;
+    if (!createFileBuilder || !siteId) {
+        return undefined;
+    }
+    return createFileBuilder(siteId, 'apps', CRAFTERWF_APP_NAME, CRAFTERWF_APP_FILE, CRAFTERWF_PLUGIN_ID);
+}
+function createCrafterwfWidgetDescriptor(widgetId, siteId) {
+    var _a, _b;
+    var craftercms = window
+        .craftercms;
+    var createWidgetDescriptor = (_b = (_a = craftercms === null || craftercms === void 0 ? void 0 : craftercms.utils) === null || _a === void 0 ? void 0 : _a.state) === null || _b === void 0 ? void 0 : _b.createWidgetDescriptor;
+    if (!createWidgetDescriptor) {
+        return { id: widgetId };
+    }
+    var resolvedSiteId = resolveActiveSiteId(siteId);
+    var plugin = resolvedSiteId ? createCrafterwfPluginBinding(resolvedSiteId) : undefined;
+    return createWidgetDescriptor(plugin ? { id: widgetId, plugin: plugin } : { id: widgetId });
+}
+
+var WORKFLOW_BOARD_WIDGET_ID = 'org.rd.plugin.crafterwf.board';
+/** Resolve at runtime — avoids bundling studio-ui dialog actions into the plugin. */
+function showWidgetDialogAction$1() {
+    var craftercms = window.craftercms;
+    return craftercms.libs.ReduxToolkit.createAction('SHOW_WIDGET_DIALOG');
+}
+function openWorkflowBoard(dispatch, workflowTitle, options, siteId) {
+    dispatch(showWidgetDialogAction$1()({
+        title: workflowTitle,
+        extraProps: __assign({ workflowId: options.workflowId }, (options.openPackageId ? { openPackageId: options.openPackageId } : {})),
+        widget: createCrafterwfWidgetDescriptor(WORKFLOW_BOARD_WIDGET_ID, siteId)
+    }));
+}
 
 /** Soft backgrounds for the kanban board canvas */
 var BOARD_BACKGROUND_SWATCHES = [
@@ -9406,6 +9640,57 @@ function normalizeStepColorId(value) {
 /** @deprecated use STEP_COLOR_SWATCHES */
 STEP_COLOR_SWATCHES.map(function (s) { return s.id; });
 
+var STEP_ACTION_NONE = 'none';
+/** Sentinel for "no success step" in the workflow editor Select (MUI needs a non-empty value). */
+var SUCCESS_STEP_NONE = '__none__';
+var PUBLISH_ACTION_OPTIONS = [
+    { value: 'request_publish_staging', label: 'Request publish to staging', requiresStaging: true },
+    { value: 'request_publish_live', label: 'Request publish to live' },
+    { value: 'publish_staging', label: 'Publish to staging', requiresStaging: true },
+    { value: 'publish_live', label: 'Publish to live' }
+];
+var STEP_ACTION_OPTIONS = __spreadArray([
+    { value: 'none', label: 'None' }
+], PUBLISH_ACTION_OPTIONS, true);
+function normalizeStepActionType(value) {
+    var type = typeof value === 'string' ? value.trim() : '';
+    if (STEP_ACTION_OPTIONS.some(function (option) { return option.value === type && option.value !== 'none'; })) {
+        return type;
+    }
+    return 'none';
+}
+function stepActionTypeFromLegacy(step) {
+    if (step.actionRequestPublishStaging) {
+        return 'request_publish_staging';
+    }
+    if (step.actionRequestPublishLive) {
+        return 'request_publish_live';
+    }
+    if (step.actionPublishStaging) {
+        return 'publish_staging';
+    }
+    if (step.actionPublishLive) {
+        return 'publish_live';
+    }
+    return 'none';
+}
+function hasPublishStepAction(actionType) {
+    return normalizeStepActionType(actionType) !== 'none';
+}
+function getStepActionLabel(actionType) {
+    var _a, _b;
+    var normalized = normalizeStepActionType(actionType);
+    if (normalized === 'none') {
+        return null;
+    }
+    return (_b = (_a = PUBLISH_ACTION_OPTIONS.find(function (option) { return option.value === normalized; })) === null || _a === void 0 ? void 0 : _a.label) !== null && _b !== void 0 ? _b : normalized;
+}
+/** Human-readable labels for automatic actions configured on a step (one per step today). */
+function getStepActionDescriptions(actionType) {
+    var label = getStepActionLabel(actionType);
+    return label ? [label] : [];
+}
+
 var PLUGIN_SERVICE_BASE = '/studio/api/2/plugin/script/plugins/org/rd/plugin/crafterwf/crafterwf';
 function mapBoardResponse(result) {
     var bg = result.workflow.backgroundUrl;
@@ -9424,10 +9709,13 @@ function mapBoardResponse(result) {
             id: step.id,
             name: step.name,
             color: step.color,
+            actionType: normalizeStepActionType(step.actionType),
+            allowAddPackage: step.allowAddPackage === true,
             cards: step.workflowPackages.map(function (pkg) { return ({
                 id: pkg.id,
                 name: pkg.title,
                 desc: pkg.description || '',
+                dueOn: pkg.dueOn,
                 url: null,
                 cover: { color: pkg.coverColor || 'blue' },
                 badges: {
@@ -9460,9 +9748,127 @@ function movePackage(siteId, workflowPackageId, workflowStepId, index) {
         "&index=".concat(index);
     return get(url);
 }
+function isRecord(value) {
+    return !!value && typeof value === 'object' && !Array.isArray(value);
+}
+function looksLikeStepActionResult(value) {
+    if (!isRecord(value)) {
+        return false;
+    }
+    return ('stepActionFailed' in value ||
+        'step_action_failed' in value ||
+        value.stepActionStatus === 'failed' ||
+        value.step_action_status === 'failed' ||
+        (typeof value.userMessage === 'string' && value.userMessage.trim().length > 0) ||
+        (typeof value.user_message === 'string' && value.user_message.trim().length > 0));
+}
+function deepCollectStepActionResults(value, depth, found) {
+    if (depth === void 0) { depth = 0; }
+    if (found === void 0) { found = []; }
+    if (!isRecord(value) || depth > 8) {
+        return found;
+    }
+    if (looksLikeStepActionResult(value)) {
+        found.push(value);
+    }
+    for (var _i = 0, _a = Object.values(value); _i < _a.length; _i++) {
+        var nested = _a[_i];
+        if (isRecord(nested)) {
+            deepCollectStepActionResults(nested, depth + 1, found);
+        }
+    }
+    return found;
+}
+function collectResponseCandidates(response) {
+    var ajaxBody = response === null || response === void 0 ? void 0 : response.response;
+    if (!isRecord(ajaxBody)) {
+        return [];
+    }
+    return deepCollectStepActionResults(ajaxBody);
+}
+function extractPackageActionResult(response) {
+    var _a, _b;
+    var flagged = collectResponseCandidates(response);
+    if (flagged.length > 0) {
+        return flagged[0];
+    }
+    var ajaxBody = response === null || response === void 0 ? void 0 : response.response;
+    if (!isRecord(ajaxBody)) {
+        return undefined;
+    }
+    var payload = (_b = (_a = ajaxBody.result) !== null && _a !== void 0 ? _a : (isRecord(ajaxBody.response) ? ajaxBody.response.result : undefined)) !== null && _b !== void 0 ? _b : ajaxBody;
+    return isRecord(payload) ? payload : undefined;
+}
+function isStepActionFailed(result) {
+    var _a;
+    if (!result) {
+        return false;
+    }
+    if (result.stepActionStatus === 'failed' || result.step_action_status === 'failed') {
+        return true;
+    }
+    var userMessage = (result.userMessage || result.user_message || '').trim();
+    if (userMessage.length > 0) {
+        return true;
+    }
+    var flag = (_a = result.stepActionFailed) !== null && _a !== void 0 ? _a : result.step_action_failed;
+    if (flag === true || flag === 1 || flag === 'true') {
+        return true;
+    }
+    if (result.reverted === true) {
+        var note = (result.stepActionMessage ||
+            result.step_action_message ||
+            result.message ||
+            '').trim();
+        return note.length > 0;
+    }
+    return false;
+}
+function getStepActionFailureMessage(result) {
+    if (!isStepActionFailed(result)) {
+        return null;
+    }
+    var text = ((result === null || result === void 0 ? void 0 : result.stepActionMessage) ||
+        (result === null || result === void 0 ? void 0 : result.step_action_message) ||
+        (result === null || result === void 0 ? void 0 : result.userMessage) ||
+        (result === null || result === void 0 ? void 0 : result.user_message) ||
+        (result === null || result === void 0 ? void 0 : result.message) ||
+        '').trim();
+    return text || 'The step action failed. The package was moved back to the previous step.';
+}
+/** Resolve a step-action failure message from a move/create package ajax response. */
+function getPackageActionFailureMessage(response) {
+    var flaggedCandidates = collectResponseCandidates(response);
+    for (var _i = 0, flaggedCandidates_1 = flaggedCandidates; _i < flaggedCandidates_1.length; _i++) {
+        var candidate = flaggedCandidates_1[_i];
+        var message = getStepActionFailureMessage(candidate);
+        if (message) {
+            return message;
+        }
+    }
+    return getStepActionFailureMessage(extractPackageActionResult(response));
+}
 function archivePackage(siteId, workflowPackageId) {
     var url = "".concat(PLUGIN_SERVICE_BASE, "/workflow-package/archive.json?siteId=").concat(encodeURIComponent(siteId)) +
         "&workflowPackageId=".concat(encodeURIComponent(workflowPackageId));
+    return get(url);
+}
+function updatePackageTitle(siteId, workflowPackageId, title) {
+    var url = "".concat(PLUGIN_SERVICE_BASE, "/workflow-package/update-title.json?siteId=").concat(encodeURIComponent(siteId)) +
+        "&workflowPackageId=".concat(encodeURIComponent(workflowPackageId)) +
+        "&title=".concat(encodeURIComponent(title));
+    return get(url);
+}
+function updatePackageDescription(siteId, workflowPackageId, description) {
+    var url = "".concat(PLUGIN_SERVICE_BASE, "/workflow-package/update-description.json?siteId=").concat(encodeURIComponent(siteId)) +
+        "&workflowPackageId=".concat(encodeURIComponent(workflowPackageId)) +
+        "&description=".concat(encodeURIComponent(description));
+    return get(url);
+}
+function updatePackageDueOn(siteId, workflowPackageId, dueOn) {
+    var url = "".concat(PLUGIN_SERVICE_BASE, "/workflow-package/update-due-on.json?siteId=").concat(encodeURIComponent(siteId)) +
+        "&workflowPackageId=".concat(encodeURIComponent(workflowPackageId));
+    url += dueOn ? "&dueOn=".concat(encodeURIComponent(dueOn)) : '&dueOn=';
     return get(url);
 }
 function getWorkflowPackage(siteId, workflowPackageId) {
@@ -9562,6 +9968,22 @@ function notifyTasksUpdated() {
         window.dispatchEvent(new CustomEvent(TASKS_UPDATED_EVENT));
     }
 }
+function isTruthy(value) {
+    return value === true || value === 1 || value === '1' || value === 'true';
+}
+function extractTaskListResult(response) {
+    var _a;
+    var body = response === null || response === void 0 ? void 0 : response.response;
+    var rawTasks = (_a = body === null || body === void 0 ? void 0 : body.result) === null || _a === void 0 ? void 0 : _a.tasks;
+    if (!Array.isArray(rawTasks)) {
+        return [];
+    }
+    return rawTasks.map(function (task) {
+        var _a;
+        var row = task;
+        return __assign(__assign({}, row), { complete: isTruthy(row.complete), archived: isTruthy(row.archived), priority: ((_a = row.priority) !== null && _a !== void 0 ? _a : 'medium') });
+    });
+}
 function formatDueOnForApi(value) {
     if (!(value === null || value === void 0 ? void 0 : value.trim())) {
         return null;
@@ -9575,12 +9997,18 @@ function formatDueOnForApi(value) {
     }
     return trimmed;
 }
-function listTasks(siteId, includeComplete, includeArchived, targetType, targetId) {
+/** @deprecated Use formatTaskDateForApi */
+var formatTaskDateForApi = formatDueOnForApi;
+function listTasks(siteId, includeComplete, includeArchived, targetType, targetId, allTasks) {
     if (includeComplete === void 0) { includeComplete = true; }
     if (includeArchived === void 0) { includeArchived = false; }
+    if (allTasks === void 0) { allTasks = false; }
     var url = "".concat(PLUGIN_SERVICE_BASE, "/task/list.json?siteId=").concat(encodeURIComponent(siteId)) +
         "&includeComplete=".concat(includeComplete ? 'true' : 'false') +
         "&includeArchived=".concat(includeArchived ? 'true' : 'false');
+    if (allTasks) {
+        url += '&allTasks=true';
+    }
     if (targetType) {
         url += "&targetType=".concat(encodeURIComponent(targetType));
     }
@@ -9589,15 +10017,23 @@ function listTasks(siteId, includeComplete, includeArchived, targetType, targetI
     }
     return get(url);
 }
+function listAllTasks(siteId, includeComplete, includeArchived) {
+    if (includeComplete === void 0) { includeComplete = true; }
+    if (includeArchived === void 0) { includeArchived = false; }
+    return listTasks(siteId, includeComplete, includeArchived, undefined, undefined, true);
+}
 function getOpenTaskCount(siteId) {
     var url = "".concat(PLUGIN_SERVICE_BASE, "/task/open-count.json?siteId=").concat(encodeURIComponent(siteId));
     return get(url);
 }
-function createTask(siteId, title, priority, dueOn, targetType, targetId, assigneeId, assigneeUsername) {
+function createTask(siteId, title, priority, dueOn, targetType, targetId, assigneeId, assigneeUsername, startOn) {
     if (priority === void 0) { priority = 'medium'; }
     var url = "".concat(PLUGIN_SERVICE_BASE, "/task/create.json?siteId=").concat(encodeURIComponent(siteId)) +
         "&title=".concat(encodeURIComponent(title)) +
         "&priority=".concat(encodeURIComponent(priority));
+    if (startOn) {
+        url += "&startOn=".concat(encodeURIComponent(startOn));
+    }
     if (dueOn) {
         url += "&dueOn=".concat(encodeURIComponent(dueOn));
     }
@@ -9623,6 +10059,9 @@ function updateTask(siteId, taskId, updates) {
     }
     if (updates.priority != null) {
         url += "&priority=".concat(encodeURIComponent(updates.priority));
+    }
+    if (updates.startOn !== undefined) {
+        url += updates.startOn ? "&startOn=".concat(encodeURIComponent(updates.startOn)) : '&startOn=';
     }
     if (updates.dueOn !== undefined) {
         url += updates.dueOn ? "&dueOn=".concat(encodeURIComponent(updates.dueOn)) : '&dueOn=';
@@ -9664,19 +10103,15 @@ function listPackageTasks(siteId, workflowPackageId, includeComplete, includeArc
     return listTasks(siteId, includeComplete, includeArchived, TASK_TARGET.WORKFLOW_PACKAGE, workflowPackageId);
 }
 function openWorkflowPackage(dispatch, workflowId, packageId, boardTitle) {
-    if (boardTitle === void 0) { boardTitle = 'Workflow Board'; }
-    dispatch(showWidgetDialog({
-        title: boardTitle,
-        extraProps: { workflowId: workflowId, openPackageId: packageId },
-        widget: { id: 'org.rd.plugin.crafterwf.board' }
-    }));
+    if (boardTitle === void 0) { boardTitle = 'Workflow'; }
+    openWorkflowBoard(dispatch, boardTitle, { workflowId: workflowId, openPackageId: packageId });
 }
-function createPackageTask(siteId, workflowPackageId, title, priority, dueOn, assigneeId, assigneeUsername) {
+function createPackageTask(siteId, workflowPackageId, title, priority, dueOn, assigneeId, assigneeUsername, startOn) {
     if (priority === void 0) { priority = 'medium'; }
-    return createTask(siteId, title, priority, dueOn, TASK_TARGET.WORKFLOW_PACKAGE, workflowPackageId, assigneeId, assigneeUsername);
+    return createTask(siteId, title, priority, dueOn, TASK_TARGET.WORKFLOW_PACKAGE, workflowPackageId, assigneeId, assigneeUsername, startOn);
 }
 
-function formatDateTime$1(value) {
+function formatDateTime$3(value) {
     if (!value) {
         return '';
     }
@@ -9692,7 +10127,7 @@ function formatDateTime$1(value) {
         minute: '2-digit'
     });
 }
-function toDateTimeInputValue$1(value) {
+function toDateTimeInputValue$3(value) {
     if (!value) {
         return '';
     }
@@ -9707,26 +10142,20 @@ function toDateTimeInputValue$1(value) {
     var minutes = String(date.getMinutes()).padStart(2, '0');
     return "".concat(year, "-").concat(month, "-").concat(day, "T").concat(hours, ":").concat(minutes);
 }
-function userLabel$1(user) {
-    var name = [user.firstName, user.lastName].filter(Boolean).join(' ').trim();
-    return name ? "".concat(name, " (").concat(user.username, ")") : user.username;
-}
-function findAssigneeOption$1(options, id, username) {
-    var _a;
-    return (_a = options.find(function (option) { return option.id === id; })) !== null && _a !== void 0 ? _a : options.find(function (option) { return option.username === username; });
-}
 var PackageTasksSection = function (_a) {
     var tasks = _a.tasks, onCreateTask = _a.onCreateTask, onCompleteTask = _a.onCompleteTask, onArchiveTask = _a.onArchiveTask, onTasksChange = _a.onTasksChange, _b = _a.showArchived, showArchived = _b === void 0 ? false : _b, onShowArchivedChange = _a.onShowArchivedChange;
     var siteId = useActiveSiteId();
     var _c = useState(''), titleDraft = _c[0], setTitleDraft = _c[1];
     var _d = useState('medium'), priority = _d[0], setPriority = _d[1];
     var _e = useState(''), dueOn = _e[0], setDueOn = _e[1];
-    var _f = useState(false), showAddForm = _f[0], setShowAddForm = _f[1];
-    var _g = useState([]), assigneeOptions = _g[0], setAssigneeOptions = _g[1];
-    var _h = useState(false), assigneesLoading = _h[0], setAssigneesLoading = _h[1];
-    var _j = useState(null), editingTitleTaskId = _j[0], setEditingTitleTaskId = _j[1];
-    var _k = useState(''), editingTitleDraft = _k[0], setEditingTitleDraft = _k[1];
-    var _l = useState(null), editingDueTaskId = _l[0], setEditingDueTaskId = _l[1];
+    var _f = useState(''), startOn = _f[0], setStartOn = _f[1];
+    var _g = useState(false), showAddForm = _g[0], setShowAddForm = _g[1];
+    var _h = useState([]), assigneeOptions = _h[0], setAssigneeOptions = _h[1];
+    var _j = useState(false), assigneesLoading = _j[0], setAssigneesLoading = _j[1];
+    var _k = useState(null), editingTitleTaskId = _k[0], setEditingTitleTaskId = _k[1];
+    var _l = useState(''), editingTitleDraft = _l[0], setEditingTitleDraft = _l[1];
+    var _m = useState(null), editingDueTaskId = _m[0], setEditingDueTaskId = _m[1];
+    var _o = useState(null), editingStartTaskId = _o[0], setEditingStartTaskId = _o[1];
     var assigneeById = useMemo$1(function () {
         var map = new Map();
         assigneeOptions.forEach(function (option) { return map.set(option.id, option); });
@@ -9742,7 +10171,9 @@ var PackageTasksSection = function (_a) {
                         setAssigneeOptions(enabled.map(function (user) { return ({
                             id: user.id,
                             username: user.username,
-                            label: userLabel$1(user)
+                            firstName: user.firstName,
+                            lastName: user.lastName,
+                            label: userLabel(user)
                         }); }));
                         setAssigneesLoading(false);
                     },
@@ -9753,7 +10184,9 @@ var PackageTasksSection = function (_a) {
                                 {
                                     id: currentUser.id,
                                     username: currentUser.username,
-                                    label: userLabel$1(currentUser)
+                                    firstName: currentUser.firstName,
+                                    lastName: currentUser.lastName,
+                                    label: userLabel(currentUser)
                                 }
                             ]);
                         }
@@ -9777,6 +10210,7 @@ var PackageTasksSection = function (_a) {
     var resetCreateForm = function () {
         setTitleDraft('');
         setDueOn('');
+        setStartOn('');
         setPriority('medium');
     };
     var handleSubmit = function () {
@@ -9784,7 +10218,7 @@ var PackageTasksSection = function (_a) {
         if (!title || !onCreateTask) {
             return;
         }
-        onCreateTask(title, priority, dueOn || undefined);
+        onCreateTask(title, priority, dueOn || undefined, startOn || undefined);
         resetCreateForm();
         setShowAddForm(false);
     };
@@ -9829,6 +10263,20 @@ var PackageTasksSection = function (_a) {
             }
         });
     };
+    var handleStartDateChange = function (task, value) {
+        if (!siteId) {
+            return;
+        }
+        updateTask(siteId, task.id, { startOn: formatDueOnForApi(value) }).subscribe({
+            next: function () {
+                setEditingStartTaskId(null);
+                refreshTasks();
+            },
+            error: function (e) {
+                console.error(e);
+            }
+        });
+    };
     var startTitleEdit = function (task) {
         setEditingTitleTaskId(task.id);
         setEditingTitleDraft(task.title);
@@ -9858,12 +10306,8 @@ var PackageTasksSection = function (_a) {
             }
         });
     };
-    var resolveAssigneeLabel = function (task) {
-        var option = findAssigneeOption$1(assigneeOptions, task.assigneeId, task.assigneeUsername);
-        if (option) {
-            return option.label;
-        }
-        return task.assigneeUsername || "User #".concat(task.assigneeId);
+    var resolveAssigneeLabelForTask = function (task) {
+        return resolveAssigneeLabel(task.assigneeId, task.assigneeUsername, assigneeOptions);
     };
     var showArchivedToggle = Boolean(onShowArchivedChange);
     if (assigneesLoading && assigneeOptions.length === 0 && tasks.length > 0) {
@@ -9871,104 +10315,136 @@ var PackageTasksSection = function (_a) {
             React.createElement(CircularProgress, { size: 24 })));
     }
     return (React.createElement(Stack, { spacing: 1 },
-        tasks.length === 0 ? (React.createElement(Typography, { variant: "body2", color: "text.secondary", sx: { py: 0.5 } }, showArchived && showArchivedToggle ? 'No tasks (including archived).' : 'No tasks yet.')) : (React.createElement(Stack, { spacing: 0.75 }, tasks.map(function (task) { return (React.createElement(Box, { key: task.id, sx: {
-                p: 1.25,
-                borderRadius: 1,
-                border: 1,
-                borderColor: 'divider',
-                bgcolor: task.archived ? 'action.disabledBackground' : 'background.paper',
-                opacity: task.archived ? 0.85 : 1,
-                minWidth: 0
-            } },
-            React.createElement(Stack, { direction: "row", spacing: 0.75, alignItems: "flex-start" },
-                onCompleteTask && (React.createElement(Checkbox, { size: "small", checked: task.complete, disabled: task.archived, onChange: function (e) { return onCompleteTask(task.id, e.target.checked); }, sx: { p: 0, mt: 0.15, flexShrink: 0 } })),
-                React.createElement(Box, { sx: { flex: 1, minWidth: 0 } },
-                    React.createElement(Stack, { direction: "row", spacing: 0.75, alignItems: "flex-start", sx: { mb: 0.75 } },
-                        editingTitleTaskId === task.id ? (React.createElement(TextField, { size: "small", fullWidth: true, autoFocus: true, value: editingTitleDraft, onChange: function (e) { return setEditingTitleDraft(e.target.value); }, onBlur: function () { return saveTitleEdit(task); }, onKeyDown: function (e) {
-                                if (e.key === 'Enter') {
-                                    e.preventDefault();
-                                    saveTitleEdit(task);
-                                }
-                                if (e.key === 'Escape') {
-                                    e.preventDefault();
-                                    cancelTitleEdit();
-                                }
-                            }, sx: { flex: 1, minWidth: 0 } })) : (React.createElement(Box, { role: "button", tabIndex: task.archived ? -1 : 0, onClick: function () { return !task.archived && startTitleEdit(task); }, onKeyDown: function (e) {
-                                if (!task.archived && (e.key === 'Enter' || e.key === ' ')) {
-                                    e.preventDefault();
-                                    startTitleEdit(task);
-                                }
-                            }, sx: {
-                                flex: 1,
-                                minWidth: 0,
-                                display: 'flex',
-                                alignItems: 'flex-start',
-                                gap: 0.5,
-                                cursor: task.archived ? 'default' : 'pointer',
-                                '&:hover .package-task-title-edit-icon': {
-                                    opacity: task.archived ? 0 : 1
-                                },
-                                '&:hover .package-task-title-text': task.archived
-                                    ? undefined
-                                    : {
-                                        textDecoration: task.complete ? 'line-through underline' : 'underline',
-                                        textUnderlineOffset: 2
+        tasks.length === 0 ? (React.createElement(Typography, { variant: "body2", color: "text.secondary", sx: { py: 0.5 } }, showArchived && showArchivedToggle ? 'No tasks (including archived).' : 'No tasks yet.')) : (React.createElement(Stack, { spacing: 0.75 }, tasks.map(function (task) {
+            var _a, _b;
+            return (React.createElement(Box, { key: task.id, sx: {
+                    p: 1.25,
+                    borderRadius: 1,
+                    border: 1,
+                    borderColor: 'divider',
+                    bgcolor: task.archived ? 'action.disabledBackground' : 'background.paper',
+                    opacity: task.archived ? 0.85 : 1,
+                    minWidth: 0
+                } },
+                React.createElement(Stack, { direction: "row", spacing: 0.75, alignItems: "flex-start" },
+                    onCompleteTask && (React.createElement(Checkbox, { size: "small", checked: task.complete, disabled: task.archived, onChange: function (e) { return onCompleteTask(task.id, e.target.checked); }, sx: { p: 0, mt: 0.15, flexShrink: 0 } })),
+                    React.createElement(Box, { sx: { flex: 1, minWidth: 0 } },
+                        React.createElement(Stack, { direction: "row", spacing: 0.75, alignItems: "flex-start", sx: { mb: 0.75 } },
+                            editingTitleTaskId === task.id ? (React.createElement(TextField, { size: "small", fullWidth: true, autoFocus: true, value: editingTitleDraft, onChange: function (e) { return setEditingTitleDraft(e.target.value); }, onBlur: function () { return saveTitleEdit(task); }, onKeyDown: function (e) {
+                                    if (e.key === 'Enter') {
+                                        e.preventDefault();
+                                        saveTitleEdit(task);
                                     }
-                            } },
-                            React.createElement(Typography, { className: "package-task-title-text", variant: "body2", fontWeight: 600, sx: {
+                                    if (e.key === 'Escape') {
+                                        e.preventDefault();
+                                        cancelTitleEdit();
+                                    }
+                                }, sx: { flex: 1, minWidth: 0 } })) : (React.createElement(Box, { role: "button", tabIndex: task.archived ? -1 : 0, onClick: function () { return !task.archived && startTitleEdit(task); }, onKeyDown: function (e) {
+                                    if (!task.archived && (e.key === 'Enter' || e.key === ' ')) {
+                                        e.preventDefault();
+                                        startTitleEdit(task);
+                                    }
+                                }, sx: {
                                     flex: 1,
                                     minWidth: 0,
-                                    wordBreak: 'break-word',
-                                    textDecoration: task.complete ? 'line-through' : 'none',
-                                    color: task.complete ? 'text.secondary' : 'text.primary'
-                                } }, task.title),
-                            !task.archived && (React.createElement(EditRoundedIcon, { className: "package-task-title-edit-icon", sx: {
-                                    fontSize: 14,
-                                    opacity: 0,
-                                    transition: 'opacity 0.15s ease',
-                                    mt: 0.2,
-                                    flexShrink: 0,
-                                    color: 'text.secondary'
-                                } })))),
-                        task.archived && (React.createElement(Chip, { label: "Archived", size: "small", variant: "outlined", sx: { height: 22, fontSize: '0.7rem', flexShrink: 0 } }))),
-                    React.createElement(Stack, { spacing: 0.35, sx: { mb: 0.75 } },
-                        React.createElement(Typography, { variant: "caption", color: "text.secondary" },
-                            "Created ",
-                            formatDateTime$1(task.createdOn)),
-                        editingDueTaskId === task.id ? (React.createElement(TextField, { size: "small", type: "datetime-local", autoFocus: true, disabled: task.archived, value: toDateTimeInputValue$1(task.dueOn), onChange: function (e) { return handleDueDateChange(task, e.target.value || null); }, onBlur: function () { return setEditingDueTaskId(null); }, InputLabelProps: { shrink: true }, sx: { maxWidth: 240, '& .MuiInputBase-input': { fontWeight: 700, py: 0.5 } } })) : (React.createElement(Typography, { variant: "caption", component: "button", type: "button", disabled: task.archived, onClick: function () { return !task.archived && setEditingDueTaskId(task.id); }, sx: {
-                                fontWeight: 700,
-                                border: 0,
-                                bgcolor: 'transparent',
-                                p: 0,
-                                m: 0,
-                                cursor: task.archived ? 'default' : 'pointer',
-                                color: task.dueOn ? 'text.primary' : 'primary.main',
-                                textAlign: 'left',
-                                textDecoration: task.archived ? 'none' : 'underline',
-                                textUnderlineOffset: 2,
-                                '&:hover': task.archived ? undefined : { color: 'primary.main' }
-                            } }, task.dueOn ? "Due ".concat(formatDateTime$1(task.dueOn)) : 'Add due date'))),
-                    React.createElement(Box, { sx: {
-                            display: 'grid',
-                            gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
-                            gap: 1,
-                            mb: 0.75
-                        } },
-                        React.createElement(FormControl, { size: "small", fullWidth: true },
-                            React.createElement(InputLabel, { id: "package-task-".concat(task.id, "-priority-label") }, "Priority"),
-                            React.createElement(Select, { labelId: "package-task-".concat(task.id, "-priority-label"), label: "Priority", value: task.priority, onChange: function (e) { return handlePriorityChange(task, e.target.value); }, disabled: task.archived },
-                                React.createElement(MenuItem, { value: "high" }, "High"),
-                                React.createElement(MenuItem, { value: "medium" }, "Medium"),
-                                React.createElement(MenuItem, { value: "low" }, "Low"))),
-                        assigneeOptions.length > 0 ? (React.createElement(FormControl, { size: "small", fullWidth: true },
-                            React.createElement(InputLabel, { id: "package-task-".concat(task.id, "-assignee-label") }, "Assignee"),
-                            React.createElement(Select, { labelId: "package-task-".concat(task.id, "-assignee-label"), label: "Assignee", value: task.assigneeId, onChange: function (e) { return handleAssigneeChange(task, e.target.value); }, disabled: task.archived },
-                                assigneeOptions.map(function (option) { return (React.createElement(MenuItem, { key: option.id, value: option.id }, option.label)); }),
-                                !assigneeById.has(task.assigneeId) && (React.createElement(MenuItem, { value: task.assigneeId }, resolveAssigneeLabel(task)))))) : (React.createElement(Typography, { variant: "caption", color: "text.secondary", sx: { alignSelf: 'center' } },
-                            "Assignee: ",
-                            resolveAssigneeLabel(task)))),
-                    onArchiveTask && !task.archived && (React.createElement(Button, { size: "small", sx: { px: 0, minWidth: 0 }, onClick: function () { return onArchiveTask(task.id, true); } }, "Archive")),
-                    onArchiveTask && task.archived && (React.createElement(Button, { size: "small", sx: { px: 0, minWidth: 0 }, onClick: function () { return onArchiveTask(task.id, false); } }, "Restore")))))); }))),
+                                    display: 'flex',
+                                    alignItems: 'flex-start',
+                                    gap: 0.5,
+                                    cursor: task.archived ? 'default' : 'pointer',
+                                    '&:hover .package-task-title-edit-icon': {
+                                        opacity: task.archived ? 0 : 1
+                                    },
+                                    '&:hover .package-task-title-text': task.archived
+                                        ? undefined
+                                        : {
+                                            textDecoration: task.complete ? 'line-through underline' : 'underline',
+                                            textUnderlineOffset: 2
+                                        }
+                                } },
+                                React.createElement(Typography, { className: "package-task-title-text", variant: "body2", fontWeight: 600, sx: {
+                                        flex: 1,
+                                        minWidth: 0,
+                                        wordBreak: 'break-word',
+                                        textDecoration: task.complete ? 'line-through' : 'none',
+                                        color: task.complete ? 'text.secondary' : 'text.primary'
+                                    } }, task.title),
+                                !task.archived && (React.createElement(EditRoundedIcon, { className: "package-task-title-edit-icon", sx: {
+                                        fontSize: 14,
+                                        opacity: 0,
+                                        transition: 'opacity 0.15s ease',
+                                        mt: 0.2,
+                                        flexShrink: 0,
+                                        color: 'text.secondary'
+                                    } })))),
+                            task.archived && (React.createElement(Chip, { label: "Archived", size: "small", variant: "outlined", sx: { height: 22, fontSize: '0.7rem', flexShrink: 0 } }))),
+                        React.createElement(Stack, { spacing: 0.35, sx: { mb: 0.75 } },
+                            React.createElement(Typography, { variant: "caption", color: "text.secondary" },
+                                "Created ",
+                                formatDateTime$3(task.createdOn)),
+                            editingStartTaskId === task.id ? (React.createElement(TextField, { size: "small", type: "datetime-local", autoFocus: true, disabled: task.archived, value: toDateTimeInputValue$3(task.startOn), onChange: function (e) { return handleStartDateChange(task, e.target.value || null); }, onBlur: function () { return setEditingStartTaskId(null); }, InputLabelProps: { shrink: true }, sx: { maxWidth: 240, '& .MuiInputBase-input': { fontWeight: 700, py: 0.5 } } })) : (React.createElement(Typography, { variant: "caption", component: "button", type: "button", disabled: task.archived, onClick: function () { return !task.archived && setEditingStartTaskId(task.id); }, sx: {
+                                    fontWeight: 700,
+                                    border: 0,
+                                    bgcolor: 'transparent',
+                                    p: 0,
+                                    m: 0,
+                                    cursor: task.archived ? 'default' : 'pointer',
+                                    color: task.startOn ? 'text.primary' : 'primary.main',
+                                    textAlign: 'left',
+                                    textDecoration: task.archived ? 'none' : 'underline',
+                                    textUnderlineOffset: 2,
+                                    '&:hover': task.archived ? undefined : { color: 'primary.main' }
+                                } }, task.startOn ? "Start ".concat(formatDateTime$3(task.startOn)) : 'Add start date')),
+                            editingDueTaskId === task.id ? (React.createElement(TextField, { size: "small", type: "datetime-local", autoFocus: true, disabled: task.archived, value: toDateTimeInputValue$3(task.dueOn), onChange: function (e) { return handleDueDateChange(task, e.target.value || null); }, onBlur: function () { return setEditingDueTaskId(null); }, InputLabelProps: { shrink: true }, sx: { maxWidth: 240, '& .MuiInputBase-input': { fontWeight: 700, py: 0.5 } } })) : (React.createElement(Typography, { variant: "caption", component: "button", type: "button", disabled: task.archived, onClick: function () { return !task.archived && setEditingDueTaskId(task.id); }, sx: {
+                                    fontWeight: 700,
+                                    border: 0,
+                                    bgcolor: 'transparent',
+                                    p: 0,
+                                    m: 0,
+                                    cursor: task.archived ? 'default' : 'pointer',
+                                    color: task.dueOn ? 'text.primary' : 'primary.main',
+                                    textAlign: 'left',
+                                    textDecoration: task.archived ? 'none' : 'underline',
+                                    textUnderlineOffset: 2,
+                                    '&:hover': task.archived ? undefined : { color: 'primary.main' }
+                                } }, task.dueOn ? "Due ".concat(formatDateTime$3(task.dueOn)) : 'Add due date'))),
+                        React.createElement(Box, { sx: {
+                                display: 'grid',
+                                gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
+                                gap: 1,
+                                mb: 0.75
+                            } },
+                            React.createElement(FormControl, { size: "small", fullWidth: true },
+                                React.createElement(InputLabel, { id: "package-task-".concat(task.id, "-priority-label") }, "Priority"),
+                                React.createElement(Select, { labelId: "package-task-".concat(task.id, "-priority-label"), label: "Priority", value: task.priority, onChange: function (e) { return handlePriorityChange(task, e.target.value); }, disabled: task.archived },
+                                    React.createElement(MenuItem, { value: "high" }, "High"),
+                                    React.createElement(MenuItem, { value: "medium" }, "Medium"),
+                                    React.createElement(MenuItem, { value: "low" }, "Low"))),
+                            assigneeOptions.length > 0 ? (React.createElement(FormControl, { size: "small", fullWidth: true },
+                                React.createElement(InputLabel, { id: "package-task-".concat(task.id, "-assignee-label") }, "Assignee"),
+                                React.createElement(Select, { labelId: "package-task-".concat(task.id, "-assignee-label"), label: "Assignee", value: task.assigneeId, onChange: function (e) { return handleAssigneeChange(task, e.target.value); }, disabled: task.archived, renderValue: function (value) {
+                                        var _a, _b;
+                                        var option = assigneeById.get(value);
+                                        var user = option !== null && option !== void 0 ? option : {
+                                            username: (_a = task.assigneeUsername) !== null && _a !== void 0 ? _a : "user-".concat(task.assigneeId),
+                                            firstName: undefined,
+                                            lastName: undefined
+                                        };
+                                        return (React.createElement(UserAvatarLabel, { user: user, label: (_b = option === null || option === void 0 ? void 0 : option.label) !== null && _b !== void 0 ? _b : resolveAssigneeLabelForTask(task), size: 20, typographyVariant: "body2" }));
+                                    } },
+                                    assigneeOptions.map(function (option) { return (React.createElement(AssigneeMenuItem, { key: option.id, option: option })); }),
+                                    !assigneeById.has(task.assigneeId) && (React.createElement(MenuItem, { value: task.assigneeId },
+                                        React.createElement(UserAvatarLabel, { user: {
+                                                username: (_a = task.assigneeUsername) !== null && _a !== void 0 ? _a : "user-".concat(task.assigneeId),
+                                                firstName: undefined,
+                                                lastName: undefined
+                                            }, label: resolveAssigneeLabelForTask(task), size: 22 })))))) : (React.createElement(UserAvatarLabel, { user: {
+                                    username: (_b = task.assigneeUsername) !== null && _b !== void 0 ? _b : "user-".concat(task.assigneeId),
+                                    firstName: undefined,
+                                    lastName: undefined
+                                }, label: resolveAssigneeLabelForTask(task), size: 20, typographyVariant: "caption" }))),
+                        onArchiveTask && !task.archived && (React.createElement(Button, { size: "small", sx: { px: 0, minWidth: 0 }, onClick: function () { return onArchiveTask(task.id, true); } }, "Archive")),
+                        onArchiveTask && task.archived && (React.createElement(Button, { size: "small", sx: { px: 0, minWidth: 0 }, onClick: function () { return onArchiveTask(task.id, false); } }, "Restore"))))));
+        }))),
         showArchivedToggle && (React.createElement(Button, { size: "small", sx: { alignSelf: 'flex-start', px: 0, minWidth: 0 }, onClick: function () { return onShowArchivedChange === null || onShowArchivedChange === void 0 ? void 0 : onShowArchivedChange(!showArchived); } }, showArchived ? 'Hide archived' : 'Show archived')),
         onCreateTask && !showAddForm && (React.createElement(Button, { size: "small", sx: { alignSelf: 'flex-start', px: 0, minWidth: 0 }, onClick: function () { return setShowAddForm(true); } }, "Add task")),
         onCreateTask && showAddForm && (React.createElement(Stack, { spacing: 1, sx: { pt: 0.5 } },
@@ -9988,11 +10464,197 @@ var PackageTasksSection = function (_a) {
                         React.createElement(MenuItem, { value: "high" }, "High"),
                         React.createElement(MenuItem, { value: "medium" }, "Medium"),
                         React.createElement(MenuItem, { value: "low" }, "Low"))),
+                React.createElement(TextField, { size: "small", type: "datetime-local", label: "Start", InputLabelProps: { shrink: true }, value: startOn, onChange: function (e) { return setStartOn(e.target.value); }, sx: { flex: 2, minWidth: 0 } }),
                 React.createElement(TextField, { size: "small", type: "datetime-local", label: "Due", InputLabelProps: { shrink: true }, value: dueOn, onChange: function (e) { return setDueOn(e.target.value); }, sx: { flex: 2, minWidth: 0 } })),
             React.createElement(Button, { size: "small", sx: { alignSelf: 'flex-start', px: 0, minWidth: 0 }, onClick: function () {
                     resetCreateForm();
                     setShowAddForm(false);
                 } }, "Cancel")))));
+};
+
+function searchAuditLog(siteId, params) {
+    if (params === void 0) { params = {}; }
+    var query = new URLSearchParams({ siteId: siteId });
+    if (params.username) {
+        query.set('username', params.username);
+    }
+    if (params.operation) {
+        query.set('operation', params.operation);
+    }
+    if (params.targetType) {
+        query.set('targetType', params.targetType);
+    }
+    if (params.targetId) {
+        query.set('targetId', params.targetId);
+    }
+    if (params.q) {
+        query.set('q', params.q);
+    }
+    if (params.from) {
+        query.set('from', params.from);
+    }
+    if (params.to) {
+        query.set('to', params.to);
+    }
+    if (params.page != null) {
+        query.set('page', String(params.page));
+    }
+    if (params.pageSize != null) {
+        query.set('pageSize', String(params.pageSize));
+    }
+    if (params.sortBy) {
+        query.set('sortBy', params.sortBy);
+    }
+    if (params.sortOrder) {
+        query.set('sortOrder', params.sortOrder);
+    }
+    return get("".concat(PLUGIN_SERVICE_BASE, "/audit/list.json?").concat(query.toString()));
+}
+function listPackageAuditLog(siteId, packageId, page, pageSize, sortBy, sortOrder) {
+    if (page === void 0) { page = 1; }
+    if (pageSize === void 0) { pageSize = 10; }
+    if (sortBy === void 0) { sortBy = 'createdOn'; }
+    if (sortOrder === void 0) { sortOrder = 'desc'; }
+    return searchAuditLog(siteId, {
+        targetType: 'package',
+        targetId: packageId,
+        page: page,
+        pageSize: pageSize,
+        sortBy: sortBy,
+        sortOrder: sortOrder
+    });
+}
+
+var DEFAULT_PAGE_SIZE = 10;
+function formatDate$2(value) {
+    if (!value) {
+        return '—';
+    }
+    var date = new Date(value);
+    if (Number.isNaN(date.getTime())) {
+        return value;
+    }
+    return date.toLocaleString();
+}
+function formatOperation$1(operation) {
+    return operation.replace(/_/g, ' ');
+}
+var PackageAuditTrailSection = function (_a) {
+    var packageId = _a.packageId, _b = _a.refreshKey, refreshKey = _b === void 0 ? 0 : _b;
+    var siteId = useActiveSiteId();
+    var _c = useState(false), expanded = _c[0], setExpanded = _c[1];
+    var _d = useState(false), loading = _d[0], setLoading = _d[1];
+    var _e = useState([]), entries = _e[0], setEntries = _e[1];
+    var _f = useState(0), total = _f[0], setTotal = _f[1];
+    var _g = useState(0), page = _g[0], setPage = _g[1];
+    var _h = useState(DEFAULT_PAGE_SIZE), pageSize = _h[0], setPageSize = _h[1];
+    var _j = useState('createdOn'), sortBy = _j[0], setSortBy = _j[1];
+    var _k = useState('desc'), sortOrder = _k[0], setSortOrder = _k[1];
+    var _l = useState(), error = _l[0], setError = _l[1];
+    var loadEntries = useCallback$1(function () {
+        if (!siteId || !packageId) {
+            return;
+        }
+        setLoading(true);
+        setError(undefined);
+        listPackageAuditLog(siteId, packageId, page + 1, pageSize, sortBy, sortOrder).subscribe({
+            next: function (response) {
+                var _a, _b, _c;
+                var result = (_a = response.response) === null || _a === void 0 ? void 0 : _a.result;
+                setEntries((_b = result === null || result === void 0 ? void 0 : result.entries) !== null && _b !== void 0 ? _b : []);
+                setTotal((_c = result === null || result === void 0 ? void 0 : result.total) !== null && _c !== void 0 ? _c : 0);
+                setLoading(false);
+            },
+            error: function (e) {
+                var _a, _b;
+                console.error(e);
+                setEntries([]);
+                setTotal(0);
+                setLoading(false);
+                setError(((_b = (_a = e.response) === null || _a === void 0 ? void 0 : _a.response) === null || _b === void 0 ? void 0 : _b.message) || 'Unable to load audit trail.');
+            }
+        });
+    }, [siteId, packageId, page, pageSize, sortBy, sortOrder, refreshKey]);
+    useEffect(function () {
+        setExpanded(false);
+        setPage(0);
+        setPageSize(DEFAULT_PAGE_SIZE);
+        setSortBy('createdOn');
+        setSortOrder('desc');
+        setEntries([]);
+        setTotal(0);
+        setError(undefined);
+    }, [packageId]);
+    useEffect(function () {
+        if (!expanded) {
+            return;
+        }
+        loadEntries();
+    }, [expanded, loadEntries]);
+    var handleAccordionChange = function (_event, isExpanded) {
+        setExpanded(isExpanded);
+        if (isExpanded) {
+            setPage(0);
+        }
+    };
+    var handleSort = function (column) {
+        setPage(0);
+        if (sortBy === column) {
+            setSortOrder(function (current) { return (current === 'asc' ? 'desc' : 'asc'); });
+            return;
+        }
+        setSortBy(column);
+        setSortOrder(column === 'createdOn' ? 'desc' : 'asc');
+    };
+    var sortDirection = function (column) {
+        return sortBy === column ? sortOrder : 'asc';
+    };
+    var renderSortLabel = function (column, label, alignRight) {
+        if (alignRight === void 0) { alignRight = false; }
+        return (React.createElement(TableSortLabel, { active: sortBy === column, direction: sortDirection(column), onClick: function () { return handleSort(column); }, sx: alignRight ? { ml: 'auto' } : undefined }, label));
+    };
+    return (React.createElement(Accordion, { expanded: expanded, onChange: handleAccordionChange, disableGutters: true, sx: {
+            border: 1,
+            borderColor: 'divider',
+            borderRadius: '8px !important',
+            '&:before': { display: 'none' },
+            overflow: 'hidden',
+            bgcolor: 'background.paper'
+        } },
+        React.createElement(AccordionSummary, { expandIcon: React.createElement(ExpandMoreRoundedIcon, null), sx: { minHeight: 44, '& .MuiAccordionSummary-content': { my: 0.5 } } },
+            React.createElement(Typography, { variant: "subtitle2", sx: { fontWeight: 600 } }, "Audit trail")),
+        React.createElement(AccordionDetails, { sx: { pt: 0, px: 1.5, pb: 1.5 } }, error ? (React.createElement(Typography, { variant: "body2", color: "error", sx: { py: 0.5 } }, error)) : (React.createElement(Paper, { variant: "outlined", sx: { overflow: 'hidden' } },
+            React.createElement(TableContainer, null,
+                React.createElement(Table, { size: "small", "aria-label": "Package audit trail" },
+                    React.createElement(TableHead, null,
+                        React.createElement(TableRow, { sx: { bgcolor: 'action.hover' } },
+                            React.createElement(TableCell, { sx: { fontWeight: 600, whiteSpace: 'nowrap' } }, renderSortLabel('createdOn', 'Date')),
+                            React.createElement(TableCell, { sx: { fontWeight: 600 } }, renderSortLabel('username', 'User')),
+                            React.createElement(TableCell, { sx: { fontWeight: 600 } }, renderSortLabel('operation', 'Operation')),
+                            React.createElement(TableCell, { sx: { fontWeight: 600, width: '50%' } }, renderSortLabel('note', 'Note')))),
+                    React.createElement(TableBody, null, loading && entries.length === 0 ? (React.createElement(TableRow, null,
+                        React.createElement(TableCell, { colSpan: 4, align: "center", sx: { py: 3 } },
+                            React.createElement(CircularProgress, { size: 22 })))) : entries.length === 0 ? (React.createElement(TableRow, null,
+                        React.createElement(TableCell, { colSpan: 4, align: "center", sx: { py: 3 } },
+                            React.createElement(Typography, { variant: "body2", color: "text.secondary" }, "No audit entries for this package.")))) : (entries.map(function (entry) { return (React.createElement(TableRow, { key: entry.id, hover: true },
+                        React.createElement(TableCell, { sx: { whiteSpace: 'nowrap', verticalAlign: 'top' } }, formatDate$2(entry.createdOn)),
+                        React.createElement(TableCell, { sx: { verticalAlign: 'top' } }, entry.username ? (React.createElement(UserAvatarFromUsername, { username: entry.username, size: 22 })) : ('unknown')),
+                        React.createElement(TableCell, { sx: { textTransform: 'capitalize', verticalAlign: 'top' } }, formatOperation$1(entry.operation)),
+                        React.createElement(TableCell, { sx: {
+                                verticalAlign: 'top',
+                                whiteSpace: 'pre-wrap',
+                                wordBreak: 'break-word'
+                            } }, entry.note || '—'))); }))))),
+            React.createElement(TablePagination, { component: "div", count: total, page: page, onPageChange: function (_, nextPage) { return setPage(nextPage); }, rowsPerPage: pageSize, onRowsPerPageChange: function (event) {
+                    setPageSize(parseInt(event.target.value, 10));
+                    setPage(0);
+                }, rowsPerPageOptions: [5, 10, 25], labelRowsPerPage: "Rows:", sx: {
+                    borderTop: 1,
+                    borderColor: 'divider',
+                    '.MuiTablePagination-toolbar': { minHeight: 44, px: 1 }
+                } }),
+            loading && entries.length > 0 && (React.createElement(Box, { sx: { display: 'flex', justifyContent: 'center', py: 0.75, borderTop: 1, borderColor: 'divider' } },
+                React.createElement(CircularProgress, { size: 18 }))))))));
 };
 
 function resolveAttachmentLabel(item) {
@@ -10120,6 +10782,43 @@ function resolveAttachmentDisplayName(attachment) {
 function useEnv() {
   return useSelector((state) => state.env);
 }
+
+/*
+ * Copyright (C) 2007-2022 Crafter Software Corporation. All Rights Reserved.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License version 3 as published by
+ * the Free Software Foundation.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+// endregion
+// region Publish
+const showPublishDialog = /*#__PURE__*/ createAction('SHOW_PUBLISH_DIALOG');
+const closePublishDialog = /*#__PURE__*/ createAction('CLOSE_PUBLISH_DIALOG');
+// endregion
+// region New Content
+const showNewContentDialog = /*#__PURE__*/ createAction('SHOW_NEW_CONTENT_DIALOG');
+const closeNewContentDialog = /*#__PURE__*/ createAction('CLOSE_NEW_CONTENT_DIALOG');
+// endregion
+// region Reject
+const showRejectDialog = /*#__PURE__*/ createAction('SHOW_REJECT_DIALOG');
+const closeRejectDialog = /*#__PURE__*/ createAction('CLOSE_REJECT_DIALOG');
+// endregion
+// region Legacy Form
+const showEditDialog = /*#__PURE__*/ createAction('SHOW_EDIT_DIALOG');
+const newContentCreationComplete = /*#__PURE__*/ createAction('NEW_CONTENT_CREATION_COMPLETE');
+// endregion
+// region Preview Dialog
+const showPreviewDialog = /*#__PURE__*/ createAction('SHOW_PREVIEW_DIALOG');
+const updatePreviewDialog = /*#__PURE__*/ createAction('UPDATE_PREVIEW_DIALOG');
+// endregion
 
 function resolvePreviewType(item) {
     if (item.type) {
@@ -10285,7 +10984,47 @@ function useStudioItemPreview() {
     return { previewItem: previewItem, previewPath: previewPath };
 }
 
+var projectToolsConfigurationWidgetId = 'org.rd.plugin.crafterwf.ProjectToolsConfiguration';
+/** Matches wf_workflow_step.name VARCHAR(255); UI cap keeps columns readable */
+var STEP_NAME_MAX_LENGTH = 80;
+var WORKFLOW_NAME_MAX_LENGTH = 255;
+/** Matches wf_workflow_package.title VARCHAR(512) */
+var PACKAGE_TITLE_MAX_LENGTH = 512;
+/** Reasonable UI cap for wf_workflow_package.description TEXT */
+var PACKAGE_DESCRIPTION_MAX_LENGTH = 10000;
+
 var dense = true;
+function formatDateTime$2(value) {
+    if (!value) {
+        return '';
+    }
+    var date = new Date(value);
+    if (Number.isNaN(date.getTime())) {
+        return value;
+    }
+    return date.toLocaleString(undefined, {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit'
+    });
+}
+function toDateTimeInputValue$2(value) {
+    if (!value) {
+        return '';
+    }
+    var date = new Date(value);
+    if (Number.isNaN(date.getTime())) {
+        return '';
+    }
+    var year = date.getFullYear();
+    var month = String(date.getMonth() + 1).padStart(2, '0');
+    var day = String(date.getDate()).padStart(2, '0');
+    var hours = String(date.getHours()).padStart(2, '0');
+    var minutes = String(date.getMinutes()).padStart(2, '0');
+    return "".concat(year, "-").concat(month, "-").concat(day, "T").concat(hours, ":").concat(minutes);
+}
 /** Long paths/URLs in list rows need this so flex layout does not overflow the dialog. */
 var listItemRowSx = { alignItems: 'flex-start', py: 0.5, minWidth: 0 };
 var listItemTextSx = { minWidth: 0, pr: 1 };
@@ -10303,15 +11042,13 @@ function formatContentTypeLabel(contentTypeId) {
     }
     return label;
 }
-function resolveContentInternalName(item) {
-    var candidates = [item.internalName, item.label, item['internal-name']];
-    for (var _i = 0, candidates_1 = candidates; _i < candidates_1.length; _i++) {
-        var candidate = candidates_1[_i];
-        if (typeof candidate === 'string' && candidate.trim()) {
-            return candidate.trim();
-        }
+function resolveSandboxItemLabel(item) {
+    var _a;
+    var label = (_a = item.label) === null || _a === void 0 ? void 0 : _a.trim();
+    if (label) {
+        return label;
     }
-    if (typeof item.path === 'string' && item.path) {
+    if (item.path) {
         var segments = item.path.split('/').filter(Boolean);
         return segments[segments.length - 1] || item.path;
     }
@@ -10320,7 +11057,7 @@ function resolveContentInternalName(item) {
 function groupContentByType(items) {
     var groups = new Map();
     items.forEach(function (item) {
-        var type = item.contentTypeId || item.contentType || 'Other';
+        var type = item.contentTypeId || 'Other';
         if (!groups.has(type)) {
             groups.set(type, []);
         }
@@ -10334,8 +11071,36 @@ function groupContentByType(items) {
 }
 var CardDetails = function (_a) {
     var _b, _c, _d, _e;
-    var card = _a.card, cardDetails = _a.cardDetails, onRemoveAttachment = _a.onRemoveAttachment, onRemoveContentItem = _a.onRemoveContentItem, onAddComment = _a.onAddComment, onResolveComment = _a.onResolveComment, onArchiveComment = _a.onArchiveComment, _f = _a.showArchivedComments, showArchivedComments = _f === void 0 ? false : _f, onShowArchivedCommentsChange = _a.onShowArchivedCommentsChange, onCreateTask = _a.onCreateTask, onCompleteTask = _a.onCompleteTask, onArchiveTask = _a.onArchiveTask, onTasksChange = _a.onTasksChange, _g = _a.showArchivedTasks, showArchivedTasks = _g === void 0 ? false : _g, onShowArchivedTasksChange = _a.onShowArchivedTasksChange;
-    var _h = useStudioItemPreview(), previewItem = _h.previewItem, previewPath = _h.previewPath;
+    var card = _a.card, cardDetails = _a.cardDetails, onRemoveAttachment = _a.onRemoveAttachment, onRemoveContentItem = _a.onRemoveContentItem, onAddComment = _a.onAddComment, onResolveComment = _a.onResolveComment, onArchiveComment = _a.onArchiveComment, _f = _a.showArchivedComments, showArchivedComments = _f === void 0 ? false : _f, onShowArchivedCommentsChange = _a.onShowArchivedCommentsChange, onCreateTask = _a.onCreateTask, onCompleteTask = _a.onCompleteTask, onArchiveTask = _a.onArchiveTask, onTasksChange = _a.onTasksChange, _g = _a.showArchivedTasks, showArchivedTasks = _g === void 0 ? false : _g, onShowArchivedTasksChange = _a.onShowArchivedTasksChange, description = _a.description, onSaveDescription = _a.onSaveDescription, _h = _a.savingDescription, savingDescription = _h === void 0 ? false : _h, dueOn = _a.dueOn, onDueOnChange = _a.onDueOnChange, _j = _a.savingDueOn, savingDueOn = _j === void 0 ? false : _j, _k = _a.auditRefreshKey, auditRefreshKey = _k === void 0 ? 0 : _k;
+    var _l = useStudioItemPreview(), previewItem = _l.previewItem, previewPath = _l.previewPath;
+    var _m = useState(false), editingDescription = _m[0], setEditingDescription = _m[1];
+    var _o = useState(description), descriptionDraft = _o[0], setDescriptionDraft = _o[1];
+    var _p = useState(false), editingDueOn = _p[0], setEditingDueOn = _p[1];
+    useEffect(function () {
+        setDescriptionDraft(description);
+        setEditingDescription(false);
+    }, [description, card.id]);
+    useEffect(function () {
+        setEditingDueOn(false);
+    }, [dueOn, card.id]);
+    var handleStartEditDescription = function () {
+        setDescriptionDraft(description);
+        setEditingDescription(true);
+    };
+    var handleCancelEditDescription = function () {
+        setDescriptionDraft(description);
+        setEditingDescription(false);
+    };
+    var handleConfirmEditDescription = function () {
+        if (!onSaveDescription || savingDescription) {
+            return;
+        }
+        if (descriptionDraft.trim() === ((description === null || description === void 0 ? void 0 : description.trim()) || '')) {
+            setEditingDescription(false);
+            return;
+        }
+        onSaveDescription(descriptionDraft);
+    };
     var handleRemoveAttachment = function (id) {
         onRemoveAttachment(id);
     };
@@ -10351,8 +11116,50 @@ var CardDetails = function (_a) {
     var contentGroups = useMemo$1(function () { return groupContentByType(contentItems); }, [contentItems]);
     return (React.createElement(Stack, { spacing: 1.25, sx: { py: 0, px: 0, minWidth: 0, maxWidth: '100%' } },
         React.createElement(Stack, { spacing: 0.35, sx: { minWidth: 0 } },
-            React.createElement(Typography, { variant: "caption", color: "text.secondary", sx: { fontWeight: 600, letterSpacing: 0.06, textTransform: 'uppercase' } }, "Description"),
-            React.createElement(Typography, { variant: "body2", color: "text.primary", sx: __assign({ whiteSpace: 'pre-wrap', lineHeight: 1.5 }, longTextSx) }, card.desc || '—')),
+            React.createElement(Stack, { direction: "row", alignItems: "center", justifyContent: "space-between", spacing: 1 },
+                React.createElement(Typography, { variant: "caption", color: "text.secondary", sx: { fontWeight: 600, letterSpacing: 0.06, textTransform: 'uppercase' } }, "Description"),
+                onSaveDescription && !editingDescription && (React.createElement(Tooltip, { title: "Edit description" },
+                    React.createElement(IconButton, { size: "small", onClick: handleStartEditDescription, "aria-label": "Edit description" },
+                        React.createElement(EditRoundedIcon, { fontSize: "small" }))))),
+            editingDescription ? (React.createElement(Stack, { spacing: 0.75 },
+                React.createElement(TextField, { value: descriptionDraft, onChange: function (event) { return setDescriptionDraft(event.target.value); }, onKeyDown: function (event) {
+                        if (event.key === 'Escape') {
+                            event.preventDefault();
+                            handleCancelEditDescription();
+                        }
+                    }, disabled: savingDescription, multiline: true, minRows: 3, maxRows: 8, fullWidth: true, size: "small", placeholder: "Package description", inputProps: {
+                        maxLength: PACKAGE_DESCRIPTION_MAX_LENGTH,
+                        'aria-label': 'Package description'
+                    } }),
+                React.createElement(Stack, { direction: "row", spacing: 1, justifyContent: "flex-end" },
+                    React.createElement(Tooltip, { title: "Cancel" },
+                        React.createElement("span", null,
+                            React.createElement(IconButton, { size: "small", onClick: handleCancelEditDescription, disabled: savingDescription, "aria-label": "Cancel description edit" },
+                                React.createElement(CloseRoundedIcon, { fontSize: "small" })))),
+                    React.createElement(Tooltip, { title: "Save description" },
+                        React.createElement("span", null,
+                            React.createElement(IconButton, { size: "small", onClick: handleConfirmEditDescription, disabled: savingDescription, "aria-label": "Save description", color: "primary" },
+                                React.createElement(CheckRoundedIcon, { fontSize: "small" }))))))) : (React.createElement(Typography, { variant: "body2", color: "text.primary", sx: __assign({ whiteSpace: 'pre-wrap', lineHeight: 1.5 }, longTextSx) }, description.trim() || '—'))),
+        onDueOnChange && (React.createElement(React.Fragment, null,
+            React.createElement(Divider, { flexItem: true, sx: { my: 0.25 } }),
+            React.createElement(Stack, { spacing: 0.35, sx: { minWidth: 0 } },
+                React.createElement(Typography, { variant: "caption", color: "text.secondary", sx: { fontWeight: 600, letterSpacing: 0.06, textTransform: 'uppercase' } }, "Due date"),
+                editingDueOn ? (React.createElement(TextField, { size: "small", type: "datetime-local", autoFocus: true, disabled: savingDueOn, value: toDateTimeInputValue$2(dueOn), onChange: function (event) {
+                        onDueOnChange(event.target.value || null);
+                        setEditingDueOn(false);
+                    }, onBlur: function () { return setEditingDueOn(false); }, InputLabelProps: { shrink: true }, sx: { maxWidth: 280, '& .MuiInputBase-input': { fontWeight: 600, py: 0.75 } } })) : (React.createElement(Typography, { variant: "body2", component: "button", type: "button", disabled: savingDueOn, onClick: function () { return !savingDueOn && setEditingDueOn(true); }, sx: {
+                        fontWeight: 600,
+                        border: 0,
+                        bgcolor: 'transparent',
+                        p: 0,
+                        m: 0,
+                        cursor: savingDueOn ? 'default' : 'pointer',
+                        color: dueOn ? 'text.primary' : 'primary.main',
+                        textAlign: 'left',
+                        textDecoration: savingDueOn ? 'none' : 'underline',
+                        textUnderlineOffset: 2,
+                        '&:hover': savingDueOn ? undefined : { color: 'primary.main' }
+                    } }, dueOn ? "Due ".concat(formatDateTime$2(dueOn)) : 'Add due date'))))),
         React.createElement(Divider, { flexItem: true, sx: { my: 0.25 } }),
         React.createElement(Stack, { spacing: 0.75 },
             React.createElement(Typography, { variant: "caption", color: "text.secondary", sx: { fontWeight: 600, letterSpacing: 0.06, textTransform: 'uppercase' } }, "Related content"),
@@ -10362,11 +11169,12 @@ var CardDetails = function (_a) {
                     React.createElement(Typography, { variant: "caption", color: "text.secondary", sx: { fontWeight: 600, pl: 0.25 } }, formatContentTypeLabel(contentTypeId)),
                     React.createElement(List$1, { dense: dense, disablePadding: true, sx: { bgcolor: 'action.hover', borderRadius: 1, minWidth: 0, overflowX: 'hidden' } }, items.map(function (contentItem, contentIndex) {
                         var path = contentItem.path || '';
-                        var internalName = resolveContentInternalName(contentItem);
-                        return (React.createElement(ListItem, { key: path || "".concat(contentTypeId, "-").concat(contentIndex), secondaryAction: path ? (React.createElement(IconButton$1, { edge: "end", "aria-label": "remove attachment", size: "small", onClick: function () { return handleRemoveContentItem(path); } },
+                        var label = resolveSandboxItemLabel(contentItem);
+                        return (React.createElement(ListItem, { key: path || "".concat(contentTypeId, "-").concat(contentIndex), secondaryAction: path ? (React.createElement(IconButton, { edge: "end", "aria-label": "remove attachment", size: "small", onClick: function () { return handleRemoveContentItem(path); } },
                                 React.createElement(ClearRoundedIcon, { fontSize: "small" }))) : undefined, sx: listItemRowSx },
-                            React.createElement(ListItemText, { sx: listItemTextSx, primary: React.createElement(Tooltip, { title: path || internalName, placement: "top-start", enterDelay: 400 },
-                                    React.createElement(Typography, { variant: "body2", component: "span", onClick: function () { return previewItem(contentItem); }, sx: function (theme) { return (__assign(__assign({}, longTextSx), { cursor: 'pointer', color: theme.palette.mode === 'dark' ? theme.palette.primary.light : theme.palette.primary.main, '&:hover': { textDecoration: 'underline' } })); } }, internalName)), primaryTypographyProps: { variant: 'body2', component: 'div' } })));
+                            React.createElement(ListItemText, { sx: listItemTextSx, primary: React.createElement(Tooltip, { title: path || label, placement: "top-start", enterDelay: 400 },
+                                    React.createElement("span", null,
+                                        React.createElement(AttachedSandboxItemDisplay, { item: contentItem, label: label, onClick: function () { return previewItem(contentItem); } }))), primaryTypographyProps: { variant: 'body2', component: 'div' } })));
                     }))));
             })))),
         React.createElement(Divider, { flexItem: true, sx: { my: 0.25 } }),
@@ -10376,10 +11184,12 @@ var CardDetails = function (_a) {
                 var _a, _b;
                 var displayPath = document.path || document.url || '';
                 var fileName = resolveAttachmentDisplayName(document);
-                return (React.createElement(ListItem, { key: (_b = (_a = document.id) !== null && _a !== void 0 ? _a : document.url) !== null && _b !== void 0 ? _b : docIndex, secondaryAction: React.createElement(IconButton$1, { edge: "end", "aria-label": "remove attachment", size: "small", onClick: function () { return handleRemoveAttachment(document.id); } },
+                return (React.createElement(ListItem, { key: (_b = (_a = document.id) !== null && _a !== void 0 ? _a : document.url) !== null && _b !== void 0 ? _b : docIndex, secondaryAction: React.createElement(IconButton, { edge: "end", "aria-label": "remove attachment", size: "small", onClick: function () { return handleRemoveAttachment(document.id); } },
                         React.createElement(ClearRoundedIcon, { fontSize: "small" })), sx: listItemRowSx },
                     React.createElement(ListItemText, { sx: listItemTextSx, primary: React.createElement(Tooltip, { title: displayPath, placement: "top-start", enterDelay: 400 },
-                            React.createElement(Typography, { variant: "body2", component: "span", onClick: function () { return previewPath(displayPath, fileName); }, sx: function (theme) { return (__assign(__assign({}, longTextSx), { display: 'block', maxWidth: '100%', minWidth: 0, cursor: 'pointer', color: theme.palette.mode === 'dark' ? theme.palette.primary.light : theme.palette.primary.main, '&:hover': { textDecoration: 'underline' } })); } }, fileName)), primaryTypographyProps: { variant: 'body2', component: 'div' } })));
+                            React.createElement("span", null, document.sandboxItem ? (React.createElement(AttachedSandboxItemDisplay, { item: document.sandboxItem, label: fileName, onClick: function () { return previewPath(displayPath, fileName); } })) : (React.createElement(Typography, { variant: "body2", component: "span", onClick: function () { return previewPath(displayPath, fileName); }, sx: function (theme) { return (__assign(__assign({}, longTextSx), { display: 'block', maxWidth: '100%', minWidth: 0, cursor: 'pointer', color: theme.palette.mode === 'dark'
+                                        ? theme.palette.primary.light
+                                        : theme.palette.primary.main, '&:hover': { textDecoration: 'underline' } })); } }, fileName)))), primaryTypographyProps: { variant: 'body2', component: 'div' } })));
             })))),
         React.createElement(Divider, { flexItem: true, sx: { my: 0.25 } }),
         React.createElement(Stack, { spacing: 0.75 },
@@ -10388,7 +11198,9 @@ var CardDetails = function (_a) {
         React.createElement(Divider, { flexItem: true, sx: { my: 0.25 } }),
         React.createElement(Stack, { spacing: 0.75 },
             React.createElement(Typography, { variant: "caption", color: "text.secondary", sx: { fontWeight: 600, letterSpacing: 0.06, textTransform: 'uppercase' } }, "Tasks"),
-            React.createElement(PackageTasksSection, { tasks: tasks, onCreateTask: onCreateTask, onCompleteTask: onCompleteTask, onArchiveTask: onArchiveTask, onTasksChange: onTasksChange, showArchived: showArchivedTasks, onShowArchivedChange: onShowArchivedTasksChange }))));
+            React.createElement(PackageTasksSection, { tasks: tasks, onCreateTask: onCreateTask, onCompleteTask: onCompleteTask, onArchiveTask: onArchiveTask, onTasksChange: onTasksChange, showArchived: showArchivedTasks, onShowArchivedChange: onShowArchivedTasksChange })),
+        React.createElement(Divider, { flexItem: true, sx: { my: 0.25 } }),
+        React.createElement(PackageAuditTrailSection, { packageId: card.id, refreshKey: auditRefreshKey })));
 };
 
 /*
@@ -10412,6 +11224,151 @@ const batchActions = /*#__PURE__*/ createAction('BATCH_ACTIONS');
 // region dispatch DOM Event
 const dispatchDOMEvent = /*#__PURE__*/ createAction('DISPATCH_DOM_EVENT');
 // endregion
+
+function getSchemaStatus(siteId) {
+    return get("".concat(PLUGIN_SERVICE_BASE, "/admin/schema/status.json?siteId=").concat(encodeURIComponent(siteId)));
+}
+function installSchema(siteId) {
+    return get("".concat(PLUGIN_SERVICE_BASE, "/admin/schema/install.json?siteId=").concat(encodeURIComponent(siteId)));
+}
+function listWorkflows(siteId) {
+    return get("".concat(PLUGIN_SERVICE_BASE, "/admin/workflow/list.json?siteId=").concat(encodeURIComponent(siteId)));
+}
+function getWorkflow(siteId, workflowId) {
+    return get("".concat(PLUGIN_SERVICE_BASE, "/admin/workflow/get.json?siteId=").concat(encodeURIComponent(siteId), "&workflowId=").concat(encodeURIComponent(workflowId)));
+}
+function createWorkflow(siteId, name, description) {
+    if (description === void 0) { description = ''; }
+    var url = "".concat(PLUGIN_SERVICE_BASE, "/admin/workflow/create.json?siteId=").concat(encodeURIComponent(siteId)) +
+        "&name=".concat(encodeURIComponent(name)) +
+        "&description=".concat(encodeURIComponent(description)) +
+        '&withDefaultSteps=true';
+    return get(url);
+}
+function deleteWorkflow(siteId, workflowId) {
+    return get("".concat(PLUGIN_SERVICE_BASE, "/admin/workflow/delete.json?siteId=").concat(encodeURIComponent(siteId), "&workflowId=").concat(encodeURIComponent(workflowId)));
+}
+function saveWorkflowDefinition(siteId, workflowId, payload) {
+    return post("".concat(PLUGIN_SERVICE_BASE, "/admin/workflow/save.json?siteId=").concat(encodeURIComponent(siteId)), {
+        siteId: siteId,
+        workflowId: workflowId,
+        workflow: payload.workflow,
+        steps: payload.steps
+    });
+}
+function getPublishingTargets(siteId) {
+    return get("".concat(PLUGIN_SERVICE_BASE, "/admin/publishing/targets.json?siteId=").concat(encodeURIComponent(siteId)));
+}
+
+var WORKFLOWS_UPDATED_EVENT = 'crafterwf:workflows-updated';
+function notifyWorkflowsUpdated() {
+    if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent(WORKFLOWS_UPDATED_EVENT));
+    }
+}
+function groupPackagesByWorkflow(packages) {
+    var groups = new Map();
+    packages.forEach(function (pkg) {
+        var workflowId = pkg.workflowId || 'unknown';
+        var workflowName = pkg.workflowName || 'Workflow';
+        var existing = groups.get(workflowId);
+        if (existing) {
+            existing.packages.push(pkg);
+        }
+        else {
+            groups.set(workflowId, { workflowId: workflowId, workflowName: workflowName, packages: [pkg] });
+        }
+    });
+    return Array.from(groups.values()).sort(function (a, b) { return a.workflowName.localeCompare(b.workflowName); });
+}
+function previewServerAddress() {
+    if (typeof window === 'undefined') {
+        return '';
+    }
+    return "".concat(window.location.protocol, "//").concat(window.location.hostname, ":").concat(window.location.port);
+}
+function openWorkflowBoardForGroup(dispatch, group) {
+    var openPackageId = group.packages.length === 1 ? group.packages[0].workflowPackageId : undefined;
+    openWorkflowBoard(dispatch, group.workflowName, {
+        workflowId: group.workflowId,
+        openPackageId: openPackageId
+    });
+}
+function startWorkflowPackageForContent(dispatch, siteId, contentPath, workflow) {
+    return new Promise(function (resolve, reject) {
+        getWorkflow(siteId, workflow.id).subscribe({
+            next: function (response) {
+                var _a, _b, _c;
+                var steps = (_c = (_b = (_a = response.response) === null || _a === void 0 ? void 0 : _a.result) === null || _b === void 0 ? void 0 : _b.steps) !== null && _c !== void 0 ? _c : [];
+                if (!steps.length) {
+                    reject(new Error('This workflow has no steps.'));
+                    return;
+                }
+                var firstStep = __spreadArray([], steps, true).sort(function (a, b) { var _a, _b; return ((_a = a.position) !== null && _a !== void 0 ? _a : 0) - ((_b = b.position) !== null && _b !== void 0 ? _b : 0); })[0];
+                if (!(firstStep === null || firstStep === void 0 ? void 0 : firstStep.id)) {
+                    reject(new Error('Could not resolve the first workflow step.'));
+                    return;
+                }
+                resolveContentLabel(siteId, contentPath).then(function (title) {
+                    createPackage(siteId, firstStep.id, title, '', firstStep.color || 'blue').subscribe({
+                        next: function (createResponse) {
+                            var _a;
+                            var created = (_a = createResponse.response) === null || _a === void 0 ? void 0 : _a.result;
+                            var packageId = created === null || created === void 0 ? void 0 : created.id;
+                            if (!packageId) {
+                                reject(new Error('Failed to create workflow package.'));
+                                return;
+                            }
+                            attachContent(siteId, packageId, contentPath, title, previewServerAddress()).subscribe({
+                                next: function () {
+                                    openWorkflowBoard(dispatch, workflow.name, {
+                                        workflowId: workflow.id,
+                                        openPackageId: packageId
+                                    });
+                                    notifyWorkflowsUpdated();
+                                    resolve();
+                                },
+                                error: function (err) {
+                                    console.error(err);
+                                    openWorkflowBoard(dispatch, workflow.name, {
+                                        workflowId: workflow.id,
+                                        openPackageId: packageId
+                                    });
+                                    notifyWorkflowsUpdated();
+                                    reject(err);
+                                }
+                            });
+                        },
+                        error: function (err) {
+                            console.error(err);
+                            reject(err);
+                        }
+                    });
+                });
+            },
+            error: function (err) {
+                console.error(err);
+                reject(err);
+            }
+        });
+    });
+}
+function resolveContentLabel(siteId, contentPath) {
+    return __awaiter(this, void 0, void 0, function () {
+        return __generator(this, function (_a) {
+            return [2 /*return*/, new Promise(function (resolve) {
+                    fetchSandboxItem(siteId, contentPath, { castAsDetailedItem: true }).subscribe({
+                        next: function (item) {
+                            resolve(resolveAttachmentLabel(item));
+                        },
+                        error: function () {
+                            resolve(resolveAttachmentLabel(contentPath));
+                        }
+                    });
+                })];
+        });
+    });
+}
 
 function normalizeSelectedPaths(selection) {
     if (Array.isArray(selection)) {
@@ -10448,7 +11405,10 @@ var CardActions = function (_a) {
         : '';
     var attachContentToPackage = function (contentName, contentPath) {
         attachContent(siteId, card.id, contentPath, contentName, serverAddress).subscribe({
-            next: function () { return onDetailsChanged === null || onDetailsChanged === void 0 ? void 0 : onDetailsChanged(); },
+            next: function () {
+                notifyWorkflowsUpdated();
+                onDetailsChanged === null || onDetailsChanged === void 0 ? void 0 : onDetailsChanged();
+            },
             error: function (e) {
                 console.error(e);
             }
@@ -10552,7 +11512,10 @@ var CardActions = function (_a) {
     };
     var handleArchivePackage = function () {
         archivePackage(siteId, card.id).subscribe({
-            next: function () { return onPackageChanged === null || onPackageChanged === void 0 ? void 0 : onPackageChanged(); },
+            next: function () {
+                notifyWorkflowsUpdated();
+                onPackageChanged === null || onPackageChanged === void 0 ? void 0 : onPackageChanged();
+            },
             error: function (e) {
                 console.error(e);
             }
@@ -10613,6 +11576,13 @@ var CardActions = function (_a) {
                 React.createElement(Search, { embedded: true, mode: "select", onClose: closeContentSearch, onAcceptSelection: handleContentSearchAccept })))));
 };
 
+var CALENDAR_UPDATED_EVENT = 'crafterwf:calendar-updated';
+function notifyCalendarUpdated() {
+    if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent(CALENDAR_UPDATED_EVENT));
+    }
+}
+
 function coverColorToMuiColor(color) {
     if (color == null || typeof color !== 'string')
         return undefined;
@@ -10631,12 +11601,20 @@ var emptyDetails = {
     tasks: null
 };
 var BoardCard = function (_a) {
-    var card = _a.card, _b = _a.detailsOpen, detailsOpen = _b === void 0 ? false : _b, onDetailsOpen = _a.onDetailsOpen, onDetailsClose = _a.onDetailsClose, onPackageChanged = _a.onPackageChanged;
+    var card = _a.card, _b = _a.detailsOpen, detailsOpen = _b === void 0 ? false : _b, onDetailsOpen = _a.onDetailsOpen, onDetailsClose = _a.onDetailsClose, onPackageChanged = _a.onPackageChanged, _c = _a.dialogOnly, dialogOnly = _c === void 0 ? false : _c;
     var siteId = useActiveSiteId();
-    var _c = useState(); _c[0]; var setError = _c[1];
-    var _d = useState(emptyDetails), cardDetailsData = _d[0], setCardDetailsData = _d[1];
-    var _e = useState(false), showArchivedComments = _e[0], setShowArchivedComments = _e[1];
-    var _f = useState(false), showArchivedTasks = _f[0], setShowArchivedTasks = _f[1];
+    var _d = useState(); _d[0]; var setError = _d[1];
+    var _e = useState(emptyDetails), cardDetailsData = _e[0], setCardDetailsData = _e[1];
+    var _f = useState(false), showArchivedComments = _f[0], setShowArchivedComments = _f[1];
+    var _g = useState(false), showArchivedTasks = _g[0], setShowArchivedTasks = _g[1];
+    var _h = useState(card.name), packageTitle = _h[0], setPackageTitle = _h[1];
+    var _j = useState(card.desc), packageDescription = _j[0], setPackageDescription = _j[1];
+    var _k = useState(card.dueOn), packageDueOn = _k[0], setPackageDueOn = _k[1];
+    var _l = useState(false), editingTitle = _l[0], setEditingTitle = _l[1];
+    var _m = useState(false), savingTitle = _m[0], setSavingTitle = _m[1];
+    var _o = useState(false), savingDescription = _o[0], setSavingDescription = _o[1];
+    var _p = useState(false), savingDueOn = _p[0], setSavingDueOn = _p[1];
+    var _q = useState(0), auditRefreshKey = _q[0], setAuditRefreshKey = _q[1];
     var ignoreBackdropCloseRef = useRef(false);
     var boardRefreshTimerRef = useRef();
     var serverAddress = typeof window !== 'undefined'
@@ -10675,6 +11653,7 @@ var BoardCard = function (_a) {
                 var details = response.response.result;
                 var contentItemPaths = [];
                 var documentItems = [];
+                var pathsToFetch = new Set();
                 (_a = details.attachments) === null || _a === void 0 ? void 0 : _a.forEach(function (attachment) {
                     var _a;
                     var contentPath = extractContentPathFromAttachmentUrl(attachment.url || '') ||
@@ -10687,9 +11666,11 @@ var BoardCard = function (_a) {
                             url: assetUrl,
                             path: contentPath
                         });
+                        pathsToFetch.add(contentPath);
                     }
                     else if (contentPath && isValidContentPath(contentPath) && ((_a = attachment.url) === null || _a === void 0 ? void 0 : _a.includes('contentId'))) {
                         contentItemPaths.push(contentPath);
+                        pathsToFetch.add(contentPath);
                     }
                     else if (contentPath && isValidContentPath(contentPath)) {
                         documentItems.push({
@@ -10698,6 +11679,7 @@ var BoardCard = function (_a) {
                             url: assetUrl,
                             path: contentPath
                         });
+                        pathsToFetch.add(contentPath);
                     }
                     else if (attachment.url && !attachment.url.includes('contentId=undefined')) {
                         documentItems.push({
@@ -10708,11 +11690,21 @@ var BoardCard = function (_a) {
                         });
                     }
                 });
-                setCardDetailsData(function (prev) { return (__assign(__assign({}, prev), { attachments: details.attachments, attachedDocuments: documentItems, attachedContentItems: contentItemPaths.length === 0 ? [] : null })); });
-                if (contentItemPaths.length > 0) {
-                    fetchItemsByPath(siteId, contentItemPaths, { castAsDetailedItem: true }).subscribe({
+                setCardDetailsData(function (prev) { return (__assign(__assign({}, prev), { attachments: details.attachments, attachedDocuments: documentItems, attachedContentItems: pathsToFetch.size === 0 ? [] : [] })); });
+                if (pathsToFetch.size > 0) {
+                    fetchItemsByPath(siteId, Array.from(pathsToFetch), { castAsDetailedItem: true }).subscribe({
                         next: function (sandboxItems) {
-                            setCardDetailsData(function (prev) { return (__assign(__assign({}, prev), { attachedContentItems: sandboxItems })); });
+                            var byPath = {};
+                            sandboxItems.forEach(function (item) {
+                                if (item === null || item === void 0 ? void 0 : item.path) {
+                                    byPath[item.path] = item;
+                                }
+                            });
+                            var attachedContentItems = contentItemPaths
+                                .map(function (path) { return byPath[path]; })
+                                .filter(function (item) { return !!item; });
+                            var attachedDocuments = documentItems.map(function (doc) { return (__assign(__assign({}, doc), { sandboxItem: doc.path ? byPath[doc.path] : undefined })); });
+                            setCardDetailsData(function (prev) { return (__assign(__assign({}, prev), { attachedContentItems: attachedContentItems, attachedDocuments: attachedDocuments })); });
                         }
                     });
                 }
@@ -10734,9 +11726,13 @@ var BoardCard = function (_a) {
             onPackageChanged === null || onPackageChanged === void 0 ? void 0 : onPackageChanged();
         }, 400);
     };
+    var bumpAuditRefresh = function () {
+        setAuditRefreshKey(function (current) { return current + 1; });
+    };
     var handleDetailsChanged = function () {
         loadCardDetailsData();
         scheduleBoardRefresh();
+        bumpAuditRefresh();
     };
     var handlePackageChanged = function () {
         loadCardDetailsData();
@@ -10750,6 +11746,10 @@ var BoardCard = function (_a) {
         loadCardDetailsData();
     };
     var handleCardCloseClick = function () {
+        setEditingTitle(false);
+        setPackageTitle(card.name);
+        setPackageDescription(card.desc);
+        setPackageDueOn(card.dueOn);
         onDetailsClose === null || onDetailsClose === void 0 ? void 0 : onDetailsClose();
     };
     var handleDialogClose = function (_event, reason) {
@@ -10771,6 +11771,105 @@ var BoardCard = function (_a) {
             loadCardDetailsData();
         }
     }, [detailsOpen, card.id]);
+    useEffect(function () {
+        setPackageTitle(card.name);
+        setPackageDescription(card.desc);
+        setPackageDueOn(card.dueOn);
+        setEditingTitle(false);
+    }, [card.id, card.name, card.desc, card.dueOn]);
+    var savePackageTitle = function (onComplete) {
+        var trimmed = packageTitle.trim();
+        if (!trimmed) {
+            setPackageTitle(card.name);
+            onComplete === null || onComplete === void 0 ? void 0 : onComplete();
+            return;
+        }
+        if (trimmed === card.name || savingTitle) {
+            onComplete === null || onComplete === void 0 ? void 0 : onComplete();
+            return;
+        }
+        setSavingTitle(true);
+        updatePackageTitle(siteId, card.id, trimmed).subscribe({
+            next: function () {
+                setSavingTitle(false);
+                setPackageTitle(trimmed);
+                scheduleBoardRefresh();
+                notifyWorkflowsUpdated();
+                bumpAuditRefresh();
+                onComplete === null || onComplete === void 0 ? void 0 : onComplete();
+            },
+            error: function (e) {
+                console.error(e);
+                setSavingTitle(false);
+                setPackageTitle(card.name);
+                onComplete === null || onComplete === void 0 ? void 0 : onComplete();
+            }
+        });
+    };
+    var startEditingTitle = function () {
+        setPackageTitle(card.name);
+        setEditingTitle(true);
+    };
+    var cancelEditingTitle = function () {
+        setPackageTitle(card.name);
+        setEditingTitle(false);
+    };
+    var confirmEditingTitle = function () {
+        savePackageTitle(function () { return setEditingTitle(false); });
+    };
+    var handleTitleKeyDown = function (event) {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            confirmEditingTitle();
+        }
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            cancelEditingTitle();
+        }
+    };
+    var handleSaveDescription = function (nextDescription) {
+        var normalized = nextDescription.trim();
+        if (normalized === (packageDescription.trim() || '') || savingDescription) {
+            return;
+        }
+        setSavingDescription(true);
+        updatePackageDescription(siteId, card.id, normalized).subscribe({
+            next: function () {
+                setSavingDescription(false);
+                setPackageDescription(normalized);
+                scheduleBoardRefresh();
+                notifyWorkflowsUpdated();
+                bumpAuditRefresh();
+            },
+            error: function (e) {
+                console.error(e);
+                setSavingDescription(false);
+                setPackageDescription(card.desc);
+            }
+        });
+    };
+    var handleDueOnChange = function (dueOn) {
+        var apiValue = formatDueOnForApi(dueOn);
+        var currentApi = formatDueOnForApi(packageDueOn !== null && packageDueOn !== void 0 ? packageDueOn : null);
+        if (apiValue === currentApi || savingDueOn) {
+            return;
+        }
+        setSavingDueOn(true);
+        updatePackageDueOn(siteId, card.id, apiValue).subscribe({
+            next: function () {
+                setSavingDueOn(false);
+                setPackageDueOn(apiValue !== null && apiValue !== void 0 ? apiValue : undefined);
+                scheduleBoardRefresh();
+                notifyCalendarUpdated();
+                bumpAuditRefresh();
+            },
+            error: function (e) {
+                console.error(e);
+                setSavingDueOn(false);
+                setPackageDueOn(card.dueOn);
+            }
+        });
+    };
     useEffect(function () {
         return function () {
             if (boardRefreshTimerRef.current) {
@@ -10859,8 +11958,8 @@ var BoardCard = function (_a) {
             }
         });
     };
-    var handleCreateTask = function (title, priority, dueOn) {
-        createPackageTask(siteId, card.id, title, priority, formatDueOnForApi(dueOn) || undefined).subscribe({
+    var handleCreateTask = function (title, priority, dueOn, startOn) {
+        createPackageTask(siteId, card.id, title, priority, formatDueOnForApi(dueOn) || undefined, undefined, undefined, formatDueOnForApi(startOn) || undefined).subscribe({
             next: function () {
                 loadTasksOnly();
                 notifyTasksUpdated();
@@ -10906,7 +12005,7 @@ var BoardCard = function (_a) {
         });
     };
     return (React.createElement(React.Fragment, null,
-        React.createElement(Card, { elevation: 0, sx: function (theme) {
+        !dialogOnly && (React.createElement(Card, { elevation: 0, sx: function (theme) {
                 var _a;
                 return ({
                     borderRadius: 2,
@@ -10924,9 +12023,9 @@ var BoardCard = function (_a) {
             } },
             React.createElement(CardHeader, { action: React.createElement(CardActions, { card: card, cardDetails: cardDetailsData, onMenuOpen: loadCardDetailsData, onDetailsChanged: handleDetailsChanged, onPackageChanged: handlePackageChanged, onNestedDialogChange: handleNestedDialogChange }), title: card.name, titleTypographyProps: { variant: 'body2', fontWeight: 600 }, sx: { py: 1, cursor: 'pointer', '& .MuiCardHeader-action': { alignSelf: 'center', m: 0 } }, onClick: function () { return openDetails(); } }),
             card.badges.attachments > 0 && (React.createElement(CardActions$1, { disableSpacing: true, onClick: handleShowMoreClick },
-                React.createElement(IconButton$1, { size: "small", "aria-label": "attachments" },
+                React.createElement(IconButton, { size: "small", "aria-label": "attachments" },
                     React.createElement(Badge, { badgeContent: card.badges.attachments, color: "primary" },
-                        React.createElement(AttachmentRoundedIcon, null)))))),
+                        React.createElement(AttachmentRoundedIcon, null))))))),
         React.createElement(Dialog, { open: detailsOpen, onClose: handleDialogClose, disableRestoreFocus: true, fullWidth: true, maxWidth: "sm", scroll: "paper", "aria-labelledby": "workflow-package-details-title", PaperProps: {
                 sx: { borderRadius: 2, maxWidth: '100%', overflow: 'hidden' }
             } },
@@ -10956,7 +12055,36 @@ var BoardCard = function (_a) {
                         borderBottom: "1px solid ".concat(theme.palette.divider)
                     };
                 } },
-                React.createElement(Typography, { component: "span", variant: "subtitle1", fontWeight: 600, sx: { color: 'inherit', wordBreak: 'break-word', overflowWrap: 'anywhere', flex: 1, minWidth: 0 } }, card.name),
+                React.createElement(Box, { sx: { flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 0.5 } }, editingTitle ? (React.createElement(React.Fragment, null,
+                    React.createElement(TextField, { value: packageTitle, onChange: function (event) { return setPackageTitle(event.target.value); }, onKeyDown: handleTitleKeyDown, onClick: function (event) { return event.stopPropagation(); }, disabled: savingTitle, variant: "standard", fullWidth: true, autoFocus: true, placeholder: "Package title", inputProps: {
+                            maxLength: PACKAGE_TITLE_MAX_LENGTH,
+                            'aria-label': 'Package title'
+                        }, sx: {
+                            flex: 1,
+                            minWidth: 0,
+                            '& .MuiInput-root': { color: 'inherit' },
+                            '& .MuiInput-root:before': { borderColor: 'rgba(128,128,128,0.42)' },
+                            '& .MuiInput-root:hover:not(.Mui-disabled):before': { borderColor: 'rgba(128,128,128,0.87)' },
+                            '& .MuiInput-root:after': { borderColor: 'primary.main' },
+                            '& .MuiInput-input': {
+                                fontWeight: 600,
+                                fontSize: '1rem',
+                                py: 0.25,
+                                wordBreak: 'break-word'
+                            }
+                        } }),
+                    React.createElement(Tooltip, { title: "Save title" },
+                        React.createElement("span", null,
+                            React.createElement(IconButton, { size: "small", onClick: confirmEditingTitle, disabled: savingTitle, "aria-label": "Save title", sx: { color: 'inherit' } },
+                                React.createElement(CheckRoundedIcon, { fontSize: "small" })))),
+                    React.createElement(Tooltip, { title: "Cancel" },
+                        React.createElement("span", null,
+                            React.createElement(IconButton, { size: "small", onClick: cancelEditingTitle, disabled: savingTitle, "aria-label": "Cancel title edit", sx: { color: 'inherit' } },
+                                React.createElement(CloseRoundedIcon, { fontSize: "small" })))))) : (React.createElement(React.Fragment, null,
+                    React.createElement(Typography, { id: "workflow-package-details-title-text", variant: "subtitle1", component: "span", sx: { flex: 1, minWidth: 0, fontWeight: 600, wordBreak: 'break-word' } }, packageTitle),
+                    React.createElement(Tooltip, { title: "Rename package" },
+                        React.createElement(IconButton, { size: "small", onClick: startEditingTitle, "aria-label": "Rename package", sx: { color: 'inherit' } },
+                            React.createElement(EditRoundedIcon, { fontSize: "small" })))))),
                 React.createElement(Box, { sx: { flexShrink: 0 } },
                     React.createElement(CardActions, { card: card, cardDetails: cardDetailsData, onMenuOpen: loadCardDetailsData, onDetailsChanged: handleDetailsChanged, onPackageChanged: handlePackageChanged, onNestedDialogChange: handleNestedDialogChange, variant: "button" }))),
             React.createElement(DialogContent, { dividers: true, sx: {
@@ -10968,11 +12096,66 @@ var BoardCard = function (_a) {
                     py: 1.5,
                     minWidth: 0
                 } },
-                React.createElement(CardDetails, { card: card, cardDetails: cardDetailsData, onRemoveAttachment: handleRemoveAttachment, onRemoveContentItem: handleRemoveContentItem, onAddComment: handleAddComment, onResolveComment: handleResolveComment, onArchiveComment: handleArchiveComment, showArchivedComments: showArchivedComments, onShowArchivedCommentsChange: handleShowArchivedCommentsChange, onCreateTask: handleCreateTask, onCompleteTask: handleCompleteTask, onArchiveTask: handleArchiveTask, onTasksChange: function () { return loadTasksOnly(); }, showArchivedTasks: showArchivedTasks, onShowArchivedTasksChange: handleShowArchivedTasksChange })),
+                React.createElement(CardDetails, { card: card, cardDetails: cardDetailsData, description: packageDescription, onSaveDescription: handleSaveDescription, savingDescription: savingDescription, dueOn: packageDueOn, onDueOnChange: handleDueOnChange, savingDueOn: savingDueOn, auditRefreshKey: auditRefreshKey, onRemoveAttachment: handleRemoveAttachment, onRemoveContentItem: handleRemoveContentItem, onAddComment: handleAddComment, onResolveComment: handleResolveComment, onArchiveComment: handleArchiveComment, showArchivedComments: showArchivedComments, onShowArchivedCommentsChange: handleShowArchivedCommentsChange, onCreateTask: handleCreateTask, onCompleteTask: handleCompleteTask, onArchiveTask: handleArchiveTask, onTasksChange: function () { return loadTasksOnly(); }, showArchivedTasks: showArchivedTasks, onShowArchivedTasksChange: handleShowArchivedTasksChange })),
             React.createElement(DialogActions, { sx: { px: 2, py: 1.5, justifyContent: 'flex-end' } },
                 React.createElement(Button, { onClick: handleCardCloseClick, variant: "contained", color: "primary", size: "medium" }, "Close")))));
 };
 
+var SHOW_SYSTEM_NOTIFICATION = 'SHOW_SYSTEM_NOTIFICATION';
+/**
+ * Show Studio's bottom-left snackbar (notistack via GlobalDialogManager).
+ * Widget plugins publish through the host bus when available; otherwise Redux dispatch.
+ * Do not use both — Studio listens to both and would show duplicate snackbars.
+ */
+function showStudioErrorSnack(message) {
+    var _a, _b, _c;
+    var text = message === null || message === void 0 ? void 0 : message.trim();
+    if (!text) {
+        return;
+    }
+    var craftercms = window.craftercms;
+    var action = {
+        type: SHOW_SYSTEM_NOTIFICATION,
+        payload: {
+            message: text,
+            options: {
+                variant: 'error',
+                autoHideDuration: 8000
+            }
+        }
+    };
+    var bus = (_c = (_b = (_a = craftercms === null || craftercms === void 0 ? void 0 : craftercms.utils) === null || _a === void 0 ? void 0 : _a.subjects) === null || _b === void 0 ? void 0 : _b.getHostToHostBus) === null || _c === void 0 ? void 0 : _c.call(_b);
+    if (bus) {
+        bus.next(action);
+        return;
+    }
+    var store = typeof (craftercms === null || craftercms === void 0 ? void 0 : craftercms.getStore) === 'function' ? craftercms.getStore() : null;
+    if (store === null || store === void 0 ? void 0 : store.dispatch) {
+        store.dispatch(action);
+        return;
+    }
+    window.alert(text);
+}
+
+function moveCardBetweenLists(lists, cardId, sourceListId, targetListId, targetIndex) {
+    var sourceList = lists.find(function (list) { return list.id === sourceListId; });
+    var card = sourceList === null || sourceList === void 0 ? void 0 : sourceList.cards.find(function (item) { return item.id === cardId; });
+    if (!sourceList || !card || !lists.some(function (list) { return list.id === targetListId; })) {
+        return null;
+    }
+    return lists.map(function (list) {
+        if (list.id === sourceListId) {
+            return __assign(__assign({}, list), { cards: list.cards.filter(function (item) { return item.id !== cardId; }) });
+        }
+        if (list.id === targetListId) {
+            var cards = list.cards.filter(function (item) { return item.id !== cardId; });
+            var nextCards = __spreadArray([], cards, true);
+            nextCards.splice(targetIndex, 0, card);
+            return __assign(__assign({}, list), { cards: nextCards });
+        }
+        return list;
+    });
+}
 var Board = function (_a) {
     var boardId = _a.boardId, workflowIdProp = _a.workflowId, initialOpenPackageId = _a.openPackageId;
     var siteId = useActiveSiteId();
@@ -10987,10 +12170,13 @@ var Board = function (_a) {
     var _j = React.useState(''), newCardList = _j[0], setNewCardList = _j[1];
     var _k = React.useState(initialOpenPackageId !== null && initialOpenPackageId !== void 0 ? initialOpenPackageId : null), openPackageId = _k[0], setOpenPackageId = _k[1];
     var pendingOpenPackageId = React.useRef(initialOpenPackageId !== null && initialOpenPackageId !== void 0 ? initialOpenPackageId : null);
-    var _l = useState({
+    var _l = React.useState(null), pendingStepActionMove = _l[0], setPendingStepActionMove = _l[1];
+    var pendingStepActionMoveRef = React.useRef(null);
+    var _m = React.useState(false), movingCard = _m[0], setMovingCard = _m[1];
+    var _o = useState({
         board: null,
         lists: null
-    }), state = _l[0], setState = _l[1];
+    }), state = _o[0], setState = _o[1];
     useEffect(function () {
         if (initialOpenPackageId) {
             pendingOpenPackageId.current = initialOpenPackageId;
@@ -11009,15 +12195,70 @@ var Board = function (_a) {
             pendingOpenPackageId.current = null;
         }
     }, [loading, state.lists]);
+    useEffect(function () {
+        pendingStepActionMoveRef.current = pendingStepActionMove;
+    }, [pendingStepActionMove]);
+    var applyListsUpdate = function (lists) {
+        setState(function (prev) { return (__assign(__assign({}, prev), { lists: lists })); });
+    };
     var onDragEnd = function (result) {
+        var _a, _b;
+        if (!result.destination) {
+            return;
+        }
         var cardId = result.draggableId;
         var targetListIdIndex = result.destination.index;
         var targetListId = result.destination.droppableId;
         var sourceListIndex = result.source.index;
         var sourceListId = result.source.droppableId;
-        if (sourceListId === targetListId && sourceListIndex == targetListIdIndex)
+        if (sourceListId === targetListId && sourceListIndex === targetListIdIndex) {
             return;
+        }
+        var sourceList = (_a = state.lists) === null || _a === void 0 ? void 0 : _a.find(function (list) { return list.id === sourceListId; });
+        var targetList = (_b = state.lists) === null || _b === void 0 ? void 0 : _b.find(function (list) { return list.id === targetListId; });
+        var card = sourceList === null || sourceList === void 0 ? void 0 : sourceList.cards.find(function (item) { return item.id === cardId; });
+        if (sourceListId !== targetListId &&
+            targetList &&
+            card &&
+            hasPublishStepAction(targetList.actionType)) {
+            var actionLabel = getStepActionLabel(targetList.actionType);
+            if (actionLabel && state.lists) {
+                var nextLists = moveCardBetweenLists(state.lists, cardId, sourceListId, targetListId, targetListIdIndex);
+                if (nextLists) {
+                    applyListsUpdate(nextLists);
+                }
+                setPendingStepActionMove({
+                    cardId: cardId,
+                    sourceListId: sourceListId,
+                    sourceIndex: sourceListIndex,
+                    targetListId: targetListId,
+                    targetIndex: targetListIdIndex,
+                    cardName: card.name,
+                    stepName: targetList.name,
+                    actionLabel: actionLabel
+                });
+                return;
+            }
+        }
         moveCard(cardId, sourceListId, targetListId, targetListIdIndex);
+    };
+    var handleCancelStepActionMove = function () {
+        var pending = pendingStepActionMove;
+        if (pending && state.lists) {
+            var revertedLists = moveCardBetweenLists(state.lists, pending.cardId, pending.targetListId, pending.sourceListId, pending.sourceIndex);
+            if (revertedLists) {
+                applyListsUpdate(revertedLists);
+            }
+        }
+        setPendingStepActionMove(null);
+    };
+    var handleConfirmStepActionMove = function () {
+        if (!pendingStepActionMove) {
+            return;
+        }
+        var cardId = pendingStepActionMove.cardId, sourceListId = pendingStepActionMove.sourceListId, targetListId = pendingStepActionMove.targetListId, targetIndex = pendingStepActionMove.targetIndex;
+        setPendingStepActionMove(null);
+        moveCard(cardId, sourceListId, targetListId, targetIndex, { skipOptimistic: true });
     };
     var handleCreateCard = function () {
         var title = newCardTitle.trim() || 'New Package';
@@ -11036,6 +12277,15 @@ var Board = function (_a) {
     var handleAddCardToListCancel = function () {
         setCreateCardOpen(false);
     };
+    var notifyUserError = useCallback$1(function (message) {
+        showStudioErrorSnack(message);
+    }, []);
+    var showStepActionFailure = function (response) {
+        var message = getPackageActionFailureMessage(response);
+        if (message) {
+            notifyUserError(message);
+        }
+    };
     var addCardToList = function (listId, title, desc, color) {
         if (!siteId) {
             setError({ code: '1001', message: 'Site is not available' });
@@ -11043,12 +12293,14 @@ var Board = function (_a) {
         }
         setCreating(true);
         createPackage(siteId, listId, title, desc, color).subscribe({
-            next: function () {
+            next: function (response) {
                 setCreating(false);
                 setError(undefined);
                 setCreateCardOpen(false);
                 setNewCardTitle('');
                 setNewCardDescription('');
+                showStepActionFailure(response);
+                notifyWorkflowsUpdated();
                 loadBoardData();
             },
             error: function (e) {
@@ -11059,21 +12311,27 @@ var Board = function (_a) {
             }
         });
     };
-    var moveCard = function (cardId, sourceListId, targetListId, targetListIdIndex) {
-        var _a, _b;
-        var sourceList = (_a = state.lists) === null || _a === void 0 ? void 0 : _a.find(function (list) { return list.id === sourceListId; });
-        var targetList = (_b = state.lists) === null || _b === void 0 ? void 0 : _b.find(function (list) { return list.id === targetListId; });
-        var card = sourceList === null || sourceList === void 0 ? void 0 : sourceList.cards.find(function (c) { return c.id === cardId; });
-        if (sourceList && targetList && card) {
-            sourceList.cards = sourceList.cards.filter(function (curCard) { return curCard.id != cardId; });
-            targetList.cards.splice(targetListIdIndex, 0, card);
+    var moveCard = function (cardId, sourceListId, targetListId, targetListIdIndex, options) {
+        if (!(options === null || options === void 0 ? void 0 : options.skipOptimistic) && state.lists) {
+            var nextLists = moveCardBetweenLists(state.lists, cardId, sourceListId, targetListId, targetListIdIndex);
+            if (nextLists) {
+                applyListsUpdate(nextLists);
+            }
         }
+        setMovingCard(true);
         movePackage(siteId, cardId, targetListId, targetListIdIndex).subscribe({
-            next: function () { return loadBoardData(); },
+            next: function (response) {
+                setMovingCard(false);
+                showStepActionFailure(response);
+                loadBoardData();
+            },
             error: function (e) {
                 var _a, _b;
                 console.error(e);
-                setError((_b = (_a = e.response) === null || _a === void 0 ? void 0 : _a.response) !== null && _b !== void 0 ? _b : { code: '?', message: 'Unknown Error. Check browser console.' });
+                setMovingCard(false);
+                var apiError = (_b = (_a = e.response) === null || _a === void 0 ? void 0 : _a.response) !== null && _b !== void 0 ? _b : { code: '?', message: 'Failed to move package. Check browser console.' };
+                notifyUserError(apiError.message || 'Failed to move package.');
+                setError(apiError);
                 loadBoardData();
             }
         });
@@ -11085,10 +12343,18 @@ var Board = function (_a) {
         loadBoard(siteId, workflowId).subscribe({
             next: function (response) {
                 var mapped = mapBoardResponse(response.response.result);
+                var lists = mapped.lists;
+                var pending = pendingStepActionMoveRef.current;
+                if (pending) {
+                    var previewLists = moveCardBetweenLists(lists, pending.cardId, pending.sourceListId, pending.targetListId, pending.targetIndex);
+                    if (previewLists) {
+                        lists = previewLists;
+                    }
+                }
                 setError(undefined);
                 setState({
                     board: mapped.board,
-                    lists: mapped.lists
+                    lists: lists
                 });
                 setLoading(false);
             },
@@ -11106,7 +12372,11 @@ var Board = function (_a) {
         }
         setLoading(true);
         loadBoardData();
-        var intervalRef = setInterval(loadBoardData, 5000);
+        var intervalRef = setInterval(function () {
+            if (!pendingStepActionMoveRef.current) {
+                loadBoardData();
+            }
+        }, 5000);
         return function () { return clearInterval(intervalRef); };
     }, [siteId, workflowId]);
     var handlePackageBoardChanged = React.useCallback(function () {
@@ -11185,7 +12455,30 @@ var Board = function (_a) {
                             bgcolor: theme.palette.mode === 'dark' ? 'rgba(18, 18, 18, 0.94)' : 'rgba(255, 255, 255, 0.92)',
                             boxShadow: theme.shadows[1]
                         }); } },
-                        React.createElement(Typography, { variant: "subtitle2", component: "h2", sx: { mb: 0.75, fontWeight: 600, letterSpacing: 0.02, flexShrink: 0 } }, list.name),
+                        React.createElement(Stack, { direction: "row", alignItems: "center", justifyContent: "space-between", spacing: 0.5, sx: { mb: 0.75, flexShrink: 0, minWidth: 0, pr: 0.25 } },
+                            React.createElement(Typography, { variant: "subtitle2", component: "h2", sx: {
+                                    fontWeight: 600,
+                                    letterSpacing: 0.02,
+                                    minWidth: 0,
+                                    overflow: 'hidden',
+                                    textOverflow: 'ellipsis',
+                                    whiteSpace: 'nowrap'
+                                } }, list.name),
+                            hasPublishStepAction(list.actionType) && (React.createElement(Tooltip, { arrow: true, placement: "top", enterDelay: 200, title: React.createElement(Stack, { component: "span", spacing: 0.25, sx: { py: 0.25 } },
+                                    React.createElement(Typography, { component: "span", variant: "caption", sx: { fontWeight: 600, display: 'block' } }, "Automatic actions"),
+                                    getStepActionDescriptions(list.actionType).map(function (description) { return (React.createElement(Typography, { key: description, component: "span", variant: "caption", sx: { display: 'block' } },
+                                        "\u2022 ",
+                                        description)); })) },
+                                React.createElement(IconButton, { size: "small", "aria-label": "Automatic actions for ".concat(list.name), sx: function (theme) { return ({
+                                        flexShrink: 0,
+                                        p: 0.35,
+                                        color: theme.palette.text.secondary,
+                                        '&:hover': {
+                                            color: theme.palette.primary.main,
+                                            bgcolor: 'action.hover'
+                                        }
+                                    }); } },
+                                    React.createElement(SettingsRoundedIcon, { sx: { fontSize: 17 } }))))),
                         React.createElement(ConnectedDroppable, { droppableId: list.id }, function (provided) { return (React.createElement(Box, __assign({ sx: function (theme) {
                                 var _a;
                                 return (_a = {
@@ -11212,7 +12505,7 @@ var Board = function (_a) {
                                         React.createElement(BoardCard, { card: card, detailsOpen: openPackageId === card.id, onDetailsOpen: function () { return setOpenPackageId(card.id); }, onDetailsClose: function () { return setOpenPackageId(null); }, onPackageChanged: handlePackageBoardChanged })),
                                     provided.placeholder)); })); }),
                             React.createElement(Box, { sx: { minHeight: 12, flexShrink: 0 }, "aria-hidden": true }))); }),
-                        React.createElement(Button, { size: "small", variant: "text", "aria-label": "add package", onClick: function () { return handleAddCardToList(list.id); }, sx: function (theme) { return ({
+                        list.allowAddPackage && (React.createElement(Button, { size: "small", variant: "text", "aria-label": "add package", onClick: function () { return handleAddCardToList(list.id); }, sx: function (theme) { return ({
                                 flexShrink: 0,
                                 alignSelf: 'stretch',
                                 mt: 'auto',
@@ -11221,7 +12514,7 @@ var Board = function (_a) {
                                 borderRadius: 0,
                                 justifyContent: 'flex-start',
                                 fontWeight: 600
-                            }); } }, "Add package"))); })))),
+                            }); } }, "Add package")))); })))),
         state.board && (React.createElement(Tooltip, { title: "Refresh board" },
             React.createElement(Fab, { onClick: loadBoardData, "aria-label": "Refresh board", size: "medium", sx: function (theme) { return ({
                     position: 'fixed',
@@ -11238,43 +12531,115 @@ var Board = function (_a) {
                     React.createElement(TextField, { value: newCardDescription, onChange: function (e) { return setNewCardDescription(e.target.value); }, label: "Description", variant: "outlined", fullWidth: true, multiline: true, minRows: 2 }))),
             React.createElement(DialogActions, null,
                 React.createElement(Button, { onClick: handleAddCardToListCancel, disabled: creating }, "Cancel"),
-                React.createElement(Button, { onClick: handleCreateCard, disabled: creating }, creating ? 'Creating…' : 'Create')))));
+                React.createElement(Button, { onClick: handleCreateCard, disabled: creating }, creating ? 'Creating…' : 'Create'))),
+        React.createElement(Dialog, { open: !!pendingStepActionMove, onClose: handleCancelStepActionMove, fullWidth: true, maxWidth: "sm" },
+            React.createElement(DialogTitle, null, "Confirm automatic step action"),
+            React.createElement(DialogContent, null,
+                React.createElement(Typography, { variant: "body1", sx: { mt: 0.5 } },
+                    "Moving ",
+                    React.createElement("strong", null, pendingStepActionMove === null || pendingStepActionMove === void 0 ? void 0 : pendingStepActionMove.cardName),
+                    " to",
+                    ' ',
+                    React.createElement("strong", null, pendingStepActionMove === null || pendingStepActionMove === void 0 ? void 0 : pendingStepActionMove.stepName),
+                    " will automatically perform",
+                    ' ',
+                    React.createElement("strong", null, pendingStepActionMove === null || pendingStepActionMove === void 0 ? void 0 : pendingStepActionMove.actionLabel),
+                    " on the package's attached content."),
+                React.createElement(Typography, { variant: "body2", color: "text.secondary", sx: { mt: 1.5 } }, "Do you want to continue?")),
+            React.createElement(DialogActions, null,
+                React.createElement(Button, { onClick: handleCancelStepActionMove, disabled: movingCard }, "Cancel"),
+                React.createElement(Button, { onClick: handleConfirmStepActionMove, variant: "contained", disabled: movingCard }, movingCard ? 'Moving…' : 'Confirm')))));
 };
 
+var WORKFLOW_LABEL = 'Workflow';
+var DEFAULT_WORKFLOW_ICON = '@mui/icons-material/AccountTreeOutlined';
+function resolveWorkflowIcon(props) {
+    var _a;
+    var icon = props.icon;
+    return ((_a = icon === null || icon === void 0 ? void 0 : icon.id) === null || _a === void 0 ? void 0 : _a.trim()) ? icon.id : DEFAULT_WORKFLOW_ICON;
+}
 function OpenBoardDialogPanelButton(props) {
-    var boardLabel = props.title ? props.title : 'Workflow Board';
-    var boardIcon = props.icon && props.icon.id ? props.icon.id : '@mui/icons-material/ContentPasteOutlined';
     var dispatch = useDispatch();
-    return (React.createElement(ToolsPanelListItemButton, { icon: { id: boardIcon }, title: boardLabel, onClick: function () {
-            return dispatch(showWidgetDialog({
-                title: boardLabel,
-                extraProps: props,
-                widget: {
-                    id: 'org.rd.plugin.crafterwf.board'
-                }
-            }));
-        } }));
+    var siteId = useActiveSiteId();
+    var workflowIcon = resolveWorkflowIcon(props);
+    var _a = useState([]), workflows = _a[0], setWorkflows = _a[1];
+    var _b = useState(false), loading = _b[0], setLoading = _b[1];
+    var _c = useState(false), expanded = _c[0], setExpanded = _c[1];
+    var loadWorkflows = useCallback$1(function () {
+        if (!siteId) {
+            setWorkflows([]);
+            return;
+        }
+        setLoading(true);
+        listWorkflows(siteId).subscribe({
+            next: function (response) {
+                var _a, _b, _c;
+                setWorkflows((_c = (_b = (_a = response.response) === null || _a === void 0 ? void 0 : _a.result) === null || _b === void 0 ? void 0 : _b.workflows) !== null && _c !== void 0 ? _c : []);
+                setLoading(false);
+            },
+            error: function (e) {
+                console.error(e);
+                setWorkflows([]);
+                setLoading(false);
+            }
+        });
+    }, [siteId]);
+    useEffect(function () {
+        loadWorkflows();
+    }, [loadWorkflows]);
+    var openBoard = function (workflow) {
+        openWorkflowBoard(dispatch, workflow.name, { workflowId: workflow.id });
+    };
+    var singleWorkflow = workflows.length === 1 ? workflows[0] : null;
+    var multipleWorkflows = workflows.length > 1;
+    var handlePrimaryClick = function () {
+        if (loading) {
+            return;
+        }
+        if (singleWorkflow) {
+            openBoard(singleWorkflow);
+            return;
+        }
+        if (multipleWorkflows) {
+            setExpanded(function (prev) { return !prev; });
+            return;
+        }
+        openWorkflowBoard(dispatch, WORKFLOW_LABEL, { workflowId: '' });
+    };
+    var toggleExpanded = function () {
+        if (multipleWorkflows) {
+            setExpanded(function (prev) { return !prev; });
+        }
+    };
+    return (React.createElement(React.Fragment, null,
+        React.createElement(ToolsPanelListItemButton, { icon: { id: workflowIcon }, title: WORKFLOW_LABEL, disabled: loading, onClick: handlePrimaryClick, onSecondaryActionClick: multipleWorkflows ? toggleExpanded : undefined, secondaryActionIcon: multipleWorkflows ? (React.createElement(ExpandMoreRoundedIcon, { sx: {
+                    transform: expanded ? 'rotate(90deg)' : 'rotate(0deg)',
+                    transition: 'transform 0.2s'
+                } })) : (React.createElement(ChevronRightRounded, null)) }),
+        multipleWorkflows && (React.createElement(Collapse, { in: expanded, timeout: "auto", unmountOnExit: true },
+            React.createElement(List$1, { disablePadding: true, dense: true }, workflows.map(function (workflow) { return (React.createElement(ListItemButton$1, { key: workflow.id, sx: { pl: 5, py: 0.75 }, onClick: function () { return openBoard(workflow); } },
+                React.createElement(ListItemText, { primary: workflow.name, primaryTypographyProps: { variant: 'body2', noWrap: true } }))); }))))));
 }
 
 /** Avoid bundling studio-ui useSelection (uses import.meta.env, breaks plugin load). */
 function usePreviewContentPath() {
     return useSelector(function (state) { var _a, _b; return (_b = (_a = state.preview) === null || _a === void 0 ? void 0 : _a.guest) === null || _b === void 0 ? void 0 : _b.path; });
 }
-function buildOpenIcePanelAction(title, panelWidgetId) {
+function buildOpenIcePanelAction(title, panelWidgetId, siteId) {
     var craftercms = window.craftercms;
     var createAction = craftercms.libs.ReduxToolkit.createAction;
-    var _a = craftercms.utils.state, createToolsPanelPage = _a.createToolsPanelPage, createWidgetDescriptor = _a.createWidgetDescriptor;
+    var createToolsPanelPage = craftercms.utils.state.createToolsPanelPage;
     var batchActions = createAction('BATCH_ACTIONS');
     var setPreviewEditMode = createAction('EDIT_MODE_CHANGED');
     var pushIcePanelPage = createAction('PUSH_ICE_PANEL_PAGE');
     return batchActions([
         setPreviewEditMode({ editMode: true }),
-        pushIcePanelPage(createToolsPanelPage(title, [createWidgetDescriptor({ id: panelWidgetId })], 'icePanel'))
+        pushIcePanelPage(createToolsPanelPage(title, [createCrafterwfWidgetDescriptor(panelWidgetId, siteId)], 'icePanel'))
     ]);
 }
 /** @deprecated Use buildOpenIcePanelAction */
-function buildOpenCommentsIcePanelAction(title, panelWidgetId) {
-    return buildOpenIcePanelAction(title, panelWidgetId);
+function buildOpenCommentsIcePanelAction(title, panelWidgetId, siteId) {
+    return buildOpenIcePanelAction(title, panelWidgetId, siteId);
 }
 
 function coverColorDot(color) {
@@ -11456,9 +12821,10 @@ var ContentCommentsPanel = function () {
 var CONTENT_COMMENTS_PANEL_WIDGET_ID = 'org.rd.plugin.crafterwf.contentCommentsPanel';
 function ContentCommentsToolbarButton(props) {
     var dispatch = useDispatch();
+    var siteId = useActiveSiteId();
     var title = typeof props.title === 'string' && props.title.trim() ? props.title : 'Comments';
     var openCommentsPanel = function () {
-        dispatch(buildOpenCommentsIcePanelAction(title, CONTENT_COMMENTS_PANEL_WIDGET_ID));
+        dispatch(buildOpenCommentsIcePanelAction(title, CONTENT_COMMENTS_PANEL_WIDGET_ID, siteId !== null && siteId !== void 0 ? siteId : undefined));
     };
     return (React.createElement(Tooltip, { title: title },
         React.createElement("span", null,
@@ -11574,7 +12940,7 @@ function openNotificationTarget(dispatch, siteId, notification, previewPath) {
                         openWorkflowPackage(dispatch, task.targetWorkflowId, task.targetId);
                     }
                     else {
-                        dispatch(buildOpenIcePanelAction('Tasks', TASKS_PANEL_WIDGET_ID$1));
+                        dispatch(buildOpenIcePanelAction('Tasks', TASKS_PANEL_WIDGET_ID$1, siteId));
                     }
                 },
                 error: function (e) {
@@ -11743,7 +13109,7 @@ function NotificationsToolbarButton(props) {
         };
     }, [refreshUnreadCount]);
     var openNotificationsPanel = function () {
-        dispatch(buildOpenIcePanelAction(title, NOTIFICATIONS_PANEL_WIDGET_ID));
+        dispatch(buildOpenIcePanelAction(title, NOTIFICATIONS_PANEL_WIDGET_ID, siteId !== null && siteId !== void 0 ? siteId : undefined));
         refreshUnreadCount();
     };
     return (React.createElement(Tooltip, { title: title },
@@ -11753,7 +13119,93 @@ function NotificationsToolbarButton(props) {
                     React.createElement(NotificationsNoneRoundedIcon, null))))));
 }
 
-function formatDateTime(value) {
+var PRIORITY_RANK = {
+    high: 0,
+    medium: 1,
+    low: 2
+};
+function parseTime(value) {
+    if (!value) {
+        return null;
+    }
+    var time = new Date(value).getTime();
+    return Number.isNaN(time) ? null : time;
+}
+function compareTasksByDue(a, b) {
+    var dueA = parseTime(a.dueOn);
+    var dueB = parseTime(b.dueOn);
+    if (dueA != null && dueB != null && dueA !== dueB) {
+        return dueA - dueB;
+    }
+    if (dueA != null && dueB == null) {
+        return -1;
+    }
+    if (dueA == null && dueB != null) {
+        return 1;
+    }
+    var startA = parseTime(a.startOn);
+    var startB = parseTime(b.startOn);
+    if (startA != null && startB != null && startA !== startB) {
+        return startA - startB;
+    }
+    if (a.complete !== b.complete) {
+        return a.complete ? 1 : -1;
+    }
+    return a.title.localeCompare(b.title);
+}
+function compareTasksByPriority(a, b) {
+    var _a, _b;
+    var rankA = PRIORITY_RANK[(_a = a.priority) !== null && _a !== void 0 ? _a : 'medium'];
+    var rankB = PRIORITY_RANK[(_b = b.priority) !== null && _b !== void 0 ? _b : 'medium'];
+    if (rankA !== rankB) {
+        return rankA - rankB;
+    }
+    return compareTasksByDue(a, b);
+}
+function sortTasks(tasks, sortBy) {
+    var copy = __spreadArray([], tasks, true);
+    copy.sort(sortBy === 'priority' ? compareTasksByPriority : compareTasksByDue);
+    return copy;
+}
+function groupTasksByAssignee(tasks) {
+    var byAssignee = new Map();
+    tasks.forEach(function (task) {
+        var existing = byAssignee.get(task.assigneeId);
+        if (existing) {
+            existing.tasks.push(task);
+            return;
+        }
+        byAssignee.set(task.assigneeId, {
+            assigneeId: task.assigneeId,
+            assigneeUsername: task.assigneeUsername,
+            tasks: [task]
+        });
+    });
+    return Array.from(byAssignee.values());
+}
+function orderAssigneeGroups(groups, currentUserId, assigneeLabelFor) {
+    var sorted = __spreadArray([], groups, true);
+    sorted.sort(function (a, b) {
+        if (currentUserId != null) {
+            if (a.assigneeId === currentUserId && b.assigneeId !== currentUserId) {
+                return -1;
+            }
+            if (b.assigneeId === currentUserId && a.assigneeId !== currentUserId) {
+                return 1;
+            }
+        }
+        return assigneeLabelFor(a).localeCompare(assigneeLabelFor(b));
+    });
+    return sorted;
+}
+function organizeTasksByAssignee(tasks, sortBy, currentUserId, assigneeLabelFor) {
+    var sorted = sortTasks(tasks, sortBy);
+    var groups = groupTasksByAssignee(sorted);
+    var ordered = orderAssigneeGroups(groups, currentUserId, assigneeLabelFor);
+    return ordered.map(function (group) { return (__assign(__assign({}, group), { tasks: sortTasks(group.tasks, sortBy) })); });
+}
+
+function formatDateTime$1(value) {
     if (!value) {
         return '';
     }
@@ -11769,7 +13221,7 @@ function formatDateTime(value) {
         minute: '2-digit'
     });
 }
-function toDateTimeInputValue(value) {
+function toDateTimeInputValue$1(value) {
     if (!value) {
         return '';
     }
@@ -11797,14 +13249,6 @@ function dateTimeInputToApiValue(value) {
     }
     return trimmed;
 }
-function userLabel(user) {
-    var name = [user.firstName, user.lastName].filter(Boolean).join(' ').trim();
-    return name ? "".concat(name, " (").concat(user.username, ")") : user.username;
-}
-function findAssigneeOption(options, id, username) {
-    var _a;
-    return (_a = options.find(function (option) { return option.id === id; })) !== null && _a !== void 0 ? _a : options.find(function (option) { return option.username === username; });
-}
 var TasksPanel = function () {
     var siteId = useActiveSiteId();
     var dispatch = useDispatch();
@@ -11815,14 +13259,18 @@ var TasksPanel = function () {
     var _e = useState(''), newTitle = _e[0], setNewTitle = _e[1];
     var _f = useState('medium'), newPriority = _f[0], setNewPriority = _f[1];
     var _g = useState(''), newDueOn = _g[0], setNewDueOn = _g[1];
-    var _h = useState(''), newAssigneeId = _h[0], setNewAssigneeId = _h[1];
-    var _j = useState(false), creating = _j[0], setCreating = _j[1];
-    var _k = useState([]), assigneeOptions = _k[0], setAssigneeOptions = _k[1];
-    var _l = useState(false), assigneesLoading = _l[0], setAssigneesLoading = _l[1];
-    var _m = useState(null), editingDueTaskId = _m[0], setEditingDueTaskId = _m[1];
-    var _o = useState(null), editingTitleTaskId = _o[0], setEditingTitleTaskId = _o[1];
-    var _p = useState(''), titleDraft = _p[0], setTitleDraft = _p[1];
-    var _q = useState(false), showAddForm = _q[0], setShowAddForm = _q[1];
+    var _h = useState(''), newStartOn = _h[0], setNewStartOn = _h[1];
+    var _j = useState(''), newAssigneeId = _j[0], setNewAssigneeId = _j[1];
+    var _k = useState(false), creating = _k[0], setCreating = _k[1];
+    var _l = useState([]), assigneeOptions = _l[0], setAssigneeOptions = _l[1];
+    var _m = useState(false), assigneesLoading = _m[0], setAssigneesLoading = _m[1];
+    var _o = useState(null), editingDueTaskId = _o[0], setEditingDueTaskId = _o[1];
+    var _p = useState(null), editingStartTaskId = _p[0], setEditingStartTaskId = _p[1];
+    var _q = useState(null), editingTitleTaskId = _q[0], setEditingTitleTaskId = _q[1];
+    var _r = useState(''), titleDraft = _r[0], setTitleDraft = _r[1];
+    var _s = useState(false), showAddForm = _s[0], setShowAddForm = _s[1];
+    var _t = useState('due'), sortBy = _t[0], setSortBy = _t[1];
+    var _u = useState(null), currentUserId = _u[0], setCurrentUserId = _u[1];
     var assigneeById = useMemo$1(function () {
         var map = new Map();
         assigneeOptions.forEach(function (option) { return map.set(option.id, option); });
@@ -11832,12 +13280,17 @@ var TasksPanel = function () {
         setAssigneesLoading(true);
         me().subscribe({
             next: function (currentUser) {
+                if ((currentUser === null || currentUser === void 0 ? void 0 : currentUser.id) != null) {
+                    setCurrentUserId(currentUser.id);
+                }
                 fetchAll({ limit: 500, offset: 0 }).subscribe({
                     next: function (users) {
                         var enabled = (users !== null && users !== void 0 ? users : []).filter(function (user) { return user.enabled !== false; });
                         var options = enabled.map(function (user) { return ({
                             id: user.id,
                             username: user.username,
+                            firstName: user.firstName,
+                            lastName: user.lastName,
                             label: userLabel(user)
                         }); });
                         setAssigneeOptions(options);
@@ -11855,6 +13308,8 @@ var TasksPanel = function () {
                             var fallback = {
                                 id: currentUser.id,
                                 username: currentUser.username,
+                                firstName: currentUser.firstName,
+                                lastName: currentUser.lastName,
                                 label: userLabel(currentUser)
                             };
                             setAssigneeOptions([fallback]);
@@ -11880,12 +13335,10 @@ var TasksPanel = function () {
         }
         setLoading(true);
         setError(null);
-        listTasks(siteId, true, showArchived).subscribe({
+        listAllTasks(siteId, true, showArchived).subscribe({
             next: function (response) {
-                var _a, _b, _c;
-                setTasks((_c = (_b = (_a = response.response) === null || _a === void 0 ? void 0 : _a.result) === null || _b === void 0 ? void 0 : _b.tasks) !== null && _c !== void 0 ? _c : []);
+                setTasks(extractTaskListResult(response));
                 setLoading(false);
-                notifyTasksUpdated();
             },
             error: function (e) {
                 console.error(e);
@@ -11905,14 +13358,16 @@ var TasksPanel = function () {
             return;
         }
         setCreating(true);
-        createTask(siteId, title, newPriority, dateTimeInputToApiValue(newDueOn) || undefined, undefined, undefined, newAssigneeId, selectedNewAssignee === null || selectedNewAssignee === void 0 ? void 0 : selectedNewAssignee.username).subscribe({
+        createTask(siteId, title, newPriority, dateTimeInputToApiValue(newDueOn) || undefined, undefined, undefined, newAssigneeId, selectedNewAssignee === null || selectedNewAssignee === void 0 ? void 0 : selectedNewAssignee.username, dateTimeInputToApiValue(newStartOn) || undefined).subscribe({
             next: function () {
                 setNewTitle('');
                 setNewDueOn('');
+                setNewStartOn('');
                 setNewPriority('medium');
                 setCreating(false);
                 setShowAddForm(false);
                 loadTasks();
+                notifyTasksUpdated();
             },
             error: function (e) {
                 console.error(e);
@@ -11929,6 +13384,7 @@ var TasksPanel = function () {
         }).subscribe({
             next: function () {
                 loadTasks();
+                notifyTasksUpdated();
             },
             error: function (e) {
                 console.error(e);
@@ -11939,6 +13395,7 @@ var TasksPanel = function () {
         updateTask(siteId, task.id, { priority: priority }).subscribe({
             next: function () {
                 loadTasks();
+                notifyTasksUpdated();
             },
             error: function (e) {
                 console.error(e);
@@ -11950,6 +13407,19 @@ var TasksPanel = function () {
             next: function () {
                 setEditingDueTaskId(null);
                 loadTasks();
+                notifyTasksUpdated();
+            },
+            error: function (e) {
+                console.error(e);
+            }
+        });
+    };
+    var handleStartDateChange = function (task, startOn) {
+        updateTask(siteId, task.id, { startOn: dateTimeInputToApiValue(startOn) }).subscribe({
+            next: function () {
+                setEditingStartTaskId(null);
+                loadTasks();
+                notifyTasksUpdated();
             },
             error: function (e) {
                 console.error(e);
@@ -11978,6 +13448,7 @@ var TasksPanel = function () {
             next: function () {
                 cancelTitleEdit();
                 loadTasks();
+                notifyTasksUpdated();
             },
             error: function (e) {
                 console.error(e);
@@ -11989,6 +13460,7 @@ var TasksPanel = function () {
         completeTask(siteId, taskId, complete).subscribe({
             next: function () {
                 loadTasks();
+                notifyTasksUpdated();
             },
             error: function (e) {
                 console.error(e);
@@ -11999,6 +13471,7 @@ var TasksPanel = function () {
         archiveTask(siteId, taskId, archived).subscribe({
             next: function () {
                 loadTasks();
+                notifyTasksUpdated();
             },
             error: function (e) {
                 console.error(e);
@@ -12011,25 +13484,28 @@ var TasksPanel = function () {
             handleCreate();
         }
     };
-    var resolveAssigneeLabel = function (task) {
-        var option = findAssigneeOption(assigneeOptions, task.assigneeId, task.assigneeUsername);
-        if (option) {
-            return option.label;
-        }
-        return task.assigneeUsername || "User #".concat(task.assigneeId);
+    var resolveAssigneeLabelForTask = function (task) {
+        return resolveAssigneeLabel(task.assigneeId, task.assigneeUsername, assigneeOptions);
     };
-    if ((loading && tasks.length === 0) || (assigneesLoading && assigneeOptions.length === 0)) {
-        return (React.createElement(Box, { sx: { display: 'flex', justifyContent: 'center', py: 4 } },
-            React.createElement(CircularProgress, { size: 28 })));
-    }
-    if (error) {
-        return (React.createElement(Box, { sx: { p: 2 } },
-            React.createElement(Typography, { variant: "body2", color: "error" }, error)));
-    }
-    return (React.createElement(Stack, { spacing: 1.5, sx: { px: 1, pb: 2, minWidth: 0, width: '100%' } },
-        React.createElement(Typography, { variant: "caption", color: "text.secondary", sx: { fontWeight: 600, letterSpacing: 0.06, textTransform: 'uppercase', px: 0.5 } }, "Tasks"),
-        !showAddForm && (React.createElement(Button, { size: "small", sx: { alignSelf: 'flex-start', px: 0.5, minWidth: 0 }, onClick: function () { return setShowAddForm(true); } }, "Add task")),
-        showAddForm && (React.createElement(Box, { sx: {
+    var groupedTasks = useMemo$1(function () {
+        return organizeTasksByAssignee(tasks, sortBy, currentUserId, function (group) {
+            return resolveAssigneeLabel(group.assigneeId, group.assigneeUsername, assigneeOptions);
+        });
+    }, [tasks, sortBy, currentUserId, assigneeOptions]);
+    var listInitialLoading = (loading && tasks.length === 0) || (assigneesLoading && assigneeOptions.length === 0);
+    return (React.createElement(Stack, { spacing: 1.5, sx: { px: 1, pb: 2, minWidth: 0, width: '100%', height: '100%', minHeight: 0 } },
+        React.createElement(Stack, { direction: "row", alignItems: "center", justifyContent: "space-between", spacing: 1, sx: { px: 0.5, flexShrink: 0 } },
+            React.createElement(Typography, { variant: "caption", color: "text.secondary", sx: { fontWeight: 600, letterSpacing: 0.06, textTransform: 'uppercase' } }, "Tasks"),
+            !listInitialLoading && !error && tasks.length > 0 && (React.createElement(FormControl, { size: "small", sx: { minWidth: 130 } },
+                React.createElement(InputLabel, { id: "tasks-sort-label" }, "Sort by"),
+                React.createElement(Select, { labelId: "tasks-sort-label", label: "Sort by", value: sortBy, onChange: function (e) { return setSortBy(e.target.value); } },
+                    React.createElement(MenuItem, { value: "due" }, "Due date"),
+                    React.createElement(MenuItem, { value: "priority" }, "Priority"))))),
+        listInitialLoading && (React.createElement(Box, { sx: { display: 'flex', justifyContent: 'center', py: 4 } },
+            React.createElement(CircularProgress, { size: 28 }))),
+        !listInitialLoading && error && (React.createElement(Typography, { variant: "body2", color: "error", sx: { px: 0.5 } }, error)),
+        !listInitialLoading && !error && !showAddForm && (React.createElement(Button, { size: "small", sx: { alignSelf: 'flex-start', px: 0.5, minWidth: 0 }, onClick: function () { return setShowAddForm(true); } }, "Add task")),
+        !listInitialLoading && !error && showAddForm && (React.createElement(Box, { sx: {
                 px: 1,
                 py: 1.25,
                 borderRadius: 1,
@@ -12051,140 +13527,199 @@ var TasksPanel = function () {
                             React.createElement(MenuItem, { value: "low" }, "Low"))),
                     React.createElement(FormControl, { size: "small", fullWidth: true },
                         React.createElement(InputLabel, { id: "task-assignee-label" }, "Assignee"),
-                        React.createElement(Select, { labelId: "task-assignee-label", label: "Assignee", value: newAssigneeId === '' ? '' : newAssigneeId, onChange: function (e) { return setNewAssigneeId(e.target.value); }, disabled: assigneeOptions.length === 0 }, assigneeOptions.map(function (option) { return (React.createElement(MenuItem, { key: option.id, value: option.id }, option.label)); })))),
+                        React.createElement(Select, { labelId: "task-assignee-label", label: "Assignee", value: newAssigneeId === '' ? '' : newAssigneeId, onChange: function (e) { return setNewAssigneeId(e.target.value); }, disabled: assigneeOptions.length === 0, renderValue: function (value) {
+                                var option = assigneeById.get(value);
+                                if (!option) {
+                                    return '';
+                                }
+                                return React.createElement(UserAvatarLabel, { user: option, label: option.label, size: 20, typographyVariant: "body2" });
+                            } }, assigneeOptions.map(function (option) { return (React.createElement(AssigneeMenuItem, { key: option.id, option: option })); })))),
                 React.createElement(Stack, { direction: "row", spacing: 1, alignItems: "center" },
-                    React.createElement(TextField, { size: "small", type: "datetime-local", label: "Due date & time", fullWidth: true, InputLabelProps: { shrink: true }, value: newDueOn, onChange: function (e) { return setNewDueOn(e.target.value); } }),
+                    React.createElement(TextField, { size: "small", type: "datetime-local", label: "Start date & time", fullWidth: true, InputLabelProps: { shrink: true }, value: newStartOn, onChange: function (e) { return setNewStartOn(e.target.value); } }),
+                    React.createElement(TextField, { size: "small", type: "datetime-local", label: "Due date & time", fullWidth: true, InputLabelProps: { shrink: true }, value: newDueOn, onChange: function (e) { return setNewDueOn(e.target.value); } })),
+                React.createElement(Stack, { direction: "row", spacing: 1, alignItems: "center", justifyContent: "flex-end" },
                     React.createElement(IconButton, { "aria-label": "Create task", color: "primary", onClick: handleCreate, disabled: !newTitle.trim() || creating || typeof newAssigneeId !== 'number', sx: { flexShrink: 0 } },
                         React.createElement(SendRoundedIcon, { fontSize: "small" }))),
                 React.createElement(Button, { size: "small", sx: { alignSelf: 'flex-start', px: 0, minWidth: 0 }, onClick: function () {
                         setNewTitle('');
                         setNewDueOn('');
+                        setNewStartOn('');
                         setNewPriority('medium');
                         setShowAddForm(false);
                     } }, "Cancel")))),
-        tasks.length === 0 ? (React.createElement(Typography, { variant: "body2", color: "text.secondary", sx: { px: 0.5, py: 1 } }, "No tasks assigned to you.")) : (React.createElement(Stack, { spacing: 1 }, tasks.map(function (task) { return (React.createElement(Box, { key: task.id, sx: {
-                p: 1.25,
-                borderRadius: 1,
-                border: 1,
-                borderColor: 'divider',
-                bgcolor: task.archived ? 'action.disabledBackground' : 'background.paper',
-                opacity: task.archived ? 0.85 : 1,
-                minWidth: 0
-            } },
-            React.createElement(Stack, { spacing: 1 },
-                React.createElement(Stack, { direction: "row", spacing: 0.75, alignItems: "flex-start" },
-                    React.createElement(Checkbox, { size: "small", checked: task.complete, disabled: task.archived, onChange: function (e) { return handleComplete(task.id, e.target.checked); }, sx: { p: 0, mt: 0.15, flexShrink: 0 } }),
-                    React.createElement(Box, { sx: { flex: 1, minWidth: 0 } },
-                        React.createElement(Stack, { direction: "row", spacing: 0.75, alignItems: "flex-start", sx: { mb: 0.75 } },
-                            editingTitleTaskId === task.id ? (React.createElement(TextField, { size: "small", fullWidth: true, autoFocus: true, value: titleDraft, onChange: function (e) { return setTitleDraft(e.target.value); }, onBlur: function () { return saveTitleEdit(task); }, onKeyDown: function (e) {
-                                    if (e.key === 'Enter') {
-                                        e.preventDefault();
-                                        saveTitleEdit(task);
-                                    }
-                                    if (e.key === 'Escape') {
-                                        e.preventDefault();
-                                        cancelTitleEdit();
-                                    }
-                                }, sx: { flex: 1, minWidth: 0 } })) : (React.createElement(Box, { role: "button", tabIndex: task.archived ? -1 : 0, onClick: function () { return !task.archived && startTitleEdit(task); }, onKeyDown: function (e) {
-                                    if (!task.archived && (e.key === 'Enter' || e.key === ' ')) {
-                                        e.preventDefault();
-                                        startTitleEdit(task);
-                                    }
-                                }, sx: {
-                                    flex: 1,
-                                    minWidth: 0,
-                                    display: 'flex',
-                                    alignItems: 'flex-start',
-                                    gap: 0.5,
-                                    cursor: task.archived ? 'default' : 'pointer',
-                                    borderRadius: 0.5,
-                                    '&:hover .task-title-edit-icon': {
-                                        opacity: task.archived ? 0 : 1
-                                    },
-                                    '&:hover .task-title-text': task.archived
-                                        ? undefined
-                                        : {
-                                            textDecoration: task.complete ? 'line-through underline' : 'underline',
-                                            textUnderlineOffset: 2
-                                        }
-                                } },
-                                React.createElement(Typography, { className: "task-title-text", variant: "body2", fontWeight: 600, sx: {
-                                        flex: 1,
-                                        minWidth: 0,
-                                        wordBreak: 'break-word',
-                                        textDecoration: task.complete ? 'line-through' : 'none',
-                                        color: task.complete ? 'text.secondary' : 'text.primary'
-                                    } }, task.title),
-                                !task.archived && (React.createElement(EditRoundedIcon, { className: "task-title-edit-icon", sx: {
-                                        fontSize: 14,
-                                        opacity: 0,
-                                        transition: 'opacity 0.15s ease',
-                                        mt: 0.2,
-                                        flexShrink: 0,
-                                        color: 'text.secondary'
-                                    } })))),
-                            task.archived && (React.createElement(Chip, { label: "Archived", size: "small", variant: "outlined", sx: { height: 22, fontSize: '0.7rem', flexShrink: 0 } }))),
-                        task.targetType === TASK_TARGET.WORKFLOW_PACKAGE && task.targetId && (React.createElement(Typography, { variant: "caption", component: "div", sx: { display: 'block', mb: 0.35, wordBreak: 'break-word' } },
-                            React.createElement(Box, { component: "span", color: "text.secondary" },
-                                "Workflow Package:",
-                                ' '),
-                            React.createElement(Box, { component: "button", type: "button", onClick: function () {
-                                    if (task.targetWorkflowId) {
-                                        openWorkflowPackage(dispatch, task.targetWorkflowId, task.targetId);
-                                    }
-                                }, disabled: !task.targetWorkflowId, sx: {
-                                    display: 'inline',
-                                    p: 0,
-                                    border: 'none',
-                                    background: 'none',
-                                    font: 'inherit',
-                                    fontSize: 'inherit',
-                                    lineHeight: 'inherit',
-                                    color: task.targetWorkflowId ? 'primary.main' : 'text.secondary',
-                                    cursor: task.targetWorkflowId ? 'pointer' : 'default',
-                                    fontWeight: 600,
-                                    textDecoration: task.targetWorkflowId ? 'underline' : 'none',
-                                    textUnderlineOffset: 2,
-                                    '&:hover': task.targetWorkflowId ? { color: 'primary.dark' } : undefined
-                                } }, task.targetTitle || 'Untitled package'))),
-                        React.createElement(Stack, { spacing: 0.35, sx: { mb: 0.75 } },
-                            React.createElement(Typography, { variant: "caption", color: "text.secondary" },
-                                "Created ",
-                                formatDateTime(task.createdOn)),
-                            editingDueTaskId === task.id ? (React.createElement(TextField, { size: "small", type: "datetime-local", autoFocus: true, disabled: task.archived, value: toDateTimeInputValue(task.dueOn), onChange: function (e) { return handleDueDateChange(task, e.target.value || null); }, onBlur: function () { return setEditingDueTaskId(null); }, InputLabelProps: { shrink: true }, sx: { maxWidth: 240, '& .MuiInputBase-input': { fontWeight: 700, py: 0.5 } } })) : (React.createElement(Typography, { variant: "caption", component: "button", type: "button", disabled: task.archived, onClick: function () { return !task.archived && setEditingDueTaskId(task.id); }, sx: {
-                                    fontWeight: 700,
-                                    border: 0,
-                                    bgcolor: 'transparent',
-                                    p: 0,
-                                    m: 0,
-                                    cursor: task.archived ? 'default' : 'pointer',
-                                    color: task.dueOn ? 'text.primary' : 'primary.main',
-                                    textAlign: 'left',
-                                    textDecoration: task.archived ? 'none' : 'underline',
-                                    textUnderlineOffset: 2,
-                                    '&:hover': task.archived ? undefined : { color: 'primary.main' }
-                                } }, task.dueOn ? "Due ".concat(formatDateTime(task.dueOn)) : 'Add due date'))),
-                        React.createElement(Box, { sx: {
-                                display: 'grid',
-                                gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
-                                gap: 1,
-                                mb: 0.75
-                            } },
-                            React.createElement(FormControl, { size: "small", fullWidth: true },
-                                React.createElement(InputLabel, { id: "task-".concat(task.id, "-priority-label") }, "Priority"),
-                                React.createElement(Select, { labelId: "task-".concat(task.id, "-priority-label"), label: "Priority", value: task.priority, onChange: function (e) { return handlePriorityChange(task, e.target.value); }, disabled: task.archived },
-                                    React.createElement(MenuItem, { value: "high" }, "High"),
-                                    React.createElement(MenuItem, { value: "medium" }, "Medium"),
-                                    React.createElement(MenuItem, { value: "low" }, "Low"))),
-                            assigneeOptions.length > 0 ? (React.createElement(FormControl, { size: "small", fullWidth: true },
-                                React.createElement(InputLabel, { id: "task-".concat(task.id, "-assignee-label") }, "Assignee"),
-                                React.createElement(Select, { labelId: "task-".concat(task.id, "-assignee-label"), label: "Assignee", value: task.assigneeId, onChange: function (e) { return handleAssigneeChange(task, e.target.value); }, disabled: task.archived },
-                                    assigneeOptions.map(function (option) { return (React.createElement(MenuItem, { key: option.id, value: option.id }, option.label)); }),
-                                    !assigneeById.has(task.assigneeId) && (React.createElement(MenuItem, { value: task.assigneeId }, resolveAssigneeLabel(task)))))) : (React.createElement(Typography, { variant: "caption", color: "text.secondary", sx: { alignSelf: 'center' } },
-                                "Assignee: ",
-                                resolveAssigneeLabel(task)))),
-                        !task.archived ? (React.createElement(Button, { size: "small", sx: { px: 0, minWidth: 0, alignSelf: 'flex-start' }, onClick: function () { return handleArchive(task.id, true); } }, "Archive")) : (React.createElement(Button, { size: "small", sx: { px: 0, minWidth: 0, alignSelf: 'flex-start' }, onClick: function () { return handleArchive(task.id, false); } }, "Restore"))))))); }))),
-        React.createElement(Button, { size: "small", sx: { alignSelf: 'flex-start', px: 0.5, minWidth: 0 }, onClick: function () { return setShowArchived(function (prev) { return !prev; }); } }, showArchived ? 'Hide archived' : 'Show archived')));
+        !listInitialLoading && !error && (tasks.length === 0 ? (React.createElement(Typography, { variant: "body2", color: "text.secondary", sx: { px: 0.5, py: 1 } }, "No tasks.")) : (React.createElement(Stack, { spacing: 1.5 }, groupedTasks.map(function (group) {
+            var _a;
+            var assigneeOption = findAssigneeOption(assigneeOptions, group.assigneeId, group.assigneeUsername);
+            var groupUser = assigneeOption !== null && assigneeOption !== void 0 ? assigneeOption : {
+                id: group.assigneeId,
+                username: (_a = group.assigneeUsername) !== null && _a !== void 0 ? _a : "user-".concat(group.assigneeId),
+                firstName: undefined,
+                lastName: undefined,
+                label: resolveAssigneeLabel(group.assigneeId, group.assigneeUsername, assigneeOptions)
+            };
+            var groupTitle = currentUserId != null && group.assigneeId === currentUserId
+                ? 'My tasks'
+                : groupUser.label;
+            return (React.createElement(Stack, { key: group.assigneeId, spacing: 0.75 },
+                React.createElement(Stack, { direction: "row", alignItems: "center", spacing: 1, sx: { px: 0.25 } },
+                    React.createElement(UserAvatarLabel, { user: groupUser, label: groupTitle, size: 28, typographyVariant: "subtitle2", fontWeight: 600 }),
+                    React.createElement(Chip, { label: group.tasks.length, size: "small", sx: { height: 20, fontSize: '0.7rem' } })),
+                React.createElement(Stack, { spacing: 1 }, group.tasks.map(function (task) {
+                    var _a, _b;
+                    return (React.createElement(Box, { key: task.id, sx: {
+                            p: 1.25,
+                            borderRadius: 1,
+                            border: 1,
+                            borderColor: 'divider',
+                            bgcolor: task.archived ? 'action.disabledBackground' : 'background.paper',
+                            opacity: task.archived ? 0.85 : 1,
+                            minWidth: 0
+                        } },
+                        React.createElement(Stack, { spacing: 1 },
+                            React.createElement(Stack, { direction: "row", spacing: 0.75, alignItems: "flex-start" },
+                                React.createElement(Checkbox, { size: "small", checked: task.complete, disabled: task.archived, onChange: function (e) { return handleComplete(task.id, e.target.checked); }, sx: { p: 0, mt: 0.15, flexShrink: 0 } }),
+                                React.createElement(Box, { sx: { flex: 1, minWidth: 0 } },
+                                    React.createElement(Stack, { direction: "row", spacing: 0.75, alignItems: "flex-start", sx: { mb: 0.75 } },
+                                        editingTitleTaskId === task.id ? (React.createElement(TextField, { size: "small", fullWidth: true, autoFocus: true, value: titleDraft, onChange: function (e) { return setTitleDraft(e.target.value); }, onBlur: function () { return saveTitleEdit(task); }, onKeyDown: function (e) {
+                                                if (e.key === 'Enter') {
+                                                    e.preventDefault();
+                                                    saveTitleEdit(task);
+                                                }
+                                                if (e.key === 'Escape') {
+                                                    e.preventDefault();
+                                                    cancelTitleEdit();
+                                                }
+                                            }, sx: { flex: 1, minWidth: 0 } })) : (React.createElement(Box, { role: "button", tabIndex: task.archived ? -1 : 0, onClick: function () { return !task.archived && startTitleEdit(task); }, onKeyDown: function (e) {
+                                                if (!task.archived && (e.key === 'Enter' || e.key === ' ')) {
+                                                    e.preventDefault();
+                                                    startTitleEdit(task);
+                                                }
+                                            }, sx: {
+                                                flex: 1,
+                                                minWidth: 0,
+                                                display: 'flex',
+                                                alignItems: 'flex-start',
+                                                gap: 0.5,
+                                                cursor: task.archived ? 'default' : 'pointer',
+                                                borderRadius: 0.5,
+                                                '&:hover .task-title-edit-icon': {
+                                                    opacity: task.archived ? 0 : 1
+                                                },
+                                                '&:hover .task-title-text': task.archived
+                                                    ? undefined
+                                                    : {
+                                                        textDecoration: task.complete ? 'line-through underline' : 'underline',
+                                                        textUnderlineOffset: 2
+                                                    }
+                                            } },
+                                            React.createElement(Typography, { className: "task-title-text", variant: "body2", fontWeight: 600, sx: {
+                                                    flex: 1,
+                                                    minWidth: 0,
+                                                    wordBreak: 'break-word',
+                                                    textDecoration: task.complete ? 'line-through' : 'none',
+                                                    color: task.complete ? 'text.secondary' : 'text.primary'
+                                                } }, task.title),
+                                            !task.archived && (React.createElement(EditRoundedIcon, { className: "task-title-edit-icon", sx: {
+                                                    fontSize: 14,
+                                                    opacity: 0,
+                                                    transition: 'opacity 0.15s ease',
+                                                    mt: 0.2,
+                                                    flexShrink: 0,
+                                                    color: 'text.secondary'
+                                                } })))),
+                                        task.archived && (React.createElement(Chip, { label: "Archived", size: "small", variant: "outlined", sx: { height: 22, fontSize: '0.7rem', flexShrink: 0 } }))),
+                                    task.targetType === TASK_TARGET.WORKFLOW_PACKAGE && task.targetId && (React.createElement(Typography, { variant: "caption", component: "div", sx: { display: 'block', mb: 0.35, wordBreak: 'break-word' } },
+                                        React.createElement(Box, { component: "span", color: "text.secondary" },
+                                            "Workflow Package:",
+                                            ' '),
+                                        React.createElement(Box, { component: "button", type: "button", onClick: function () {
+                                                if (task.targetWorkflowId) {
+                                                    openWorkflowPackage(dispatch, task.targetWorkflowId, task.targetId);
+                                                }
+                                            }, disabled: !task.targetWorkflowId, sx: {
+                                                display: 'inline',
+                                                p: 0,
+                                                border: 'none',
+                                                background: 'none',
+                                                font: 'inherit',
+                                                fontSize: 'inherit',
+                                                lineHeight: 'inherit',
+                                                color: task.targetWorkflowId ? 'primary.main' : 'text.secondary',
+                                                cursor: task.targetWorkflowId ? 'pointer' : 'default',
+                                                fontWeight: 600,
+                                                textDecoration: task.targetWorkflowId ? 'underline' : 'none',
+                                                textUnderlineOffset: 2,
+                                                '&:hover': task.targetWorkflowId ? { color: 'primary.dark' } : undefined
+                                            } }, task.targetTitle || 'Untitled package'))),
+                                    React.createElement(Stack, { spacing: 0.35, sx: { mb: 0.75 } },
+                                        React.createElement(Typography, { variant: "caption", color: "text.secondary" },
+                                            "Created ",
+                                            formatDateTime$1(task.createdOn)),
+                                        editingStartTaskId === task.id ? (React.createElement(TextField, { size: "small", type: "datetime-local", autoFocus: true, disabled: task.archived, value: toDateTimeInputValue$1(task.startOn), onChange: function (e) { return handleStartDateChange(task, e.target.value || null); }, onBlur: function () { return setEditingStartTaskId(null); }, InputLabelProps: { shrink: true }, sx: { maxWidth: 240, '& .MuiInputBase-input': { fontWeight: 700, py: 0.5 } } })) : (React.createElement(Typography, { variant: "caption", component: "button", type: "button", disabled: task.archived, onClick: function () { return !task.archived && setEditingStartTaskId(task.id); }, sx: {
+                                                fontWeight: 700,
+                                                border: 0,
+                                                bgcolor: 'transparent',
+                                                p: 0,
+                                                m: 0,
+                                                cursor: task.archived ? 'default' : 'pointer',
+                                                color: task.startOn ? 'text.primary' : 'primary.main',
+                                                textAlign: 'left',
+                                                textDecoration: task.archived ? 'none' : 'underline',
+                                                textUnderlineOffset: 2,
+                                                '&:hover': task.archived ? undefined : { color: 'primary.main' }
+                                            } }, task.startOn ? "Start ".concat(formatDateTime$1(task.startOn)) : 'Add start date')),
+                                        editingDueTaskId === task.id ? (React.createElement(TextField, { size: "small", type: "datetime-local", autoFocus: true, disabled: task.archived, value: toDateTimeInputValue$1(task.dueOn), onChange: function (e) { return handleDueDateChange(task, e.target.value || null); }, onBlur: function () { return setEditingDueTaskId(null); }, InputLabelProps: { shrink: true }, sx: { maxWidth: 240, '& .MuiInputBase-input': { fontWeight: 700, py: 0.5 } } })) : (React.createElement(Typography, { variant: "caption", component: "button", type: "button", disabled: task.archived, onClick: function () { return !task.archived && setEditingDueTaskId(task.id); }, sx: {
+                                                fontWeight: 700,
+                                                border: 0,
+                                                bgcolor: 'transparent',
+                                                p: 0,
+                                                m: 0,
+                                                cursor: task.archived ? 'default' : 'pointer',
+                                                color: task.dueOn ? 'text.primary' : 'primary.main',
+                                                textAlign: 'left',
+                                                textDecoration: task.archived ? 'none' : 'underline',
+                                                textUnderlineOffset: 2,
+                                                '&:hover': task.archived ? undefined : { color: 'primary.main' }
+                                            } }, task.dueOn ? "Due ".concat(formatDateTime$1(task.dueOn)) : 'Add due date'))),
+                                    React.createElement(Box, { sx: {
+                                            display: 'grid',
+                                            gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
+                                            gap: 1,
+                                            mb: 0.75
+                                        } },
+                                        React.createElement(FormControl, { size: "small", fullWidth: true },
+                                            React.createElement(InputLabel, { id: "task-".concat(task.id, "-priority-label") }, "Priority"),
+                                            React.createElement(Select, { labelId: "task-".concat(task.id, "-priority-label"), label: "Priority", value: task.priority, onChange: function (e) { return handlePriorityChange(task, e.target.value); }, disabled: task.archived },
+                                                React.createElement(MenuItem, { value: "high" }, "High"),
+                                                React.createElement(MenuItem, { value: "medium" }, "Medium"),
+                                                React.createElement(MenuItem, { value: "low" }, "Low"))),
+                                        assigneeOptions.length > 0 ? (React.createElement(FormControl, { size: "small", fullWidth: true },
+                                            React.createElement(InputLabel, { id: "task-".concat(task.id, "-assignee-label") }, "Assignee"),
+                                            React.createElement(Select, { labelId: "task-".concat(task.id, "-assignee-label"), label: "Assignee", value: task.assigneeId, onChange: function (e) { return handleAssigneeChange(task, e.target.value); }, disabled: task.archived, renderValue: function (value) {
+                                                    var _a, _b;
+                                                    var option = assigneeById.get(value);
+                                                    var user = option !== null && option !== void 0 ? option : {
+                                                        username: (_a = task.assigneeUsername) !== null && _a !== void 0 ? _a : "user-".concat(task.assigneeId),
+                                                        firstName: undefined,
+                                                        lastName: undefined
+                                                    };
+                                                    return (React.createElement(UserAvatarLabel, { user: user, label: (_b = option === null || option === void 0 ? void 0 : option.label) !== null && _b !== void 0 ? _b : resolveAssigneeLabelForTask(task), size: 20, typographyVariant: "body2" }));
+                                                } },
+                                                assigneeOptions.map(function (option) { return (React.createElement(AssigneeMenuItem, { key: option.id, option: option })); }),
+                                                !assigneeById.has(task.assigneeId) && (React.createElement(MenuItem, { value: task.assigneeId },
+                                                    React.createElement(UserAvatarLabel, { user: {
+                                                            username: (_a = task.assigneeUsername) !== null && _a !== void 0 ? _a : "user-".concat(task.assigneeId),
+                                                            firstName: undefined,
+                                                            lastName: undefined
+                                                        }, label: resolveAssigneeLabelForTask(task), size: 22 })))))) : (React.createElement(UserAvatarLabel, { user: {
+                                                username: (_b = task.assigneeUsername) !== null && _b !== void 0 ? _b : "user-".concat(task.assigneeId),
+                                                firstName: undefined,
+                                                lastName: undefined
+                                            }, label: resolveAssigneeLabelForTask(task), size: 20, typographyVariant: "caption" }))),
+                                    !task.archived ? (React.createElement(Button, { size: "small", sx: { px: 0, minWidth: 0, alignSelf: 'flex-start' }, onClick: function () { return handleArchive(task.id, true); } }, "Archive")) : (React.createElement(Button, { size: "small", sx: { px: 0, minWidth: 0, alignSelf: 'flex-start' }, onClick: function () { return handleArchive(task.id, false); } }, "Restore")))))));
+                }))));
+        })))),
+        !listInitialLoading && !error && (React.createElement(Button, { size: "small", sx: { alignSelf: 'flex-start', px: 0.5, minWidth: 0 }, onClick: function () { return setShowArchived(function (prev) { return !prev; }); } }, showArchived ? 'Hide archived' : 'Show archived'))));
 };
 
 var TASKS_PANEL_WIDGET_ID = 'org.rd.plugin.crafterwf.tasksPanel';
@@ -12222,7 +13757,7 @@ function TasksToolbarButton(props) {
         };
     }, [refreshOpenCount]);
     var openTasksPanel = function () {
-        dispatch(buildOpenIcePanelAction(title, TASKS_PANEL_WIDGET_ID));
+        dispatch(buildOpenIcePanelAction(title, TASKS_PANEL_WIDGET_ID, siteId !== null && siteId !== void 0 ? siteId : undefined));
         refreshOpenCount();
     };
     return (React.createElement(Tooltip, { title: title },
@@ -12232,36 +13767,1345 @@ function TasksToolbarButton(props) {
                     React.createElement(ContentPasteRoundedIcon, null))))));
 }
 
-function getSchemaStatus(siteId) {
-    return get("".concat(PLUGIN_SERVICE_BASE, "/admin/schema/status.json?siteId=").concat(encodeURIComponent(siteId)));
+function extractCalendarPackageList(response) {
+    var _a, _b;
+    var packages = (_b = (_a = response === null || response === void 0 ? void 0 : response.response) === null || _a === void 0 ? void 0 : _a.result) === null || _b === void 0 ? void 0 : _b.packages;
+    if (!Array.isArray(packages)) {
+        return [];
+    }
+    return packages;
 }
-function installSchema(siteId) {
-    return get("".concat(PLUGIN_SERVICE_BASE, "/admin/schema/install.json?siteId=").concat(encodeURIComponent(siteId)));
+function packageToCalendarEvent(pkg) {
+    return {
+        id: "package:".concat(pkg.id),
+        sourceId: 'package',
+        sourceRecordId: pkg.id,
+        title: pkg.title,
+        startsOn: pkg.dueOn,
+        accentHex: resolveBoardBackgroundColor(pkg.workflowBackgroundUrl),
+        subtitle: pkg.workflowName,
+        meta: {
+            workflowId: pkg.workflowId,
+            workflowName: pkg.workflowName,
+            workflowBackgroundUrl: pkg.workflowBackgroundUrl
+        }
+    };
 }
-function listWorkflows(siteId) {
-    return get("".concat(PLUGIN_SERVICE_BASE, "/admin/workflow/list.json?siteId=").concat(encodeURIComponent(siteId)));
+function getPackageFromCalendarEvent(event) {
+    var _a, _b, _c;
+    if (event.sourceId !== 'package') {
+        return undefined;
+    }
+    return {
+        id: event.sourceRecordId,
+        workflowId: (_b = (_a = event.meta) === null || _a === void 0 ? void 0 : _a.workflowId) !== null && _b !== void 0 ? _b : '',
+        title: event.title,
+        dueOn: event.startsOn,
+        workflowName: event.subtitle,
+        workflowBackgroundUrl: (_c = event.meta) === null || _c === void 0 ? void 0 : _c.workflowBackgroundUrl
+    };
 }
-function getWorkflow(siteId, workflowId) {
-    return get("".concat(PLUGIN_SERVICE_BASE, "/admin/workflow/get.json?siteId=").concat(encodeURIComponent(siteId), "&workflowId=").concat(encodeURIComponent(workflowId)));
+function loadPackageCalendarEvents(siteId) {
+    var url = "".concat(PLUGIN_SERVICE_BASE, "/workflow-package/calendar-list.json?siteId=").concat(encodeURIComponent(siteId));
+    return get(url).pipe(map(function (response) { return extractCalendarPackageList(response).map(packageToCalendarEvent); }));
 }
-function createWorkflow(siteId, name, description) {
-    if (description === void 0) { description = ''; }
-    var url = "".concat(PLUGIN_SERVICE_BASE, "/admin/workflow/create.json?siteId=").concat(encodeURIComponent(siteId)) +
-        "&name=".concat(encodeURIComponent(name)) +
-        "&description=".concat(encodeURIComponent(description)) +
-        '&withDefaultSteps=true';
-    return get(url);
+
+function parseCalendarDate(value) {
+    if (!(value === null || value === void 0 ? void 0 : value.trim())) {
+        return null;
+    }
+    var date = new Date(value);
+    return Number.isNaN(date.getTime()) ? null : date;
 }
-function deleteWorkflow(siteId, workflowId) {
-    return get("".concat(PLUGIN_SERVICE_BASE, "/admin/workflow/delete.json?siteId=").concat(encodeURIComponent(siteId), "&workflowId=").concat(encodeURIComponent(workflowId)));
+function startOfDay(date) {
+    var next = new Date(date);
+    next.setHours(0, 0, 0, 0);
+    return next;
 }
-function saveWorkflowDefinition(siteId, workflowId, payload) {
-    return post("".concat(PLUGIN_SERVICE_BASE, "/admin/workflow/save.json?siteId=").concat(encodeURIComponent(siteId)), {
-        siteId: siteId,
-        workflowId: workflowId,
-        workflow: payload.workflow,
-        steps: payload.steps
+function endOfDay(date) {
+    var next = new Date(date);
+    next.setHours(23, 59, 59, 999);
+    return next;
+}
+function addDays(date, days) {
+    var next = new Date(date);
+    next.setDate(next.getDate() + days);
+    return next;
+}
+function addMonths(date, months) {
+    var next = new Date(date);
+    next.setMonth(next.getMonth() + months);
+    return next;
+}
+/** Week starts on Sunday to match the month grid headers. */
+function startOfWeek(date) {
+    var day = startOfDay(date);
+    day.setDate(day.getDate() - day.getDay());
+    return day;
+}
+function endOfWeek(date) {
+    return endOfDay(addDays(startOfWeek(date), 6));
+}
+function startOfMonth(date) {
+    return startOfDay(new Date(date.getFullYear(), date.getMonth(), 1));
+}
+function isSameDay(a, b) {
+    return (a.getFullYear() === b.getFullYear() &&
+        a.getMonth() === b.getMonth() &&
+        a.getDate() === b.getDate());
+}
+function isSameMonth(a, b) {
+    return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth();
+}
+function getWeekDayDates(anchor) {
+    var start = startOfWeek(anchor);
+    return Array.from({ length: 7 }, function (_, index) { return addDays(start, index); });
+}
+function getMonthGridDays(anchor) {
+    var monthStart = startOfMonth(anchor);
+    var gridStart = startOfWeek(monthStart);
+    return Array.from({ length: 42 }, function (_, index) { return addDays(gridStart, index); });
+}
+function formatCalendarDayLabel(date) {
+    return date.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+}
+function formatCalendarDayHeading(date) {
+    return date.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+}
+function formatCalendarWeekHeading(start, end) {
+    var sameYear = start.getFullYear() === end.getFullYear();
+    var startLabel = start.toLocaleDateString(undefined, {
+        month: 'short',
+        day: 'numeric',
+        year: sameYear ? undefined : 'numeric'
     });
+    var endLabel = end.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+    return "".concat(startLabel, " \u2013 ").concat(endLabel);
+}
+function formatCalendarMonthHeading(date) {
+    return date.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+}
+function priorityColor(priority) {
+    if (priority === 'high') {
+        return 'error';
+    }
+    if (priority === 'low') {
+        return 'info';
+    }
+    return 'warning';
+}
+function shiftAnchorDate(anchor, mode, direction) {
+    if (mode === 'day') {
+        return addDays(anchor, direction);
+    }
+    if (mode === 'week') {
+        return addDays(anchor, direction * 7);
+    }
+    return addMonths(anchor, direction);
+}
+
+function resolveTaskCalendarDates(task) {
+    var _a, _b;
+    var startRaw = (_a = task.startOn) === null || _a === void 0 ? void 0 : _a.trim();
+    var dueRaw = (_b = task.dueOn) === null || _b === void 0 ? void 0 : _b.trim();
+    if (startRaw && dueRaw) {
+        var startDate = parseCalendarDate(startRaw);
+        var dueDate = parseCalendarDate(dueRaw);
+        if (startDate && dueDate && startDate.getTime() > dueDate.getTime()) {
+            return { startsOn: dueRaw, endsOn: startRaw };
+        }
+        return { startsOn: startRaw, endsOn: dueRaw };
+    }
+    if (dueRaw) {
+        return { startsOn: dueRaw };
+    }
+    if (startRaw) {
+        return { startsOn: startRaw };
+    }
+    return null;
+}
+function taskToCalendarEvent(task) {
+    var _a, _b;
+    var schedule = resolveTaskCalendarDates(task);
+    return {
+        id: "task:".concat(task.id),
+        sourceId: 'task',
+        sourceRecordId: task.id,
+        title: task.title,
+        startsOn: (_a = schedule === null || schedule === void 0 ? void 0 : schedule.startsOn) !== null && _a !== void 0 ? _a : '',
+        endsOn: schedule === null || schedule === void 0 ? void 0 : schedule.endsOn,
+        accentColor: priorityColor((_b = task.priority) !== null && _b !== void 0 ? _b : 'medium'),
+        complete: task.complete,
+        archived: task.archived,
+        subtitle: task.assigneeUsername,
+        meta: { task: task }
+    };
+}
+function loadTaskCalendarEvents(siteId) {
+    return listAllTasks(siteId, true, false).pipe(map(function (response) { return extractTaskListResult(response).map(taskToCalendarEvent); }));
+}
+function getTaskFromCalendarEvent(event) {
+    var _a;
+    if (event.sourceId !== 'task') {
+        return undefined;
+    }
+    return (_a = event.meta) === null || _a === void 0 ? void 0 : _a.task;
+}
+
+function formatDateTime(value) {
+    if (!value) {
+        return '';
+    }
+    var date = new Date(value);
+    if (Number.isNaN(date.getTime())) {
+        return value;
+    }
+    return date.toLocaleString(undefined, {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit'
+    });
+}
+function toDateTimeInputValue(value) {
+    if (!value) {
+        return '';
+    }
+    var date = new Date(value);
+    if (Number.isNaN(date.getTime())) {
+        return '';
+    }
+    var year = date.getFullYear();
+    var month = String(date.getMonth() + 1).padStart(2, '0');
+    var day = String(date.getDate()).padStart(2, '0');
+    var hours = String(date.getHours()).padStart(2, '0');
+    var minutes = String(date.getMinutes()).padStart(2, '0');
+    return "".concat(year, "-").concat(month, "-").concat(day, "T").concat(hours, ":").concat(minutes);
+}
+var TaskDetailDialog = function (_a) {
+    var _b, _c;
+    var open = _a.open, task = _a.task, onClose = _a.onClose, onOpenPackage = _a.onOpenPackage, onChanged = _a.onChanged;
+    var siteId = useActiveSiteId();
+    var _d = useState(task), currentTask = _d[0], setCurrentTask = _d[1];
+    var _e = useState(false), editingTitle = _e[0], setEditingTitle = _e[1];
+    var _f = useState(''), titleDraft = _f[0], setTitleDraft = _f[1];
+    var _g = useState(false), editingDueOn = _g[0], setEditingDueOn = _g[1];
+    var _h = useState(false), editingStartOn = _h[0], setEditingStartOn = _h[1];
+    var _j = useState([]), assigneeOptions = _j[0], setAssigneeOptions = _j[1];
+    var assigneeById = useMemo$1(function () {
+        var map = new Map();
+        assigneeOptions.forEach(function (option) { return map.set(option.id, option); });
+        return map;
+    }, [assigneeOptions]);
+    var loadAssignees = useCallback$1(function () {
+        me().subscribe({
+            next: function (currentUser) {
+                fetchAll({ limit: 500, offset: 0 }).subscribe({
+                    next: function (users) {
+                        var enabled = (users !== null && users !== void 0 ? users : []).filter(function (user) { return user.enabled !== false; });
+                        setAssigneeOptions(enabled.map(function (user) { return ({
+                            id: user.id,
+                            username: user.username,
+                            firstName: user.firstName,
+                            lastName: user.lastName,
+                            label: userLabel(user)
+                        }); }));
+                    },
+                    error: function (e) {
+                        console.error(e);
+                        if ((currentUser === null || currentUser === void 0 ? void 0 : currentUser.id) != null) {
+                            setAssigneeOptions([
+                                {
+                                    id: currentUser.id,
+                                    username: currentUser.username,
+                                    firstName: currentUser.firstName,
+                                    lastName: currentUser.lastName,
+                                    label: userLabel(currentUser)
+                                }
+                            ]);
+                        }
+                    }
+                });
+            },
+            error: function (e) {
+                console.error(e);
+            }
+        });
+    }, []);
+    useEffect(function () {
+        if (open) {
+            loadAssignees();
+        }
+    }, [open, loadAssignees]);
+    useEffect(function () {
+        if (!open || !task || !siteId) {
+            setCurrentTask(task);
+            return;
+        }
+        getTask(siteId, task.id).subscribe({
+            next: function (response) {
+                var _a, _b;
+                var fresh = (_a = response.response) === null || _a === void 0 ? void 0 : _a.result;
+                if (!fresh) {
+                    setCurrentTask(task);
+                    return;
+                }
+                setCurrentTask(__assign(__assign({}, fresh), { complete: fresh.complete === true || fresh.complete === 'true', archived: fresh.archived === true || fresh.archived === 'true', priority: ((_b = fresh.priority) !== null && _b !== void 0 ? _b : 'medium') }));
+            },
+            error: function (e) {
+                console.error(e);
+                setCurrentTask(task);
+            }
+        });
+    }, [open, task, siteId]);
+    useEffect(function () {
+        var _a;
+        setEditingTitle(false);
+        setEditingDueOn(false);
+        setEditingStartOn(false);
+        setTitleDraft((_a = currentTask === null || currentTask === void 0 ? void 0 : currentTask.title) !== null && _a !== void 0 ? _a : '');
+    }, [currentTask === null || currentTask === void 0 ? void 0 : currentTask.id, open]);
+    if (!currentTask) {
+        return null;
+    }
+    var handleComplete = function (complete) {
+        if (!siteId || currentTask.archived) {
+            return;
+        }
+        completeTask(siteId, currentTask.id, complete).subscribe({
+            next: function () {
+                setCurrentTask(function (prev) { return (prev ? __assign(__assign({}, prev), { complete: complete }) : prev); });
+                notifyTasksUpdated();
+                onChanged === null || onChanged === void 0 ? void 0 : onChanged();
+            },
+            error: function (e) {
+                console.error(e);
+            }
+        });
+    };
+    var handleDueDateChange = function (value) {
+        if (!siteId || currentTask.archived) {
+            return;
+        }
+        updateTask(siteId, currentTask.id, { dueOn: formatTaskDateForApi(value) }).subscribe({
+            next: function () {
+                setEditingDueOn(false);
+                setCurrentTask(function (prev) { var _a; return prev ? __assign(__assign({}, prev), { dueOn: (_a = formatTaskDateForApi(value)) !== null && _a !== void 0 ? _a : undefined }) : prev; });
+                notifyTasksUpdated();
+                onChanged === null || onChanged === void 0 ? void 0 : onChanged();
+            },
+            error: function (e) {
+                console.error(e);
+            }
+        });
+    };
+    var handleStartDateChange = function (value) {
+        if (!siteId || currentTask.archived) {
+            return;
+        }
+        updateTask(siteId, currentTask.id, { startOn: formatTaskDateForApi(value) }).subscribe({
+            next: function () {
+                setEditingStartOn(false);
+                setCurrentTask(function (prev) { var _a; return prev ? __assign(__assign({}, prev), { startOn: (_a = formatTaskDateForApi(value)) !== null && _a !== void 0 ? _a : undefined }) : prev; });
+                notifyTasksUpdated();
+                onChanged === null || onChanged === void 0 ? void 0 : onChanged();
+            },
+            error: function (e) {
+                console.error(e);
+            }
+        });
+    };
+    var handleAssigneeChange = function (assigneeId) {
+        var _a;
+        if (!siteId || currentTask.archived || assigneeId === currentTask.assigneeId) {
+            return;
+        }
+        var assignee = assigneeById.get(assigneeId);
+        updateTask(siteId, currentTask.id, {
+            assigneeId: assigneeId,
+            assigneeUsername: (_a = assignee === null || assignee === void 0 ? void 0 : assignee.username) !== null && _a !== void 0 ? _a : currentTask.assigneeUsername
+        }).subscribe({
+            next: function () {
+                setCurrentTask(function (prev) {
+                    var _a;
+                    return prev
+                        ? __assign(__assign({}, prev), { assigneeId: assigneeId, assigneeUsername: (_a = assignee === null || assignee === void 0 ? void 0 : assignee.username) !== null && _a !== void 0 ? _a : prev.assigneeUsername }) : prev;
+                });
+                notifyTasksUpdated();
+                onChanged === null || onChanged === void 0 ? void 0 : onChanged();
+            },
+            error: function (e) {
+                console.error(e);
+            }
+        });
+    };
+    var saveTitle = function () {
+        var trimmed = titleDraft.trim();
+        if (!siteId || !trimmed || trimmed === currentTask.title || currentTask.archived) {
+            setEditingTitle(false);
+            return;
+        }
+        updateTask(siteId, currentTask.id, { title: trimmed }).subscribe({
+            next: function () {
+                setCurrentTask(function (prev) { return (prev ? __assign(__assign({}, prev), { title: trimmed }) : prev); });
+                setEditingTitle(false);
+                notifyTasksUpdated();
+                onChanged === null || onChanged === void 0 ? void 0 : onChanged();
+            },
+            error: function (e) {
+                console.error(e);
+                setEditingTitle(false);
+            }
+        });
+    };
+    var handlePriorityChange = function (priority) {
+        if (!siteId || currentTask.archived || priority === currentTask.priority) {
+            return;
+        }
+        updateTask(siteId, currentTask.id, { priority: priority }).subscribe({
+            next: function () {
+                setCurrentTask(function (prev) { return (prev ? __assign(__assign({}, prev), { priority: priority }) : prev); });
+                notifyTasksUpdated();
+                onChanged === null || onChanged === void 0 ? void 0 : onChanged();
+            },
+            error: function (e) {
+                console.error(e);
+            }
+        });
+    };
+    var handleArchive = function (archived) {
+        if (!siteId) {
+            return;
+        }
+        archiveTask(siteId, currentTask.id, archived).subscribe({
+            next: function () {
+                setCurrentTask(function (prev) { return (prev ? __assign(__assign({}, prev), { archived: archived }) : prev); });
+                notifyTasksUpdated();
+                onChanged === null || onChanged === void 0 ? void 0 : onChanged();
+            },
+            error: function (e) {
+                console.error(e);
+            }
+        });
+    };
+    return (React.createElement(Dialog, { open: open, onClose: onClose, fullWidth: true, maxWidth: "sm", scroll: "paper", "aria-labelledby": "calendar-task-detail-title", PaperProps: { sx: { borderRadius: 2 } } },
+        React.createElement(DialogTitle, { id: "calendar-task-detail-title", sx: { pb: 1 } }, "Task"),
+        React.createElement(DialogContent, { dividers: true, sx: { px: 2, py: 1.5 } },
+            React.createElement(Stack, { spacing: 1.25 },
+                React.createElement(Stack, { direction: "row", spacing: 1, alignItems: "flex-start" },
+                    React.createElement(Checkbox, { checked: currentTask.complete, disabled: currentTask.archived, onChange: function (e) { return handleComplete(e.target.checked); }, sx: { p: 0, mt: 0.25 } }),
+                    editingTitle && !currentTask.archived ? (React.createElement(TextField, { size: "small", fullWidth: true, autoFocus: true, value: titleDraft, onChange: function (e) { return setTitleDraft(e.target.value); }, onKeyDown: function (e) {
+                            if (e.key === 'Enter') {
+                                e.preventDefault();
+                                saveTitle();
+                            }
+                            if (e.key === 'Escape') {
+                                e.preventDefault();
+                                setEditingTitle(false);
+                                setTitleDraft(currentTask.title);
+                            }
+                        }, onBlur: saveTitle })) : (React.createElement(Box, { component: "button", type: "button", disabled: currentTask.archived, onClick: function () {
+                            if (!currentTask.archived) {
+                                setTitleDraft(currentTask.title);
+                                setEditingTitle(true);
+                            }
+                        }, sx: {
+                            display: 'flex',
+                            alignItems: 'flex-start',
+                            gap: 0.5,
+                            flex: 1,
+                            minWidth: 0,
+                            p: 0,
+                            border: 0,
+                            bgcolor: 'transparent',
+                            textAlign: 'left',
+                            cursor: currentTask.archived ? 'default' : 'pointer',
+                            font: 'inherit'
+                        } },
+                        React.createElement(Typography, { variant: "subtitle1", sx: {
+                                flex: 1,
+                                fontWeight: 600,
+                                wordBreak: 'break-word',
+                                textDecoration: currentTask.complete ? 'line-through' : 'none',
+                                color: currentTask.complete ? 'text.secondary' : 'text.primary'
+                            } }, currentTask.title),
+                        !currentTask.archived && (React.createElement(EditRoundedIcon, { sx: { fontSize: 16, color: 'text.secondary', mt: 0.35, flexShrink: 0 } })))),
+                    currentTask.archived && (React.createElement(Chip, { label: "Archived", size: "small", variant: "outlined", sx: { height: 22, fontSize: '0.7rem' } }))),
+                currentTask.targetType === TASK_TARGET.WORKFLOW_PACKAGE && currentTask.targetId && (React.createElement(Typography, { variant: "body2", color: "text.secondary" },
+                    "Package:",
+                    ' ',
+                    React.createElement(Box, { component: "button", type: "button", onClick: function () { return onOpenPackage === null || onOpenPackage === void 0 ? void 0 : onOpenPackage(currentTask.targetId); }, sx: {
+                            p: 0,
+                            border: 0,
+                            bgcolor: 'transparent',
+                            font: 'inherit',
+                            fontSize: 'inherit',
+                            color: 'primary.main',
+                            cursor: 'pointer',
+                            fontWeight: 600,
+                            textDecoration: 'underline',
+                            textUnderlineOffset: 2
+                        } }, currentTask.targetTitle || 'Untitled package'))),
+                React.createElement(Stack, { spacing: 0.35 },
+                    React.createElement(Typography, { variant: "caption", color: "text.secondary" },
+                        "Created ",
+                        formatDateTime(currentTask.createdOn)),
+                    editingStartOn && !currentTask.archived ? (React.createElement(TextField, { size: "small", type: "datetime-local", autoFocus: true, value: toDateTimeInputValue(currentTask.startOn), onChange: function (e) { return handleStartDateChange(e.target.value || null); }, onBlur: function () { return setEditingStartOn(false); }, InputLabelProps: { shrink: true }, sx: { maxWidth: 280, '& .MuiInputBase-input': { fontWeight: 600, py: 0.75 } } })) : (React.createElement(Typography, { variant: "body2", component: "button", type: "button", disabled: currentTask.archived, onClick: function () { return !currentTask.archived && setEditingStartOn(true); }, sx: {
+                            fontWeight: 600,
+                            border: 0,
+                            bgcolor: 'transparent',
+                            p: 0,
+                            m: 0,
+                            cursor: currentTask.archived ? 'default' : 'pointer',
+                            color: currentTask.startOn ? 'text.primary' : 'primary.main',
+                            textAlign: 'left',
+                            textDecoration: currentTask.archived ? 'none' : 'underline',
+                            textUnderlineOffset: 2
+                        } }, currentTask.startOn ? "Start ".concat(formatDateTime(currentTask.startOn)) : 'Add start date')),
+                    editingDueOn && !currentTask.archived ? (React.createElement(TextField, { size: "small", type: "datetime-local", autoFocus: true, value: toDateTimeInputValue(currentTask.dueOn), onChange: function (e) { return handleDueDateChange(e.target.value || null); }, onBlur: function () { return setEditingDueOn(false); }, InputLabelProps: { shrink: true }, sx: { maxWidth: 280, '& .MuiInputBase-input': { fontWeight: 600, py: 0.75 } } })) : (React.createElement(Typography, { variant: "body2", component: "button", type: "button", disabled: currentTask.archived, onClick: function () { return !currentTask.archived && setEditingDueOn(true); }, sx: {
+                            fontWeight: 600,
+                            border: 0,
+                            bgcolor: 'transparent',
+                            p: 0,
+                            m: 0,
+                            cursor: currentTask.archived ? 'default' : 'pointer',
+                            color: currentTask.dueOn ? 'text.primary' : 'primary.main',
+                            textAlign: 'left',
+                            textDecoration: currentTask.archived ? 'none' : 'underline',
+                            textUnderlineOffset: 2
+                        } }, currentTask.dueOn ? "Due ".concat(formatDateTime(currentTask.dueOn)) : 'Add due date'))),
+                assigneeOptions.length > 0 ? (React.createElement(FormControl, { size: "small", fullWidth: true, disabled: currentTask.archived },
+                    React.createElement(InputLabel, { id: "calendar-task-assignee-label" }, "Assignee"),
+                    React.createElement(Select, { labelId: "calendar-task-assignee-label", label: "Assignee", value: currentTask.assigneeId, onChange: function (e) { return handleAssigneeChange(e.target.value); }, renderValue: function (value) {
+                            var _a, _b;
+                            var option = assigneeById.get(value);
+                            var user = option !== null && option !== void 0 ? option : {
+                                username: (_a = currentTask.assigneeUsername) !== null && _a !== void 0 ? _a : "user-".concat(currentTask.assigneeId),
+                                firstName: undefined,
+                                lastName: undefined
+                            };
+                            return (React.createElement(UserAvatarLabel, { user: user, label: (_b = option === null || option === void 0 ? void 0 : option.label) !== null && _b !== void 0 ? _b : resolveAssigneeLabel(currentTask.assigneeId, currentTask.assigneeUsername, assigneeOptions), size: 20, typographyVariant: "body2" }));
+                        } },
+                        assigneeOptions.map(function (option) { return (React.createElement(AssigneeMenuItem, { key: option.id, option: option })); }),
+                        !assigneeById.has(currentTask.assigneeId) && (React.createElement(MenuItem, { value: currentTask.assigneeId },
+                            React.createElement(UserAvatarLabel, { user: {
+                                    username: (_b = currentTask.assigneeUsername) !== null && _b !== void 0 ? _b : "user-".concat(currentTask.assigneeId),
+                                    firstName: undefined,
+                                    lastName: undefined
+                                }, label: currentTask.assigneeUsername || "User ".concat(currentTask.assigneeId), size: 22 })))))) : (currentTask.assigneeUsername && (React.createElement(UserAvatarLabel, { user: { username: currentTask.assigneeUsername }, label: currentTask.assigneeUsername, size: 24, typographyVariant: "body2" }))),
+                React.createElement(FormControl, { size: "small", fullWidth: true, disabled: currentTask.archived },
+                    React.createElement(InputLabel, { id: "calendar-task-priority-label" }, "Priority"),
+                    React.createElement(Select, { labelId: "calendar-task-priority-label", label: "Priority", value: (_c = currentTask.priority) !== null && _c !== void 0 ? _c : 'medium', onChange: function (e) { return handlePriorityChange(e.target.value); } },
+                        React.createElement(MenuItem, { value: "high" }, "High"),
+                        React.createElement(MenuItem, { value: "medium" }, "Medium"),
+                        React.createElement(MenuItem, { value: "low" }, "Low"))))),
+        React.createElement(DialogActions, { sx: { px: 2, py: 1.5, justifyContent: 'space-between' } },
+            React.createElement(Button, { size: "small", onClick: function () { return handleArchive(!currentTask.archived); }, color: currentTask.archived ? 'primary' : 'inherit' }, currentTask.archived ? 'Unarchive' : 'Archive'),
+            React.createElement(Button, { onClick: onClose, variant: "contained" }, "Close"))));
+};
+
+var CalendarEventActionsContext = createContext(null);
+function useCalendarEventActions() {
+    var context = useContext(CalendarEventActionsContext);
+    if (!context) {
+        throw new Error('useCalendarEventActions must be used within CalendarEventActionsProvider');
+    }
+    return context;
+}
+function workflowPackageToCardRecord(pkg) {
+    return {
+        id: pkg.id,
+        name: pkg.title,
+        desc: pkg.description || '',
+        dueOn: pkg.dueOn,
+        url: null,
+        cover: { color: pkg.coverColor || 'blue' },
+        badges: { attachments: 0, comments: 0 }
+    };
+}
+function CalendarEventActionsProvider(_a) {
+    var children = _a.children, onChanged = _a.onChanged;
+    var siteId = useActiveSiteId();
+    var _b = useState(null), packageCard = _b[0], setPackageCard = _b[1];
+    var _c = useState(false), packageDialogOpen = _c[0], setPackageDialogOpen = _c[1];
+    var _d = useState(null), task = _d[0], setTask = _d[1];
+    var _e = useState(false), taskDialogOpen = _e[0], setTaskDialogOpen = _e[1];
+    var refreshCalendar = useCallback$1(function () {
+        onChanged === null || onChanged === void 0 ? void 0 : onChanged();
+        notifyCalendarUpdated();
+    }, [onChanged]);
+    var openPackage = useCallback$1(function (packageId) {
+        if (!siteId) {
+            return;
+        }
+        getWorkflowPackage(siteId, packageId).subscribe({
+            next: function (response) {
+                var _a, _b;
+                var pkg = (_b = (_a = response.response) === null || _a === void 0 ? void 0 : _a.result) === null || _b === void 0 ? void 0 : _b.workflowPackage;
+                if (!(pkg === null || pkg === void 0 ? void 0 : pkg.id)) {
+                    return;
+                }
+                setPackageCard(workflowPackageToCardRecord(pkg));
+                setPackageDialogOpen(true);
+            },
+            error: function (e) {
+                console.error(e);
+            }
+        });
+    }, [siteId]);
+    var openEvent = useCallback$1(function (event) {
+        var pkg = getPackageFromCalendarEvent(event);
+        if (pkg === null || pkg === void 0 ? void 0 : pkg.id) {
+            openPackage(pkg.id);
+            return;
+        }
+        var taskEvent = getTaskFromCalendarEvent(event);
+        if (taskEvent) {
+            setTask(taskEvent);
+            setTaskDialogOpen(true);
+        }
+    }, [openPackage]);
+    var openPackageFromTask = useCallback$1(function (packageId) {
+        setTaskDialogOpen(false);
+        setTask(null);
+        openPackage(packageId);
+    }, [openPackage]);
+    var contextValue = useMemo$1(function () { return ({ openEvent: openEvent }); }, [openEvent]);
+    return (React.createElement(CalendarEventActionsContext.Provider, { value: contextValue },
+        children,
+        packageCard && (React.createElement(BoardCard, { dialogOnly: true, card: packageCard, detailsOpen: packageDialogOpen, onDetailsClose: function () {
+                setPackageDialogOpen(false);
+                setPackageCard(null);
+            }, onPackageChanged: refreshCalendar })),
+        React.createElement(TaskDetailDialog, { open: taskDialogOpen, task: task, onClose: function () {
+                setTaskDialogOpen(false);
+                setTask(null);
+            }, onOpenPackage: openPackageFromTask, onChanged: refreshCalendar })));
+}
+
+/**
+ * Aggregates date-based items from all registered calendar sources.
+ * Add new sources here (e.g. campaigns) as they become available.
+ */
+function loadSiteCalendarEvents(siteId) {
+    return forkJoin([
+        loadTaskCalendarEvents(siteId).pipe(catchError(function () { return of([]); })),
+        loadPackageCalendarEvents(siteId).pipe(catchError(function () { return of([]); }))
+        // loadCampaignCalendarEvents(siteId).pipe(catchError(() => of([]))),
+    ]).pipe(map(function (groups) { return groups.flat(); }));
+}
+
+function calendarEventBorderColor(theme, event) {
+    var _a, _b, _c;
+    if (event.accentHex) {
+        return event.accentHex;
+    }
+    var accent = (_a = event.accentColor) !== null && _a !== void 0 ? _a : 'primary';
+    return (_c = (_b = theme.palette[accent]) === null || _b === void 0 ? void 0 : _b.main) !== null && _c !== void 0 ? _c : theme.palette.primary.main;
+}
+function CalendarSourceIcon(_a) {
+    var event = _a.event, _b = _a.fontSize, fontSize = _b === void 0 ? 'small' : _b;
+    if (event.sourceId === 'package') {
+        return React.createElement(AccountTreeOutlinedIcon, { fontSize: fontSize, sx: { flexShrink: 0 } });
+    }
+    return React.createElement(TaskAltRoundedIcon, { fontSize: fontSize, sx: { flexShrink: 0 } });
+}
+
+function eventOccursOnDay(event, day) {
+    var start = parseCalendarDate(event.startsOn);
+    if (!start) {
+        return false;
+    }
+    if (isSameDay(start, day)) {
+        return true;
+    }
+    var end = parseCalendarDate(event.endsOn);
+    if (!end) {
+        return false;
+    }
+    var dayStart = startOfDay(day).getTime();
+    var rangeStart = startOfDay(start).getTime();
+    var rangeEnd = startOfDay(end).getTime();
+    return dayStart >= rangeStart && dayStart <= rangeEnd;
+}
+function partitionEventsByDate(events) {
+    var scheduled = [];
+    var unscheduled = [];
+    events.forEach(function (event) {
+        if (parseCalendarDate(event.startsOn)) {
+            scheduled.push(event);
+        }
+        else {
+            unscheduled.push(event);
+        }
+    });
+    return { scheduled: scheduled, unscheduled: unscheduled };
+}
+function eventsForDay(events, day) {
+    return events
+        .filter(function (event) { return eventOccursOnDay(event, day); })
+        .sort(function (a, b) {
+        var _a, _b, _c, _d;
+        var startA = (_b = (_a = parseCalendarDate(a.startsOn)) === null || _a === void 0 ? void 0 : _a.getTime()) !== null && _b !== void 0 ? _b : 0;
+        var startB = (_d = (_c = parseCalendarDate(b.startsOn)) === null || _c === void 0 ? void 0 : _c.getTime()) !== null && _d !== void 0 ? _d : 0;
+        if (startA !== startB) {
+            return startA - startB;
+        }
+        var sourceCompare = String(a.sourceId).localeCompare(String(b.sourceId));
+        if (sourceCompare !== 0) {
+            return sourceCompare;
+        }
+        return a.title.localeCompare(b.title);
+    });
+}
+function isCountableCalendarEvent(event) {
+    return !(event.sourceId === 'task' && event.complete);
+}
+function countEventsOnDay(events, day) {
+    return eventsForDay(events, day).filter(isCountableCalendarEvent).length;
+}
+function formatEventTime(startsOn) {
+    var date = parseCalendarDate(startsOn);
+    if (!date) {
+        return '';
+    }
+    return date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+}
+function eventRangePosition(event, day) {
+    if (!eventOccursOnDay(event, day)) {
+        return null;
+    }
+    var start = parseCalendarDate(event.startsOn);
+    var end = parseCalendarDate(event.endsOn);
+    if (!start) {
+        return null;
+    }
+    if (!end || isSameDay(start, end)) {
+        return 'single';
+    }
+    if (isSameDay(day, start)) {
+        return 'start';
+    }
+    if (isSameDay(day, end)) {
+        return 'end';
+    }
+    return 'middle';
+}
+function isMultiDayEvent(event) {
+    var start = parseCalendarDate(event.startsOn);
+    var end = parseCalendarDate(event.endsOn);
+    return !!(start && end && !isSameDay(start, end));
+}
+
+function calendarEventRangeSx(theme, event, _day, position) {
+    var borderColor = calendarEventBorderColor(theme, event);
+    var isRange = position === 'start' || position === 'middle' || position === 'end';
+    return {
+        borderLeft: "3px solid ".concat(borderColor),
+        borderTopLeftRadius: position === 'start' || position === 'single' ? 6 : 0,
+        borderBottomLeftRadius: position === 'start' || position === 'single' ? 6 : 0,
+        borderTopRightRadius: position === 'end' || position === 'single' ? 6 : 0,
+        borderBottomRightRadius: position === 'end' || position === 'single' ? 6 : 0,
+        ml: position === 'middle' || position === 'end' ? -0.5 : 0,
+        mr: position === 'middle' || position === 'start' ? -0.5 : 0,
+        px: isRange ? 0.75 : undefined,
+        bgcolor: event.complete ? 'action.hover' : isRange ? 'action.selected' : undefined
+    };
+}
+function shouldShowEventTitle(position) {
+    return position !== 'middle';
+}
+function resolveEventRangePosition(event, day) {
+    return eventRangePosition(event, day);
+}
+
+function CalendarEventItem(_a) {
+    var event = _a.event, day = _a.day, _b = _a.compact, compact = _b === void 0 ? false : _b, onChanged = _a.onChanged;
+    var siteId = useActiveSiteId();
+    var openEvent = useCalendarEventActions().openEvent;
+    var task = getTaskFromCalendarEvent(event);
+    var handleComplete = function (complete) {
+        if (!siteId || !task) {
+            return;
+        }
+        completeTask(siteId, task.id, complete).subscribe({
+            next: function () {
+                notifyTasksUpdated();
+                notifyCalendarUpdated();
+                onChanged === null || onChanged === void 0 ? void 0 : onChanged();
+            },
+            error: function (e) {
+                console.error(e);
+            }
+        });
+    };
+    var handleOpen = function () {
+        openEvent(event);
+    };
+    var rangePosition = day ? resolveEventRangePosition(event, day) : null;
+    var showTitle = !day || shouldShowEventTitle(rangePosition);
+    var multiDay = isMultiDayEvent(event);
+    var scheduleLabel = (function () {
+        if (!multiDay || compact) {
+            return event.startsOn ? formatEventTime(event.startsOn) : '';
+        }
+        var start = parseCalendarDate(event.startsOn);
+        var end = parseCalendarDate(event.endsOn);
+        if (start && end) {
+            return "".concat(formatCalendarDayHeading(start), " \u2013 ").concat(formatCalendarDayHeading(end));
+        }
+        return '';
+    })();
+    return (React.createElement(Box, { component: "button", type: "button", onClick: handleOpen, "aria-label": showTitle ? event.title : undefined, sx: __spreadArray([
+            function (theme) { return ({
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: showTitle ? 0.5 : 0,
+                px: compact ? 0.5 : 0.75,
+                py: compact ? (showTitle ? 0.35 : 0.5) : showTitle ? 0.5 : 0.65,
+                borderRadius: 1,
+                border: rangePosition && rangePosition !== 'single' ? 0 : 1,
+                borderColor: 'divider',
+                borderLeftWidth: rangePosition && rangePosition !== 'single' ? 0 : 3,
+                borderLeftColor: calendarEventBorderColor(theme, event),
+                bgcolor: event.complete ? 'action.hover' : 'background.paper',
+                opacity: event.archived ? 0.75 : 1,
+                minWidth: 0,
+                width: '100%',
+                minHeight: showTitle ? undefined : compact ? 10 : 14,
+                textAlign: 'left',
+                cursor: 'pointer',
+                font: 'inherit',
+                '&:hover': {
+                    bgcolor: event.complete ? 'action.selected' : 'action.hover'
+                }
+            }); }
+        ], (day ? [function (theme) { return calendarEventRangeSx(theme, event, day, rangePosition); }] : []), true) },
+        task && showTitle && (React.createElement(Checkbox, { size: "small", checked: !!event.complete, disabled: !!event.archived, onClick: function (e) { return e.stopPropagation(); }, onChange: function (e) {
+                e.stopPropagation();
+                handleComplete(e.target.checked);
+            }, sx: { p: 0, mt: compact ? 0 : 0.1, flexShrink: 0 } })),
+        React.createElement(Box, { sx: { minWidth: 0, flex: 1, display: showTitle ? 'block' : 'none' } },
+            React.createElement(Stack, { direction: "row", spacing: 0.5, alignItems: "flex-start", sx: { mb: compact ? 0 : 0.25, minWidth: 0 } },
+                React.createElement(Box, { sx: { color: 'text.secondary', mt: compact ? 0.05 : 0.15, display: 'flex' } },
+                    React.createElement(CalendarSourceIcon, { event: event, fontSize: compact ? 'inherit' : 'small' })),
+                React.createElement(Typography, { variant: compact ? 'caption' : 'body2', sx: {
+                        fontWeight: 600,
+                        wordBreak: 'break-word',
+                        textDecoration: event.complete ? 'line-through' : 'none',
+                        color: event.complete ? 'text.secondary' : 'text.primary',
+                        lineHeight: 1.3,
+                        minWidth: 0
+                    } }, event.title)),
+            !compact && scheduleLabel && (React.createElement(Typography, { variant: "caption", color: "text.secondary", sx: { display: 'block' } }, scheduleLabel)),
+            (task === null || task === void 0 ? void 0 : task.targetType) === TASK_TARGET.WORKFLOW_PACKAGE && task.targetId && task.targetTitle && (React.createElement(Typography, { variant: "caption", color: "text.secondary", sx: { display: 'block', mt: 0.25, wordBreak: 'break-word' } }, task.targetTitle)),
+            !compact && event.subtitle && (React.createElement(Typography, { variant: "caption", color: "text.secondary", sx: { display: 'block' } }, event.subtitle)))));
+}
+
+var STORAGE_KEY = 'crafterwf:calendar-view-mode';
+var VALID_MODES = ['day', 'week', 'month'];
+function isCalendarViewMode(value) {
+    return typeof value === 'string' && VALID_MODES.includes(value);
+}
+function storageKey(siteId) {
+    return siteId ? "".concat(STORAGE_KEY, ":").concat(siteId) : STORAGE_KEY;
+}
+function readCalendarViewMode(siteId, fallback) {
+    if (typeof window === 'undefined') {
+        return fallback;
+    }
+    try {
+        var stored = window.localStorage.getItem(storageKey(siteId));
+        return isCalendarViewMode(stored) ? stored : fallback;
+    }
+    catch (_a) {
+        return fallback;
+    }
+}
+function writeCalendarViewMode(siteId, mode) {
+    if (typeof window === 'undefined') {
+        return;
+    }
+    try {
+        window.localStorage.setItem(storageKey(siteId), mode);
+    }
+    catch (_a) {
+        // Ignore quota / private mode errors
+    }
+}
+
+var WEEKDAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+function MonthCalendarEventChip(_a) {
+    var event = _a.event, day = _a.day;
+    var openEvent = useCalendarEventActions().openEvent;
+    var rangePosition = resolveEventRangePosition(event, day);
+    var showTitle = shouldShowEventTitle(rangePosition);
+    return (React.createElement(Tooltip, { title: event.title, placement: "top" },
+        React.createElement(Box, { component: "button", type: "button", "aria-label": event.title, onClick: function () { return openEvent(event); }, sx: [
+                function (theme) { return ({
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: showTitle ? 0.35 : 0,
+                    minWidth: 0,
+                    width: '100%',
+                    px: 0.5,
+                    py: showTitle ? 0.2 : 0.45,
+                    borderRadius: 0.75,
+                    border: 0,
+                    bgcolor: event.complete ? 'action.hover' : 'background.default',
+                    borderLeft: "3px solid ".concat(calendarEventBorderColor(theme, event)),
+                    cursor: 'pointer',
+                    font: 'inherit',
+                    textAlign: 'left',
+                    minHeight: showTitle ? undefined : 8,
+                    '&:hover': {
+                        bgcolor: 'action.selected'
+                    }
+                }); },
+                function (theme) { return calendarEventRangeSx(theme, event, day, rangePosition); }
+            ] }, showTitle && (React.createElement(React.Fragment, null,
+            React.createElement(Box, { sx: { color: 'text.secondary', display: 'flex', flexShrink: 0 } },
+                React.createElement(CalendarSourceIcon, { event: event, fontSize: "inherit" })),
+            React.createElement(Typography, { variant: "caption", noWrap: true, sx: {
+                    minWidth: 0,
+                    textDecoration: event.complete ? 'line-through' : 'none',
+                    color: event.complete ? 'text.secondary' : 'text.primary'
+                } }, event.title))))));
+}
+var SiteCalendarView = function (_a) {
+    var _b = _a.defaultViewMode, defaultViewMode = _b === void 0 ? 'day' : _b;
+    var siteId = useActiveSiteId();
+    var _c = useState([]), events = _c[0], setEvents = _c[1];
+    var _d = useState(false), loading = _d[0], setLoading = _d[1];
+    var _e = useState(null), error = _e[0], setError = _e[1];
+    var _f = useState(function () { return readCalendarViewMode(undefined, defaultViewMode); }), viewMode = _f[0], setViewMode = _f[1];
+    var _g = useState(function () { return startOfDay(new Date()); }), anchorDate = _g[0], setAnchorDate = _g[1];
+    var _h = useState(false), showUnscheduled = _h[0], setShowUnscheduled = _h[1];
+    useEffect(function () {
+        setViewMode(readCalendarViewMode(siteId, defaultViewMode));
+    }, [siteId, defaultViewMode]);
+    var loadEvents = useCallback$1(function () {
+        if (!siteId) {
+            setEvents([]);
+            setLoading(false);
+            setError(null);
+            return;
+        }
+        setLoading(true);
+        setError(null);
+        loadSiteCalendarEvents(siteId).subscribe({
+            next: function (allEvents) {
+                setEvents(allEvents);
+                setLoading(false);
+            },
+            error: function (e) {
+                console.error(e);
+                setError('Unable to load calendar.');
+                setEvents([]);
+                setLoading(false);
+            }
+        });
+    }, [siteId]);
+    useEffect(function () {
+        loadEvents();
+        var handleUpdated = function () { return loadEvents(); };
+        window.addEventListener(TASKS_UPDATED_EVENT, handleUpdated);
+        window.addEventListener(CALENDAR_UPDATED_EVENT, handleUpdated);
+        return function () {
+            window.removeEventListener(TASKS_UPDATED_EVENT, handleUpdated);
+            window.removeEventListener(CALENDAR_UPDATED_EVENT, handleUpdated);
+        };
+    }, [loadEvents]);
+    var _j = useMemo$1(function () { return partitionEventsByDate(events); }, [events]), scheduled = _j.scheduled, unscheduled = _j.unscheduled;
+    var heading = useMemo$1(function () {
+        if (viewMode === 'day') {
+            return formatCalendarDayHeading(anchorDate);
+        }
+        if (viewMode === 'week') {
+            var weekStart = startOfWeek(anchorDate);
+            return formatCalendarWeekHeading(weekStart, endOfWeek(anchorDate));
+        }
+        return formatCalendarMonthHeading(anchorDate);
+    }, [anchorDate, viewMode]);
+    var goToday = function () {
+        setAnchorDate(startOfDay(new Date()));
+    };
+    var handleViewModeChange = function (_event, value) {
+        if (!value) {
+            return;
+        }
+        setViewMode(value);
+        writeCalendarViewMode(siteId, value);
+    };
+    var renderDayEvents = function (day, compact) {
+        if (compact === void 0) { compact = false; }
+        var dayEvents = eventsForDay(scheduled, day);
+        if (dayEvents.length === 0) {
+            return compact ? null : (React.createElement(Typography, { variant: "body2", color: "text.secondary", sx: { py: 1 } }, "Nothing scheduled this day."));
+        }
+        return (React.createElement(Stack, { spacing: compact ? 0.5 : 0.75 }, dayEvents.map(function (event) { return (React.createElement(CalendarEventItem, { key: event.id, event: event, day: day, compact: compact, onChanged: loadEvents })); })));
+    };
+    var renderDayView = function () { return renderDayEvents(anchorDate, false); };
+    var renderWeekView = function () {
+        var days = getWeekDayDates(anchorDate);
+        var today = startOfDay(new Date());
+        return (React.createElement(Box, { sx: {
+                display: 'grid',
+                gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
+                gap: 0.75,
+                minHeight: 0,
+                flex: 1,
+                overflow: 'hidden'
+            } }, days.map(function (day) {
+            var isToday = isSameDay(day, today);
+            return (React.createElement(Box, { key: day.toISOString(), sx: {
+                    display: 'flex',
+                    flexDirection: 'column',
+                    minWidth: 0,
+                    minHeight: 0,
+                    border: 1,
+                    borderColor: isToday ? 'primary.main' : 'divider',
+                    borderRadius: 1,
+                    bgcolor: isToday ? 'action.selected' : 'background.paper',
+                    overflow: 'hidden'
+                } },
+                React.createElement(Box, { sx: { px: 0.75, py: 0.5, borderBottom: 1, borderColor: 'divider', flexShrink: 0 } },
+                    React.createElement(Typography, { variant: "caption", fontWeight: 700, sx: { display: 'block' } }, formatCalendarDayLabel(day))),
+                React.createElement(Box, { sx: { p: 0.5, overflowY: 'auto', flex: 1, minHeight: 0 } }, renderDayEvents(day, true))));
+        })));
+    };
+    var renderMonthView = function () {
+        var days = getMonthGridDays(anchorDate);
+        var today = startOfDay(new Date());
+        return (React.createElement(Box, { sx: { display: 'flex', flexDirection: 'column', minHeight: 0, flex: 1, overflow: 'hidden' } },
+            React.createElement(Box, { sx: {
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
+                    gap: 0.5,
+                    mb: 0.5,
+                    flexShrink: 0
+                } }, WEEKDAY_LABELS.map(function (label) { return (React.createElement(Typography, { key: label, variant: "caption", color: "text.secondary", sx: { fontWeight: 700, textAlign: 'center', py: 0.25 } }, label)); })),
+            React.createElement(Box, { sx: {
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
+                    gridAutoRows: 'minmax(88px, 1fr)',
+                    gap: 0.5,
+                    flex: 1,
+                    minHeight: 0,
+                    overflow: 'auto'
+                } }, days.map(function (day) {
+                var dayEvents = eventsForDay(scheduled, day);
+                var inMonth = isSameMonth(day, anchorDate);
+                var isToday = isSameDay(day, today);
+                var visibleEvents = dayEvents.slice(0, 3);
+                var hiddenCount = dayEvents.length - visibleEvents.length;
+                return (React.createElement(Box, { key: day.toISOString(), sx: {
+                        border: 1,
+                        borderColor: isToday ? 'primary.main' : 'divider',
+                        borderRadius: 1,
+                        p: 0.5,
+                        minWidth: 0,
+                        bgcolor: isToday ? 'action.selected' : inMonth ? 'background.paper' : 'action.hover',
+                        opacity: inMonth ? 1 : 0.72,
+                        overflow: 'hidden'
+                    } },
+                    React.createElement(Typography, { variant: "caption", fontWeight: 700, sx: { display: 'block', mb: 0.25 } }, day.getDate()),
+                    React.createElement(Stack, { spacing: 0.35 },
+                        visibleEvents.map(function (event) { return (React.createElement(MonthCalendarEventChip, { key: "".concat(event.id, ":").concat(day.toISOString()), event: event, day: day })); }),
+                        hiddenCount > 0 && (React.createElement(Typography, { variant: "caption", color: "text.secondary", sx: { pl: 0.5 } },
+                            "+",
+                            hiddenCount,
+                            " more")))));
+            }))));
+    };
+    var unscheduledTasks = unscheduled.filter(function (event) { return event.sourceId === 'task' && !event.complete; });
+    return (React.createElement(CalendarEventActionsProvider, { onChanged: loadEvents },
+        React.createElement(Stack, { spacing: 1.25, sx: { minWidth: 0, width: '100%', height: '100%', minHeight: 420 } },
+            React.createElement(Stack, { direction: "row", alignItems: "center", justifyContent: "space-between", spacing: 1, sx: { flexShrink: 0 } },
+                React.createElement(Stack, { direction: "row", alignItems: "center", spacing: 0.5 },
+                    React.createElement(IconButton, { size: "small", "aria-label": "Previous period", onClick: function () { return setAnchorDate(function (current) { return shiftAnchorDate(current, viewMode, -1); }); } },
+                        React.createElement(ChevronLeftRoundedIcon, { fontSize: "small" })),
+                    React.createElement(Button, { size: "small", onClick: goToday, sx: { minWidth: 0, px: 1 } }, "Today"),
+                    React.createElement(IconButton, { size: "small", "aria-label": "Next period", onClick: function () { return setAnchorDate(function (current) { return shiftAnchorDate(current, viewMode, 1); }); } },
+                        React.createElement(ChevronRightRounded, { fontSize: "small" }))),
+                React.createElement(ToggleButtonGroup, { size: "small", exclusive: true, value: viewMode, onChange: handleViewModeChange },
+                    React.createElement(ToggleButton, { value: "day" }, "Day"),
+                    React.createElement(ToggleButton, { value: "week" }, "Week"),
+                    React.createElement(ToggleButton, { value: "month" }, "Month"))),
+            React.createElement(Typography, { variant: "subtitle2", sx: { fontWeight: 700, flexShrink: 0 } }, heading),
+            React.createElement(Box, { sx: { flex: 1, minHeight: 280, display: 'flex', flexDirection: 'column', overflow: 'hidden' } }, loading && events.length === 0 ? (React.createElement(Box, { sx: { display: 'flex', justifyContent: 'center', alignItems: 'center', flex: 1, py: 4 } },
+                React.createElement(CircularProgress, { size: 28 }))) : error ? (React.createElement(Typography, { variant: "body2", color: "error", sx: { px: 0.5, py: 1 } }, error)) : (React.createElement(React.Fragment, null,
+                viewMode === 'day' && renderDayView(),
+                viewMode === 'week' && renderWeekView(),
+                viewMode === 'month' && renderMonthView()))),
+            unscheduledTasks.length > 0 && (React.createElement(Box, { sx: { flexShrink: 0, pt: 0.5, borderTop: 1, borderColor: 'divider' } },
+                React.createElement(Button, { size: "small", sx: { px: 0.5, minWidth: 0, mb: 0.5 }, onClick: function () { return setShowUnscheduled(function (prev) { return !prev; }); } },
+                    showUnscheduled ? 'Hide' : 'Show',
+                    " unscheduled tasks (",
+                    unscheduledTasks.length,
+                    ")"),
+                showUnscheduled && (React.createElement(Stack, { spacing: 0.75, sx: { maxHeight: 180, overflowY: 'auto' } }, unscheduledTasks.map(function (event) { return (React.createElement(CalendarEventItem, { key: event.id, event: event, onChanged: loadEvents })); }))))))));
+};
+
+/** Content widget for Studio's SHOW_WIDGET_DIALOG shell. */
+var CalendarDialog = function () { return (React.createElement(Box, { sx: function (theme) { return ({
+        width: '100%',
+        minWidth: 0,
+        boxSizing: 'border-box',
+        px: theme.spacing(2.5),
+        py: theme.spacing(2),
+        minHeight: 480,
+        height: 'min(65vh, 720px)',
+        maxHeight: 'calc(100vh - 120px)',
+        display: 'flex',
+        flexDirection: 'column'
+    }); } },
+    React.createElement(SiteCalendarView, { defaultViewMode: "day" }))); };
+
+var CALENDAR_DIALOG_WIDGET_ID = 'org.rd.plugin.crafterwf.calendarDialog';
+/** Resolve at runtime — avoids bundling studio-ui dialog actions into the plugin. */
+function showWidgetDialogAction() {
+    var craftercms = window.craftercms;
+    return craftercms.libs.ReduxToolkit.createAction('SHOW_WIDGET_DIALOG');
+}
+function openCalendarDialog(dispatch, title, siteId) {
+    if (title === void 0) { title = 'Calendar'; }
+    dispatch(showWidgetDialogAction()({
+        title: title,
+        fullHeight: false,
+        maxWidth: 'lg',
+        PaperProps: {
+            sx: {
+                m: { xs: 1.5, sm: 2.5 },
+                maxHeight: 'calc(100vh - 32px)',
+                borderRadius: 2
+            }
+        },
+        widget: createCrafterwfWidgetDescriptor(CALENDAR_DIALOG_WIDGET_ID, siteId)
+    }));
+}
+
+function CalendarToolbarButton(props) {
+    var dispatch = useDispatch();
+    var siteId = useActiveSiteId();
+    var title = typeof props.title === 'string' && props.title.trim() ? props.title : 'Calendar';
+    var _a = useState(0), todayCount = _a[0], setTodayCount = _a[1];
+    var refreshTodayCount = useCallback$1(function () {
+        if (!siteId) {
+            setTodayCount(0);
+            return;
+        }
+        loadSiteCalendarEvents(siteId).subscribe({
+            next: function (events) {
+                setTodayCount(countEventsOnDay(events, startOfDay(new Date())));
+            },
+            error: function (e) {
+                console.error(e);
+            }
+        });
+    }, [siteId]);
+    useEffect(function () {
+        refreshTodayCount();
+        var intervalId = window.setInterval(refreshTodayCount, 60000);
+        var handleUpdated = function () { return refreshTodayCount(); };
+        window.addEventListener(TASKS_UPDATED_EVENT, handleUpdated);
+        window.addEventListener(CALENDAR_UPDATED_EVENT, handleUpdated);
+        return function () {
+            window.clearInterval(intervalId);
+            window.removeEventListener(TASKS_UPDATED_EVENT, handleUpdated);
+            window.removeEventListener(CALENDAR_UPDATED_EVENT, handleUpdated);
+        };
+    }, [refreshTodayCount]);
+    var openCalendar = function () {
+        openCalendarDialog(dispatch, title, siteId !== null && siteId !== void 0 ? siteId : undefined);
+        refreshTodayCount();
+    };
+    return (React.createElement(Tooltip, { title: title },
+        React.createElement("span", null,
+            React.createElement(IconButton, __assign({ "aria-label": title, onClick: openCalendar, size: "large" }, props),
+                React.createElement(Badge, { badgeContent: todayCount > 0 ? todayCount : undefined, color: "primary", max: 99 },
+                    React.createElement(CalendarMonthRoundedIcon, null))))));
+}
+
+var PURPLE_BADGE_SX = {
+    '& .MuiBadge-badge': {
+        backgroundColor: '#9c27b0',
+        color: '#fff'
+    }
+};
+function ActiveWorkflowsToolbarButton(props) {
+    var _this = this;
+    var dispatch = useDispatch();
+    var siteId = useActiveSiteId();
+    var contentPath = usePreviewContentPath();
+    var title = typeof props.title === 'string' && props.title.trim() ? props.title : 'Active workflows';
+    var _a = useState([]), packages = _a[0], setPackages = _a[1];
+    var _b = useState(false), loading = _b[0], setLoading = _b[1];
+    var _c = useState(false), starting = _c[0], setStarting = _c[1];
+    var _d = useState(null), menuAnchor = _d[0], setMenuAnchor = _d[1];
+    var _e = useState(false), startDialogOpen = _e[0], setStartDialogOpen = _e[1];
+    var _f = useState([]), workflows = _f[0], setWorkflows = _f[1];
+    var workflowGroups = useMemo$1(function () { return groupPackagesByWorkflow(packages); }, [packages]);
+    var packageCount = packages.length;
+    var refreshPackages = useCallback$1(function () {
+        if (!siteId || !contentPath) {
+            setPackages([]);
+            return;
+        }
+        setLoading(true);
+        findPackagesByContentPath(siteId, contentPath, true, false).subscribe({
+            next: function (response) {
+                var _a, _b, _c;
+                setPackages((_c = (_b = (_a = response.response) === null || _a === void 0 ? void 0 : _a.result) === null || _b === void 0 ? void 0 : _b.packages) !== null && _c !== void 0 ? _c : []);
+                setLoading(false);
+            },
+            error: function (e) {
+                console.error(e);
+                setPackages([]);
+                setLoading(false);
+            }
+        });
+    }, [contentPath, siteId]);
+    useEffect(function () {
+        refreshPackages();
+        var intervalId = window.setInterval(refreshPackages, 30000);
+        var handleUpdated = function () { return refreshPackages(); };
+        window.addEventListener(WORKFLOWS_UPDATED_EVENT, handleUpdated);
+        return function () {
+            window.clearInterval(intervalId);
+            window.removeEventListener(WORKFLOWS_UPDATED_EVENT, handleUpdated);
+        };
+    }, [refreshPackages]);
+    var loadWorkflows = function () {
+        return new Promise(function (resolve, reject) {
+            if (!siteId) {
+                resolve([]);
+                return;
+            }
+            listWorkflows(siteId).subscribe({
+                next: function (response) {
+                    var _a, _b, _c;
+                    var list = (_c = (_b = (_a = response.response) === null || _a === void 0 ? void 0 : _a.result) === null || _b === void 0 ? void 0 : _b.workflows) !== null && _c !== void 0 ? _c : [];
+                    setWorkflows(list);
+                    resolve(list);
+                },
+                error: function (err) {
+                    console.error(err);
+                    reject(err);
+                }
+            });
+        });
+    };
+    var handleStartOnWorkflow = function (workflow) { return __awaiter(_this, void 0, void 0, function () {
+        var e_1;
+        return __generator(this, function (_a) {
+            switch (_a.label) {
+                case 0:
+                    if (!siteId || !contentPath) {
+                        return [2 /*return*/];
+                    }
+                    setStartDialogOpen(false);
+                    setStarting(true);
+                    _a.label = 1;
+                case 1:
+                    _a.trys.push([1, 3, 4, 5]);
+                    return [4 /*yield*/, startWorkflowPackageForContent(dispatch, siteId, contentPath, workflow)];
+                case 2:
+                    _a.sent();
+                    return [3 /*break*/, 5];
+                case 3:
+                    e_1 = _a.sent();
+                    console.error(e_1);
+                    window.alert('Unable to start workflow. Check Project Tools → Workflows and try again.');
+                    return [3 /*break*/, 5];
+                case 4:
+                    setStarting(false);
+                    return [7 /*endfinally*/];
+                case 5: return [2 /*return*/];
+            }
+        });
+    }); };
+    var handleStartWorkflow = function () { return __awaiter(_this, void 0, void 0, function () {
+        var available, _a, e_2;
+        return __generator(this, function (_b) {
+            switch (_b.label) {
+                case 0:
+                    if (!contentPath) {
+                        return [2 /*return*/];
+                    }
+                    _b.label = 1;
+                case 1:
+                    _b.trys.push([1, 7, , 8]);
+                    if (!workflows.length) return [3 /*break*/, 2];
+                    _a = workflows;
+                    return [3 /*break*/, 4];
+                case 2: return [4 /*yield*/, loadWorkflows()];
+                case 3:
+                    _a = _b.sent();
+                    _b.label = 4;
+                case 4:
+                    available = _a;
+                    if (!available.length) {
+                        window.alert('No workflows are configured for this site. Create one in Project Tools → Crafter Workflow.');
+                        return [2 /*return*/];
+                    }
+                    if (!(available.length === 1)) return [3 /*break*/, 6];
+                    return [4 /*yield*/, handleStartOnWorkflow(available[0])];
+                case 5:
+                    _b.sent();
+                    return [2 /*return*/];
+                case 6:
+                    setStartDialogOpen(true);
+                    return [3 /*break*/, 8];
+                case 7:
+                    e_2 = _b.sent();
+                    console.error(e_2);
+                    return [3 /*break*/, 8];
+                case 8: return [2 /*return*/];
+            }
+        });
+    }); };
+    var handleOpenWorkflowGroup = function (group) {
+        setMenuAnchor(null);
+        openWorkflowBoardForGroup(dispatch, group);
+    };
+    var handleClick = function (event) {
+        if (!contentPath) {
+            return;
+        }
+        if (packageCount === 0) {
+            handleStartWorkflow();
+            return;
+        }
+        if (workflowGroups.length === 1) {
+            openWorkflowBoardForGroup(dispatch, workflowGroups[0]);
+            return;
+        }
+        setMenuAnchor(event.currentTarget);
+    };
+    var tooltipTitle = !contentPath
+        ? 'Open a page in preview to see active workflows'
+        : packageCount === 0
+            ? "".concat(title, " \u2014 start a workflow for this page")
+            : packageCount === 1
+                ? "".concat(title, " \u2014 1 active package on this page")
+                : "".concat(title, " \u2014 ").concat(packageCount, " active packages on this page");
+    return (React.createElement(React.Fragment, null,
+        React.createElement(Tooltip, { title: tooltipTitle },
+            React.createElement("span", null,
+                React.createElement(IconButton, __assign({ "aria-label": title, onClick: handleClick, size: "large", disabled: !contentPath || loading || starting }, props),
+                    React.createElement(Badge, { badgeContent: packageCount > 0 ? packageCount : undefined, max: 99, sx: PURPLE_BADGE_SX }, starting ? React.createElement(CircularProgress, { size: 22, color: "inherit" }) : React.createElement(AccountTreeOutlinedIcon, null))))),
+        React.createElement(Menu$1, { anchorEl: menuAnchor, open: Boolean(menuAnchor), onClose: function () { return setMenuAnchor(null); }, anchorOrigin: { vertical: 'bottom', horizontal: 'right' }, transformOrigin: { vertical: 'top', horizontal: 'right' } }, workflowGroups.map(function (group) { return (React.createElement(MenuItem, { key: group.workflowId, onClick: function () { return handleOpenWorkflowGroup(group); } },
+            React.createElement(ListItemText$1, { primary: group.workflowName, secondary: "".concat(group.packages.length, " package").concat(group.packages.length === 1 ? '' : 's') }))); })),
+        React.createElement(Dialog, { open: startDialogOpen, onClose: function () { return setStartDialogOpen(false); }, fullWidth: true, maxWidth: "xs" },
+            React.createElement(DialogTitle, null, "Start a workflow"),
+            React.createElement(DialogContent, null,
+                React.createElement(Typography, { variant: "body2", color: "text.secondary", sx: { mb: 1 } }, "Choose a workflow for this page. A new package will be created on the first step with this content attached."),
+                React.createElement(List, { disablePadding: true, dense: true }, workflows.map(function (workflow) { return (React.createElement(ListItemButton, { key: workflow.id, onClick: function () { return handleStartOnWorkflow(workflow); }, disabled: starting },
+                    React.createElement(ListItemText$1, { primary: workflow.name, secondary: workflow.description || undefined }))); }))),
+            React.createElement(DialogActions, null,
+                React.createElement(Button, { onClick: function () { return setStartDialogOpen(false); }, disabled: starting }, "Cancel")))));
 }
 
 var SchemaInstallDialog = function (_a) {
@@ -12445,16 +15289,27 @@ var ColorSwatchPicker = function (_a) {
         React.createElement(Popover, { open: open, anchorEl: anchorEl, onClose: function () { return setAnchorEl(null); }, anchorOrigin: { vertical: 'bottom', horizontal: 'left' }, transformOrigin: { vertical: 'top', horizontal: 'left' }, PaperProps: { sx: { p: 1.5 } } }, grid)));
 };
 
-var projectToolsConfigurationWidgetId = 'org.rd.plugin.crafterwf.ProjectToolsConfiguration';
-/** Matches wf_workflow_step.name VARCHAR(255); UI cap keeps columns readable */
-var STEP_NAME_MAX_LENGTH = 80;
-var WORKFLOW_NAME_MAX_LENGTH = 255;
-
 function reorderSteps(steps, from, to) {
     var next = steps.slice();
     var removed = next.splice(from, 1)[0];
     next.splice(to, 0, removed);
     return next;
+}
+function mapDetailSteps(steps) {
+    var mapped = (steps || []).map(function (step, index) {
+        var actionType = normalizeStepActionType(step.actionType);
+        var resolvedAction = actionType !== STEP_ACTION_NONE ? actionType : stepActionTypeFromLegacy(step);
+        return __assign(__assign({}, step), { clientKey: step.id || "existing-".concat(index), color: normalizeStepColorId(step.color), isTerminal: !!step.isTerminal, allowAddPackage: step.allowAddPackage === true, actionType: resolvedAction });
+    });
+    mapped.forEach(function (step) {
+        if (step.actionSuccessStepId) {
+            var target = mapped.find(function (candidate) { return candidate.id === step.actionSuccessStepId; });
+            if (target) {
+                step.actionSuccessStepClientKey = target.clientKey;
+            }
+        }
+    });
+    return mapped;
 }
 var WorkflowEditorDialog = function (_a) {
     var open = _a.open, detail = _a.detail, onClose = _a.onClose, onSaved = _a.onSaved;
@@ -12463,17 +15318,32 @@ var WorkflowEditorDialog = function (_a) {
     var _c = useState(''), description = _c[0], setDescription = _c[1];
     var _d = useState(BOARD_BACKGROUND_SWATCHES[0].id), boardBackground = _d[0], setBoardBackground = _d[1];
     var _e = useState([]), steps = _e[0], setSteps = _e[1];
-    var _f = useState(false), saving = _f[0], setSaving = _f[1];
-    var _g = useState(), error = _g[0], setError = _g[1];
+    var _f = useState(false), stagingEnabled = _f[0], setStagingEnabled = _f[1];
+    var _g = useState(false), saving = _g[0], setSaving = _g[1];
+    var _h = useState(), error = _h[0], setError = _h[1];
     useEffect(function () {
         if (open && detail) {
             setName(detail.workflow.name || '');
             setDescription(detail.workflow.description || '');
             setBoardBackground(normalizeBoardBackgroundId(detail.workflow.backgroundColor || detail.workflow.backgroundUrl));
-            setSteps((detail.steps || []).map(function (step, index) { return (__assign(__assign({}, step), { clientKey: step.id || "existing-".concat(index), color: normalizeStepColorId(step.color), isTerminal: !!step.isTerminal })); }));
+            setSteps(mapDetailSteps(detail.steps || []));
             setError(undefined);
         }
     }, [open, detail]);
+    useEffect(function () {
+        if (!open || !siteId) {
+            return;
+        }
+        getPublishingTargets(siteId).subscribe({
+            next: function (response) {
+                var _a, _b;
+                setStagingEnabled(!!((_b = (_a = response.response) === null || _a === void 0 ? void 0 : _a.result) === null || _b === void 0 ? void 0 : _b.stagingEnabled));
+            },
+            error: function () {
+                setStagingEnabled(false);
+            }
+        });
+    }, [open, siteId]);
     var handleDragEnd = function (result) {
         if (!result.destination) {
             return;
@@ -12486,7 +15356,9 @@ var WorkflowEditorDialog = function (_a) {
                 clientKey: "new-".concat(Date.now(), "-").concat(Math.random()),
                 name: 'New Step',
                 color: STEP_COLOR_SWATCHES[0].id,
-                isTerminal: false
+                isTerminal: false,
+                allowAddPackage: false,
+                actionType: STEP_ACTION_NONE
             }
         ], false));
     };
@@ -12495,10 +15367,33 @@ var WorkflowEditorDialog = function (_a) {
             window.alert('A workflow must have at least one step.');
             return;
         }
-        setSteps(steps.filter(function (_, i) { return i !== index; }));
+        var removedKey = steps[index].clientKey;
+        setSteps(steps
+            .filter(function (_, i) { return i !== index; })
+            .map(function (step) {
+            return step.actionSuccessStepClientKey === removedKey
+                ? __assign(__assign({}, step), { actionSuccessStepClientKey: undefined, actionSuccessStepId: undefined }) : step;
+        }));
     };
     var updateStep = function (index, patch) {
         setSteps(steps.map(function (step, i) { return (i === index ? __assign(__assign({}, step), patch) : step); }));
+    };
+    var handleActionTypeChange = function (index, actionType) {
+        var patch = { actionType: actionType };
+        if (actionType === STEP_ACTION_NONE) {
+            patch.actionSuccessStepClientKey = undefined;
+            patch.actionSuccessStepId = undefined;
+        }
+        else {
+            var current = steps[index];
+            if (!current.actionSuccessStepClientKey && !current.actionSuccessStepId) {
+                var nextStep = steps[index + 1];
+                if (nextStep) {
+                    patch.actionSuccessStepClientKey = nextStep.clientKey;
+                }
+            }
+        }
+        updateStep(index, patch);
     };
     var handleSave = function () {
         if (!name.trim()) {
@@ -12523,9 +15418,14 @@ var WorkflowEditorDialog = function (_a) {
             workflow: __assign(__assign({}, detail.workflow), { name: name.trim(), description: description.trim(), backgroundColor: boardBackground }),
             steps: steps.map(function (step, index) { return ({
                 id: step.id,
+                clientKey: step.clientKey,
                 name: step.name.trim(),
                 color: normalizeStepColorId(step.color),
                 isTerminal: !!step.isTerminal,
+                allowAddPackage: !!step.allowAddPackage,
+                actionType: !step.actionType || step.actionType === STEP_ACTION_NONE ? STEP_ACTION_NONE : step.actionType,
+                actionSuccessStepId: step.actionSuccessStepId,
+                actionSuccessStepClientKey: step.actionSuccessStepClientKey,
                 position: (index + 1) * 1000
             }); })
         }).subscribe({
@@ -12565,32 +15465,78 @@ var WorkflowEditorDialog = function (_a) {
                 React.createElement(Button, { size: "small", startIcon: React.createElement(AddRoundedIcon, null), onClick: handleAddStep }, "Add step")),
             React.createElement(DragDropContext, { onDragEnd: handleDragEnd },
                 React.createElement(ConnectedDroppable, { droppableId: "workflow-steps" }, function (provided) { return (React.createElement(Stack, __assign({ spacing: 1, ref: provided.innerRef }, provided.droppableProps, { sx: { flex: 1, minHeight: 0, overflowY: 'auto', pr: 0.5 } }),
-                    steps.map(function (step, index) { return (React.createElement(PublicDraggable, { key: step.clientKey, draggableId: step.clientKey, index: index }, function (dragProvided) { return (React.createElement(Box, __assign({ ref: dragProvided.innerRef }, dragProvided.draggableProps, { sx: function (theme) { return ({
-                            display: 'flex',
-                            gap: 1,
-                            alignItems: 'center',
-                            p: 1.25,
-                            pl: 1,
-                            borderRadius: 1,
-                            border: "1px solid ".concat(theme.palette.divider),
-                            borderLeft: "4px solid ".concat(resolveStepColor(step.color)),
-                            bgcolor: 'background.paper'
-                        }); } }),
-                        React.createElement(Box, __assign({}, dragProvided.dragHandleProps, { sx: { color: 'text.secondary', flexShrink: 0 } }),
-                            React.createElement(DragIndicatorRoundedIcon, null)),
-                        React.createElement(Box, { sx: {
+                    steps.map(function (step, index) {
+                        var hasAction = !!step.actionType && step.actionType !== STEP_ACTION_NONE;
+                        var successValue = step.actionSuccessStepClientKey || step.actionSuccessStepId || SUCCESS_STEP_NONE;
+                        var successOptions = steps.filter(function (candidate) { return candidate.clientKey !== step.clientKey; });
+                        return (React.createElement(PublicDraggable, { key: step.clientKey, draggableId: step.clientKey, index: index }, function (dragProvided) { return (React.createElement(Box, __assign({ ref: dragProvided.innerRef }, dragProvided.draggableProps, { sx: function (theme) { return ({
                                 display: 'flex',
-                                flex: 1,
-                                minWidth: 0,
-                                alignItems: 'center',
-                                gap: 1.5,
-                                flexWrap: { xs: 'wrap', md: 'nowrap' }
-                            } },
-                            React.createElement(TextField, { label: "Step name", value: step.name, onChange: function (e) { return updateStep(index, { name: e.target.value }); }, size: "small", inputProps: { maxLength: STEP_NAME_MAX_LENGTH }, sx: { width: { xs: '100%', sm: 200, md: 220 }, flexShrink: 0 } }),
-                            React.createElement(ColorSwatchPicker, { label: "Color", swatches: STEP_COLOR_SWATCHES, value: normalizeStepColorId(step.color), onChange: function (color) { return updateStep(index, { color: color }); }, size: 22 }),
-                            React.createElement(FormControlLabel, { sx: { m: 0, flexShrink: 0 }, control: React.createElement(Checkbox, { size: "small", checked: !!step.isTerminal, onChange: function (e) { return updateStep(index, { isTerminal: e.target.checked }); } }), label: "Terminal" })),
-                        React.createElement(IconButton, { "aria-label": "Remove step", onClick: function () { return handleRemoveStep(index); }, sx: { alignSelf: 'center' } },
-                            React.createElement(DeleteOutlineRoundedIcon, null)))); })); }),
+                                flexDirection: 'column',
+                                gap: 1,
+                                p: 1.25,
+                                pl: 1,
+                                borderRadius: 1,
+                                border: "1px solid ".concat(theme.palette.divider),
+                                borderLeft: "4px solid ".concat(resolveStepColor(step.color)),
+                                bgcolor: 'background.paper'
+                            }); } }),
+                            React.createElement(Box, { sx: { display: 'flex', gap: 1, alignItems: 'center' } },
+                                React.createElement(Box, __assign({}, dragProvided.dragHandleProps, { sx: { color: 'text.secondary', flexShrink: 0 } }),
+                                    React.createElement(DragIndicatorRoundedIcon, null)),
+                                React.createElement(Box, { sx: {
+                                        display: 'flex',
+                                        flex: 1,
+                                        minWidth: 0,
+                                        alignItems: 'center',
+                                        gap: 1.5,
+                                        flexWrap: { xs: 'wrap', md: 'nowrap' }
+                                    } },
+                                    React.createElement(TextField, { label: "Step name", value: step.name, onChange: function (e) { return updateStep(index, { name: e.target.value }); }, size: "small", inputProps: { maxLength: STEP_NAME_MAX_LENGTH }, sx: { width: { xs: '100%', sm: 200, md: 220 }, flexShrink: 0 } }),
+                                    React.createElement(ColorSwatchPicker, { label: "Color", swatches: STEP_COLOR_SWATCHES, value: normalizeStepColorId(step.color), onChange: function (color) { return updateStep(index, { color: color }); }, size: 22 }),
+                                    React.createElement(FormControlLabel, { sx: { m: 0, flexShrink: 0 }, control: React.createElement(Checkbox, { size: "small", checked: !!step.isTerminal, onChange: function (e) { return updateStep(index, { isTerminal: e.target.checked }); } }), label: "Terminal" }),
+                                    React.createElement(FormControlLabel, { sx: { m: 0, flexShrink: 0 }, control: React.createElement(Checkbox, { size: "small", checked: !!step.allowAddPackage, onChange: function (e) { return updateStep(index, { allowAddPackage: e.target.checked }); } }), label: "Allow add package" })),
+                                React.createElement(IconButton, { "aria-label": "Remove step", onClick: function () { return handleRemoveStep(index); }, sx: { alignSelf: 'center' } },
+                                    React.createElement(DeleteOutlineRoundedIcon, null))),
+                            React.createElement(Box, { sx: { pl: 4.5, display: 'flex', flexDirection: 'column', gap: 1 } },
+                                React.createElement(RadioGroup, { value: step.actionType || STEP_ACTION_NONE, onChange: function (event) {
+                                        return handleActionTypeChange(index, event.target.value);
+                                    } },
+                                    React.createElement(FormControlLabel, { value: STEP_ACTION_NONE, control: React.createElement(Radio, { size: "small" }), label: "None", sx: { mb: 0.5 } }),
+                                    React.createElement(FormControl, { component: "fieldset", variant: "standard", sx: { mt: 0.5 } },
+                                        React.createElement(FormLabel, { component: "legend", sx: { typography: 'caption', color: 'text.secondary' } }, "Publish Actions"),
+                                        React.createElement(Box, { sx: { display: 'flex', flexWrap: 'wrap', gap: 0.5, pl: 0.5, pt: 0.25 } }, PUBLISH_ACTION_OPTIONS.map(function (option) { return (React.createElement(FormControlLabel, { key: option.value, value: option.value, control: React.createElement(Radio, { size: "small" }), label: option.label, disabled: option.requiresStaging && !stagingEnabled, sx: { mr: 1.5 } })); })))),
+                                React.createElement(FormControl, { size: "small", sx: { maxWidth: 320 }, disabled: !hasAction },
+                                    React.createElement(InputLabel, { id: "success-step-label-".concat(step.clientKey) }, "Step on success"),
+                                    React.createElement(Select, { labelId: "success-step-label-".concat(step.clientKey), label: "Step on success", value: successValue, renderValue: function (selected) {
+                                            var _a;
+                                            if (selected === SUCCESS_STEP_NONE) {
+                                                return 'None — stay on current step';
+                                            }
+                                            var target = successOptions.find(function (candidate) {
+                                                return candidate.clientKey === selected || candidate.id === selected;
+                                            });
+                                            return ((_a = target === null || target === void 0 ? void 0 : target.name) === null || _a === void 0 ? void 0 : _a.trim()) || 'Untitled step';
+                                        }, onChange: function (event) {
+                                            var value = event.target.value;
+                                            if (value === SUCCESS_STEP_NONE) {
+                                                updateStep(index, {
+                                                    actionSuccessStepClientKey: undefined,
+                                                    actionSuccessStepId: undefined
+                                                });
+                                            }
+                                            else {
+                                                updateStep(index, {
+                                                    actionSuccessStepClientKey: value,
+                                                    actionSuccessStepId: undefined
+                                                });
+                                            }
+                                        } },
+                                        React.createElement(MenuItem, { value: SUCCESS_STEP_NONE }, "None \u2014 stay on current step"),
+                                        successOptions.map(function (candidate) {
+                                            var _a;
+                                            return (React.createElement(MenuItem, { key: candidate.clientKey, value: candidate.clientKey }, ((_a = candidate.name) === null || _a === void 0 ? void 0 : _a.trim()) || 'Untitled step'));
+                                        })))))); }));
+                    }),
                     provided.placeholder)); }))),
         React.createElement(DialogActions, { sx: { flexShrink: 0, px: 2, py: 1.5 } },
             React.createElement(Button, { onClick: onClose, disabled: saving }, "Cancel"),
@@ -12728,39 +15674,6 @@ var WorkflowsTab = function (_a) {
             } }))));
 };
 
-function searchAuditLog(siteId, params) {
-    if (params === void 0) { params = {}; }
-    var query = new URLSearchParams({ siteId: siteId });
-    if (params.username) {
-        query.set('username', params.username);
-    }
-    if (params.operation) {
-        query.set('operation', params.operation);
-    }
-    if (params.targetType) {
-        query.set('targetType', params.targetType);
-    }
-    if (params.targetId) {
-        query.set('targetId', params.targetId);
-    }
-    if (params.q) {
-        query.set('q', params.q);
-    }
-    if (params.from) {
-        query.set('from', params.from);
-    }
-    if (params.to) {
-        query.set('to', params.to);
-    }
-    if (params.page != null) {
-        query.set('page', String(params.page));
-    }
-    if (params.pageSize != null) {
-        query.set('pageSize', String(params.pageSize));
-    }
-    return get("".concat(PLUGIN_SERVICE_BASE, "/audit/list.json?").concat(query.toString()));
-}
-
 var TARGET_TYPE_OPTIONS = [
     { value: '', label: 'All target types' },
     { value: 'task', label: 'Task' },
@@ -12772,7 +15685,9 @@ var OPERATION_OPTIONS = [
     { value: 'task_created', label: 'Task created' },
     { value: 'task_modified', label: 'Task modified' },
     { value: 'package_created', label: 'Package created' },
-    { value: 'package_step_changed', label: 'Package step changed' }
+    { value: 'package_step_changed', label: 'Package step changed' },
+    { value: 'package_step_action', label: 'Automatic step action' },
+    { value: 'package_modified', label: 'Package modified' }
 ];
 function formatDate(value) {
     if (!value) {
@@ -12968,10 +15883,13 @@ var plugin = {
             'org.rd.plugin.crafterwf.notificationsToolbarButton': NotificationsToolbarButton,
             'org.rd.plugin.crafterwf.notificationsPanel': NotificationsPanel,
             'org.rd.plugin.crafterwf.tasksToolbarButton': TasksToolbarButton,
-            'org.rd.plugin.crafterwf.tasksPanel': TasksPanel
+            'org.rd.plugin.crafterwf.tasksPanel': TasksPanel,
+            'org.rd.plugin.crafterwf.calendarToolbarButton': CalendarToolbarButton,
+            'org.rd.plugin.crafterwf.calendarDialog': CalendarDialog,
+            'org.rd.plugin.crafterwf.activeWorkflowsToolbarButton': ActiveWorkflowsToolbarButton
         },
         _b[projectToolsConfigurationWidgetId] = ProjectToolsConfiguration,
         _b)
 };
 
-export { Board, ContentCommentsPanel, ContentCommentsToolbarButton, NotificationsPanel, NotificationsToolbarButton, OpenBoardDialogPanelButton, ProjectToolsConfiguration, TasksPanel, TasksToolbarButton, plugin as default, projectToolsConfigurationWidgetId };
+export { ActiveWorkflowsToolbarButton, Board, CalendarDialog, CalendarToolbarButton, ContentCommentsPanel, ContentCommentsToolbarButton, NotificationsPanel, NotificationsToolbarButton, OpenBoardDialogPanelButton, ProjectToolsConfiguration, TasksPanel, TasksToolbarButton, plugin as default, projectToolsConfigurationWidgetId };

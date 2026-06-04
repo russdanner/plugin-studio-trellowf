@@ -1,6 +1,7 @@
 import * as React from 'react';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
+import SettingsRoundedIcon from '@mui/icons-material/SettingsRounded';
 
 import {
   Box,
@@ -16,7 +17,8 @@ import {
   TextField,
   Stack,
   Tooltip,
-  CircularProgress
+  CircularProgress,
+  IconButton
 } from '@mui/material';
 
 import { DragDropContext, Draggable, Droppable } from 'react-beautiful-dnd';
@@ -31,9 +33,13 @@ import {
   movePackage,
   mapBoardResponse,
   BoardApiResponse,
-  BoardView
+  BoardView,
+  getPackageActionFailureMessage
 } from '../api/workflowApi';
 import { resolveBoardBackgroundColor, resolveStepColor } from '../colors';
+import { notifyWorkflowsUpdated } from '../utils/activeWorkflows';
+import { showStudioErrorSnack } from '../utils/showStudioErrorSnack';
+import { getStepActionDescriptions, getStepActionLabel, hasPublishStepAction } from '../stepActions';
 
 export interface BoardProps {
   /** Widget config may still pass boardId; treated as workflowId */
@@ -41,6 +47,46 @@ export interface BoardProps {
   workflowId?: string;
   /** When set, opens the package card details after the board loads */
   openPackageId?: string;
+}
+
+interface PendingStepActionMove {
+  cardId: string;
+  sourceListId: string;
+  sourceIndex: number;
+  targetListId: string;
+  targetIndex: number;
+  cardName: string;
+  stepName: string;
+  actionLabel: string;
+}
+
+type BoardLists = NonNullable<BoardView['lists']>;
+
+function moveCardBetweenLists(
+  lists: BoardLists,
+  cardId: string,
+  sourceListId: string,
+  targetListId: string,
+  targetIndex: number
+): BoardLists | null {
+  const sourceList = lists.find((list) => list.id === sourceListId);
+  const card = sourceList?.cards.find((item) => item.id === cardId);
+  if (!sourceList || !card || !lists.some((list) => list.id === targetListId)) {
+    return null;
+  }
+
+  return lists.map((list) => {
+    if (list.id === sourceListId) {
+      return { ...list, cards: list.cards.filter((item) => item.id !== cardId) };
+    }
+    if (list.id === targetListId) {
+      const cards = list.cards.filter((item) => item.id !== cardId);
+      const nextCards = [...cards];
+      nextCards.splice(targetIndex, 0, card);
+      return { ...list, cards: nextCards };
+    }
+    return list;
+  });
 }
 
 const Board = ({ boardId, workflowId: workflowIdProp, openPackageId: initialOpenPackageId }: BoardProps) => {
@@ -58,6 +104,9 @@ const Board = ({ boardId, workflowId: workflowIdProp, openPackageId: initialOpen
 
   const [openPackageId, setOpenPackageId] = React.useState<string | null>(initialOpenPackageId ?? null);
   const pendingOpenPackageId = React.useRef<string | null>(initialOpenPackageId ?? null);
+  const [pendingStepActionMove, setPendingStepActionMove] = React.useState<PendingStepActionMove | null>(null);
+  const pendingStepActionMoveRef = React.useRef<PendingStepActionMove | null>(null);
+  const [movingCard, setMovingCard] = React.useState(false);
 
   const [state, setState] = useState<{
     board: BoardView['board'] | null;
@@ -86,16 +135,92 @@ const Board = ({ boardId, workflowId: workflowIdProp, openPackageId: initialOpen
     }
   }, [loading, state.lists]);
 
+  useEffect(() => {
+    pendingStepActionMoveRef.current = pendingStepActionMove;
+  }, [pendingStepActionMove]);
+
+  const applyListsUpdate = (lists: BoardLists) => {
+    setState((prev) => ({ ...prev, lists }));
+  };
+
   const onDragEnd = (result) => {
+    if (!result.destination) {
+      return;
+    }
+
     const cardId = result.draggableId;
     const targetListIdIndex = result.destination.index;
     const targetListId = result.destination.droppableId;
     const sourceListIndex = result.source.index;
     const sourceListId = result.source.droppableId;
 
-    if (sourceListId === targetListId && sourceListIndex == targetListIdIndex) return;
+    if (sourceListId === targetListId && sourceListIndex === targetListIdIndex) {
+      return;
+    }
+
+    const sourceList = state.lists?.find((list) => list.id === sourceListId);
+    const targetList = state.lists?.find((list) => list.id === targetListId);
+    const card = sourceList?.cards.find((item) => item.id === cardId);
+
+    if (
+      sourceListId !== targetListId &&
+      targetList &&
+      card &&
+      hasPublishStepAction(targetList.actionType)
+    ) {
+      const actionLabel = getStepActionLabel(targetList.actionType);
+      if (actionLabel && state.lists) {
+        const nextLists = moveCardBetweenLists(
+          state.lists,
+          cardId,
+          sourceListId,
+          targetListId,
+          targetListIdIndex
+        );
+        if (nextLists) {
+          applyListsUpdate(nextLists);
+        }
+        setPendingStepActionMove({
+          cardId,
+          sourceListId,
+          sourceIndex: sourceListIndex,
+          targetListId,
+          targetIndex: targetListIdIndex,
+          cardName: card.name,
+          stepName: targetList.name,
+          actionLabel
+        });
+        return;
+      }
+    }
 
     moveCard(cardId, sourceListId, targetListId, targetListIdIndex);
+  };
+
+  const handleCancelStepActionMove = () => {
+    const pending = pendingStepActionMove;
+    if (pending && state.lists) {
+      const revertedLists = moveCardBetweenLists(
+        state.lists,
+        pending.cardId,
+        pending.targetListId,
+        pending.sourceListId,
+        pending.sourceIndex
+      );
+      if (revertedLists) {
+        applyListsUpdate(revertedLists);
+      }
+    }
+    setPendingStepActionMove(null);
+  };
+
+  const handleConfirmStepActionMove = () => {
+    if (!pendingStepActionMove) {
+      return;
+    }
+    const { cardId, sourceListId, targetListId, targetIndex } = pendingStepActionMove;
+    setPendingStepActionMove(null);
+    moveCard(cardId, sourceListId, targetListId, targetIndex, { skipOptimistic: true });
   };
 
   const handleCreateCard = () => {
@@ -118,6 +243,17 @@ const Board = ({ boardId, workflowId: workflowIdProp, openPackageId: initialOpen
     setCreateCardOpen(false);
   };
 
+  const notifyUserError = useCallback((message: string) => {
+    showStudioErrorSnack(message);
+  }, []);
+
+  const showStepActionFailure = (response: unknown) => {
+    const message = getPackageActionFailureMessage(response);
+    if (message) {
+      notifyUserError(message);
+    }
+  };
+
   const addCardToList = (listId: string, title: string, desc: string, color: string) => {
     if (!siteId) {
       setError({ code: '1001', message: 'Site is not available' } as ApiResponse);
@@ -126,12 +262,14 @@ const Board = ({ boardId, workflowId: workflowIdProp, openPackageId: initialOpen
 
     setCreating(true);
     createPackage(siteId, listId, title, desc, color).subscribe({
-      next: () => {
+      next: (response) => {
         setCreating(false);
         setError(undefined);
         setCreateCardOpen(false);
         setNewCardTitle('');
         setNewCardDescription('');
+        showStepActionFailure(response);
+        notifyWorkflowsUpdated();
         loadBoardData();
       },
       error(e) {
@@ -144,23 +282,40 @@ const Board = ({ boardId, workflowId: workflowIdProp, openPackageId: initialOpen
     });
   };
 
-  const moveCard = (cardId: string, sourceListId: string, targetListId: string, targetListIdIndex: number) => {
-    let sourceList = state.lists?.find((list) => list.id === sourceListId);
-    let targetList = state.lists?.find((list) => list.id === targetListId);
-    let card = sourceList?.cards.find((c) => c.id === cardId);
-
-    if (sourceList && targetList && card) {
-      sourceList.cards = sourceList.cards.filter((curCard) => curCard.id != cardId);
-      targetList.cards.splice(targetListIdIndex, 0, card);
+  const moveCard = (
+    cardId: string,
+    sourceListId: string,
+    targetListId: string,
+    targetListIdIndex: number,
+    options?: { skipOptimistic?: boolean }
+  ) => {
+    if (!options?.skipOptimistic && state.lists) {
+      const nextLists = moveCardBetweenLists(
+        state.lists,
+        cardId,
+        sourceListId,
+        targetListId,
+        targetListIdIndex
+      );
+      if (nextLists) {
+        applyListsUpdate(nextLists);
+      }
     }
 
+    setMovingCard(true);
     movePackage(siteId, cardId, targetListId, targetListIdIndex).subscribe({
-      next: () => loadBoardData(),
+      next: (response) => {
+        setMovingCard(false);
+        showStepActionFailure(response);
+        loadBoardData();
+      },
       error(e) {
         console.error(e);
-        setError(
-          e.response?.response ?? ({ code: '?', message: 'Unknown Error. Check browser console.' } as ApiResponse)
-        );
+        setMovingCard(false);
+        const apiError =
+          e.response?.response ?? ({ code: '?', message: 'Failed to move package. Check browser console.' } as ApiResponse);
+        notifyUserError(apiError.message || 'Failed to move package.');
+        setError(apiError);
         loadBoardData();
       }
     });
@@ -174,10 +329,24 @@ const Board = ({ boardId, workflowId: workflowIdProp, openPackageId: initialOpen
     loadBoard(siteId, workflowId).subscribe({
       next: (response) => {
         const mapped = mapBoardResponse(response.response.result as BoardApiResponse);
+        let lists = mapped.lists;
+        const pending = pendingStepActionMoveRef.current;
+        if (pending) {
+          const previewLists = moveCardBetweenLists(
+            lists,
+            pending.cardId,
+            pending.sourceListId,
+            pending.targetListId,
+            pending.targetIndex
+          );
+          if (previewLists) {
+            lists = previewLists;
+          }
+        }
         setError(undefined);
         setState({
           board: mapped.board,
-          lists: mapped.lists
+          lists
         });
         setLoading(false);
       },
@@ -198,7 +367,11 @@ const Board = ({ boardId, workflowId: workflowIdProp, openPackageId: initialOpen
 
     setLoading(true);
     loadBoardData();
-    const intervalRef = setInterval(loadBoardData, 5000);
+    const intervalRef = setInterval(() => {
+      if (!pendingStepActionMoveRef.current) {
+        loadBoardData();
+      }
+    }, 5000);
     return () => clearInterval(intervalRef);
   }, [siteId, workflowId]);
 
@@ -312,13 +485,67 @@ const Board = ({ boardId, workflowId: workflowIdProp, openPackageId: initialOpen
                     boxShadow: theme.shadows[1]
                   })}
                 >
-                  <Typography
-                    variant="subtitle2"
-                    component="h2"
-                    sx={{ mb: 0.75, fontWeight: 600, letterSpacing: 0.02, flexShrink: 0 }}
+                  <Stack
+                    direction="row"
+                    alignItems="center"
+                    justifyContent="space-between"
+                    spacing={0.5}
+                    sx={{ mb: 0.75, flexShrink: 0, minWidth: 0, pr: 0.25 }}
                   >
-                    {list.name}
-                  </Typography>
+                    <Typography
+                      variant="subtitle2"
+                      component="h2"
+                      sx={{
+                        fontWeight: 600,
+                        letterSpacing: 0.02,
+                        minWidth: 0,
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap'
+                      }}
+                    >
+                      {list.name}
+                    </Typography>
+                    {hasPublishStepAction(list.actionType) && (
+                      <Tooltip
+                        arrow
+                        placement="top"
+                        enterDelay={200}
+                        title={
+                          <Stack component="span" spacing={0.25} sx={{ py: 0.25 }}>
+                            <Typography
+                              component="span"
+                              variant="caption"
+                              sx={{ fontWeight: 600, display: 'block' }}
+                            >
+                              Automatic actions
+                            </Typography>
+                            {getStepActionDescriptions(list.actionType).map((description) => (
+                              <Typography key={description} component="span" variant="caption" sx={{ display: 'block' }}>
+                                • {description}
+                              </Typography>
+                            ))}
+                          </Stack>
+                        }
+                      >
+                        <IconButton
+                          size="small"
+                          aria-label={`Automatic actions for ${list.name}`}
+                          sx={(theme) => ({
+                            flexShrink: 0,
+                            p: 0.35,
+                            color: theme.palette.text.secondary,
+                            '&:hover': {
+                              color: theme.palette.primary.main,
+                              bgcolor: 'action.hover'
+                            }
+                          })}
+                        >
+                          <SettingsRoundedIcon sx={{ fontSize: 17 }} />
+                        </IconButton>
+                      </Tooltip>
+                    )}
+                  </Stack>
 
                   <Droppable droppableId={list.id}>
                     {(provided) => (
@@ -366,24 +593,26 @@ const Board = ({ boardId, workflowId: workflowIdProp, openPackageId: initialOpen
                       </Box>
                     )}
                   </Droppable>
-                  <Button
-                    size="small"
-                    variant="text"
-                    aria-label="add package"
-                    onClick={() => handleAddCardToList(list.id)}
-                    sx={(theme) => ({
-                      flexShrink: 0,
-                      alignSelf: 'stretch',
-                      mt: 'auto',
-                      py: 0.75,
-                      borderTop: `1px solid ${theme.palette.divider}`,
-                      borderRadius: 0,
-                      justifyContent: 'flex-start',
-                      fontWeight: 600
-                    })}
-                  >
-                    Add package
-                  </Button>
+                  {list.allowAddPackage && (
+                    <Button
+                      size="small"
+                      variant="text"
+                      aria-label="add package"
+                      onClick={() => handleAddCardToList(list.id)}
+                      sx={(theme) => ({
+                        flexShrink: 0,
+                        alignSelf: 'stretch',
+                        mt: 'auto',
+                        py: 0.75,
+                        borderTop: `1px solid ${theme.palette.divider}`,
+                        borderRadius: 0,
+                        justifyContent: 'flex-start',
+                        fontWeight: 600
+                      })}
+                    >
+                      Add package
+                    </Button>
+                  )}
                 </Paper>
               ))}
           </Box>
@@ -438,6 +667,33 @@ const Board = ({ boardId, workflowId: workflowIdProp, openPackageId: initialOpen
           </Button>
           <Button onClick={handleCreateCard} disabled={creating}>
             {creating ? 'Creating…' : 'Create'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog
+        open={!!pendingStepActionMove}
+        onClose={handleCancelStepActionMove}
+        fullWidth
+        maxWidth="sm"
+      >
+        <DialogTitle>Confirm automatic step action</DialogTitle>
+        <DialogContent>
+          <Typography variant="body1" sx={{ mt: 0.5 }}>
+            Moving <strong>{pendingStepActionMove?.cardName}</strong> to{' '}
+            <strong>{pendingStepActionMove?.stepName}</strong> will automatically perform{' '}
+            <strong>{pendingStepActionMove?.actionLabel}</strong> on the package&apos;s attached content.
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
+            Do you want to continue?
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleCancelStepActionMove} disabled={movingCard}>
+            Cancel
+          </Button>
+          <Button onClick={handleConfirmStepActionMove} variant="contained" disabled={movingCard}>
+            {movingCard ? 'Moving…' : 'Confirm'}
           </Button>
         </DialogActions>
       </Dialog>

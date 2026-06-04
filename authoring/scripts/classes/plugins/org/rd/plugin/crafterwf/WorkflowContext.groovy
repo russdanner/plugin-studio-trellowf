@@ -18,6 +18,7 @@ import plugins.org.rd.plugin.crafterwf.service.TaskService
 import plugins.org.rd.plugin.crafterwf.service.WorkflowAdminService
 import plugins.org.rd.plugin.crafterwf.service.WorkflowBoardService
 import plugins.org.rd.plugin.crafterwf.service.WorkflowPackageService
+import plugins.org.rd.plugin.crafterwf.service.WorkflowStepActionService
 
 /**
  * Factory for plugin services backed by Studio's JDBC pool.
@@ -52,7 +53,11 @@ class WorkflowContext {
         this.packageService = new WorkflowPackageService(
             packageDao, attachmentDao, commentService, stepDao, workflowDao, auditLogService
         )
-        this.adminService = new WorkflowAdminService(db, workflowDao, stepDao, packageDao)
+        def stepActionService = new WorkflowStepActionService(
+            stepDao, packageDao, attachmentDao, auditLogService, applicationContext, packageService
+        )
+        packageService.setStepActionService(stepActionService)
+        this.adminService = new WorkflowAdminService(db, workflowDao, stepDao, packageDao, applicationContext)
     }
 
     static WorkflowContext create(def applicationContext, def pluginConfig = null, boolean ignoredAutoMigrate = true) {

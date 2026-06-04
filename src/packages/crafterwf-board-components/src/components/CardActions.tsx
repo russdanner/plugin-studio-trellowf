@@ -32,6 +32,7 @@ import CardRecord from '../types/CardRecord';
 import CardDetailsRecord from '../types/CardDetailsRecord';
 import { attachContent, archivePackage } from '../api/workflowApi';
 import { resolveAttachmentLabel } from '../utils/attachmentUtils';
+import { notifyWorkflowsUpdated } from '../utils/activeWorkflows';
 
 export interface CardActionsProps {
   card: CardRecord;
@@ -95,7 +96,10 @@ const CardActions = ({
 
   const attachContentToPackage = (contentName: string, contentPath: string) => {
     attachContent(siteId, card.id, contentPath, contentName, serverAddress).subscribe({
-      next: () => onDetailsChanged?.(),
+      next: () => {
+        notifyWorkflowsUpdated();
+        onDetailsChanged?.();
+      },
       error(e) {
         console.error(e);
       }
@@ -251,7 +255,10 @@ const CardActions = ({
 
   const handleArchivePackage = () => {
     archivePackage(siteId, card.id).subscribe({
-      next: () => onPackageChanged?.(),
+      next: () => {
+        notifyWorkflowsUpdated();
+        onPackageChanged?.();
+      },
       error(e) {
         console.error(e);
       }

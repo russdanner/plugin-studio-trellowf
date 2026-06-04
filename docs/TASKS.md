@@ -32,7 +32,7 @@ User-assigned work items with optional links to workflow packages, content paths
 
 See [API_CONTRACT.md](./API_CONTRACT.md) — `task/*` endpoints:
 
-- `task/list.json` — list by assignee with optional target filter
+- `task/list.json` — list by assignee with optional target filter; pass `allTasks=true` (or `scope=all`) for all site tasks
 - `task/get.json` — single task by ID
 - `task/create.json`, `task/update.json`, `task/complete.json`, `task/archive.json`
 - `task/open-count.json` — returns `{ openCount, overdueCount }` for toolbar badge
@@ -55,8 +55,10 @@ Each audit-worthy task event also writes to **`wf_audit_log`** (see [AUDIT_LOG.m
 
 | Widget | Purpose |
 |--------|---------|
-| `tasksToolbarButton` | Tools panel button with open/overdue badge |
-| `tasksPanel` | Task list with inline edit, assignee picker, due date, priority |
+| `tasksToolbarButton` / `tasksPanel` | Tasks list (assignee-scoped) with optional calendar tab |
+| `calendarToolbarButton` / `calendarPanel` | Site calendar (day view default, today’s events); aggregates date-based items from multiple sources |
+
+The calendar uses a generic `CalendarEvent` model. Tasks are the first source (`sourceId: task`); additional sources (e.g. campaigns) can be registered in `loadSiteCalendarEvents`.
 
 Tasks can also be created from a **WorkflowPackage** card detail dialog.
 

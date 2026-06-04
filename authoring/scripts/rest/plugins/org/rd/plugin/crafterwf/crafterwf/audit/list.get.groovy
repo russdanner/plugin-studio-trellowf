@@ -14,7 +14,9 @@ def filters = [
     operation : params.operation,
     targetType: params.targetType,
     targetId  : params.targetId,
-    q         : params.q ?: params.query
+    q         : params.q ?: params.query,
+    sortBy    : params.sortBy,
+    sortOrder : params.sortOrder
 ]
 
 if (params.from) {

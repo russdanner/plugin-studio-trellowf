@@ -96,7 +96,7 @@ export function openNotificationTarget(
           ) {
             openWorkflowPackage(dispatch, task.targetWorkflowId, task.targetId);
           } else {
-            dispatch(buildOpenIcePanelAction('Tasks', TASKS_PANEL_WIDGET_ID) as never);
+            dispatch(buildOpenIcePanelAction('Tasks', TASKS_PANEL_WIDGET_ID, siteId) as never);
           }
         },
         error(e) {

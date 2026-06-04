@@ -21,6 +21,8 @@ export interface WorkflowSummary {
   packageCount: number;
 }
 
+import { StepActionType } from '../stepActions';
+
 export interface WorkflowStepDto {
   id?: string;
   name: string;
@@ -28,6 +30,21 @@ export interface WorkflowStepDto {
   position?: number;
   color?: string;
   isTerminal?: boolean;
+  allowAddPackage?: boolean;
+  clientKey?: string;
+  actionType?: StepActionType;
+  actionSuccessStepId?: string;
+  actionSuccessStepClientKey?: string;
+  /** @deprecated legacy boolean flags — use actionType */
+  actionRequestPublishStaging?: boolean;
+  actionRequestPublishLive?: boolean;
+  actionPublishStaging?: boolean;
+  actionPublishLive?: boolean;
+}
+
+export interface PublishingTargetsInfo {
+  stagingEnabled: boolean;
+  targets?: string[];
 }
 
 export interface WorkflowDetail {
@@ -90,5 +107,11 @@ export function saveWorkflowDefinition(siteId: string, workflowId: string, paylo
       workflow: payload.workflow,
       steps: payload.steps
     }
+  );
+}
+
+export function getPublishingTargets(siteId: string) {
+  return get(
+    `${PLUGIN_SERVICE_BASE}/admin/publishing/targets.json?siteId=${encodeURIComponent(siteId)}`
   );
 }

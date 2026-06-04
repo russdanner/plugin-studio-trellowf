@@ -41,3 +41,17 @@ method org.craftercms.studio.api.v1.service.security.SecurityService getUserProf
 method org.craftercms.studio.api.v2.service.security.UserService getUserByIdOrUsername long java.lang.String
 method org.craftercms.studio.api.v2.dal.User getId
 method javax.servlet.http.HttpServletRequest getRemoteUser
+
+# Publishing / workflow step actions (bean: studio.workflowService)
+method org.craftercms.studio.api.v2.service.workflow.WorkflowService requestPublish java.lang.String java.util.List java.util.List java.lang.String java.time.ZonedDateTime java.lang.String boolean
+method org.craftercms.studio.api.v2.service.workflow.WorkflowService publish java.lang.String java.util.List java.util.List java.lang.String java.time.ZonedDateTime java.lang.String
+
+# Publishing targets (bean: publishService)
+method org.craftercms.studio.api.v2.service.publish.PublishService getAvailablePublishingTargets java.lang.String
+method org.craftercms.studio.model.publish.PublishingTarget getName
+method org.craftercms.studio.model.publish.PublishingTarget getEnvironment
+
+# Site publishing config fallback (bean: cstudioServicesConfig)
+method org.craftercms.studio.api.v1.service.configuration.ServicesConfig getLiveEnvironment java.lang.String
+method org.craftercms.studio.api.v1.service.configuration.ServicesConfig isStagingEnvironmentEnabled java.lang.String
+method org.craftercms.studio.api.v1.service.configuration.ServicesConfig getStagingEnvironment java.lang.String

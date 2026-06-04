@@ -49,7 +49,9 @@ const OPERATION_OPTIONS = [
   { value: 'task_created', label: 'Task created' },
   { value: 'task_modified', label: 'Task modified' },
   { value: 'package_created', label: 'Package created' },
-  { value: 'package_step_changed', label: 'Package step changed' }
+  { value: 'package_step_changed', label: 'Package step changed' },
+  { value: 'package_step_action', label: 'Automatic step action' },
+  { value: 'package_modified', label: 'Package modified' }
 ];
 
 function formatDate(value?: string) {

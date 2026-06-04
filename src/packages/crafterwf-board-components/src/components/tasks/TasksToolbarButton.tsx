@@ -48,7 +48,7 @@ export function TasksToolbarButton(props: Record<string, unknown>) {
   }, [refreshOpenCount]);
 
   const openTasksPanel = () => {
-    dispatch(buildOpenIcePanelAction(title, TASKS_PANEL_WIDGET_ID) as never);
+    dispatch(buildOpenIcePanelAction(title, TASKS_PANEL_WIDGET_ID, siteId ?? undefined) as never);
     refreshOpenCount();
   };
 

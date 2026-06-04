@@ -7,7 +7,9 @@ export type AuditOperation =
   | 'task_created'
   | 'task_modified'
   | 'package_created'
-  | 'package_step_changed';
+  | 'package_step_changed'
+  | 'package_step_action'
+  | 'package_modified';
 
 export interface AuditLogEntry {
   id: string;
@@ -41,6 +43,8 @@ export interface AuditLogSearchParams {
   to?: string;
   page?: number;
   pageSize?: number;
+  sortBy?: 'createdOn' | 'username' | 'operation' | 'note';
+  sortOrder?: 'asc' | 'desc';
 }
 
 export function searchAuditLog(siteId: string, params: AuditLogSearchParams = {}) {
@@ -72,5 +76,29 @@ export function searchAuditLog(siteId: string, params: AuditLogSearchParams = {}
   if (params.pageSize != null) {
     query.set('pageSize', String(params.pageSize));
   }
+  if (params.sortBy) {
+    query.set('sortBy', params.sortBy);
+  }
+  if (params.sortOrder) {
+    query.set('sortOrder', params.sortOrder);
+  }
   return get(`${PLUGIN_SERVICE_BASE}/audit/list.json?${query.toString()}`);
+}
+
+export function listPackageAuditLog(
+  siteId: string,
+  packageId: string,
+  page = 1,
+  pageSize = 10,
+  sortBy: AuditLogSearchParams['sortBy'] = 'createdOn',
+  sortOrder: AuditLogSearchParams['sortOrder'] = 'desc'
+) {
+  return searchAuditLog(siteId, {
+    targetType: 'package',
+    targetId: packageId,
+    page,
+    pageSize,
+    sortBy,
+    sortOrder
+  });
 }

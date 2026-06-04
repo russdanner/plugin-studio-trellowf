@@ -14,7 +14,7 @@ class WorkflowPackageDao {
         db.withSql { sql ->
             return sql.rows(
                 'SELECT id, workflow_id, workflow_step_id, site_id, title, description, position, ' +
-                'cover_color, status, created_by, created_on, modified_by, modified_on, closed_on FROM ' +
+                'cover_color, due_on, status, created_by, created_on, modified_by, modified_on, closed_on FROM ' +
                 db.table('wf_workflow_package') +
                 ' WHERE site_id = ? AND workflow_id = ? AND status = \'active\' ' +
                 'ORDER BY workflow_step_id, position ASC',
@@ -27,7 +27,7 @@ class WorkflowPackageDao {
         db.withSql { sql ->
             def row = sql.firstRow(
                 'SELECT id, workflow_id, workflow_step_id, site_id, title, description, position, ' +
-                'cover_color, status, created_by, created_on, modified_by, modified_on, closed_on FROM ' +
+                'cover_color, due_on, status, created_by, created_on, modified_by, modified_on, closed_on FROM ' +
                 db.table('wf_workflow_package') + ' WHERE site_id = ? AND id = ?',
                 [siteId, packageId]
             )
@@ -60,6 +60,64 @@ class WorkflowPackageDao {
                 ' SET workflow_step_id = ?, position = ?, modified_by = ?, modified_on = ? ' +
                 'WHERE site_id = ? AND id = ?',
                 [workflowStepId, position, userId, now, siteId, packageId]
+            )
+        }
+    }
+
+    void updateTitle(String siteId, String packageId, String title, Long userId) {
+        def now = WorkflowDb.now()
+        db.withSql { sql ->
+            sql.executeUpdate(
+                'UPDATE ' + db.table('wf_workflow_package') +
+                ' SET title = ?, modified_by = ?, modified_on = ? WHERE site_id = ? AND id = ?',
+                [title, userId, now, siteId, packageId]
+            )
+        }
+    }
+
+    List<Map> findScheduledForCalendar(String siteId) {
+        db.withSql { sql ->
+            return sql.rows(
+                'SELECT p.id, p.workflow_id, p.site_id, p.title, p.due_on, p.status, ' +
+                'w.name AS workflow_name, w.background_url AS workflow_background_url ' +
+                'FROM ' + db.table('wf_workflow_package') + ' p ' +
+                'INNER JOIN ' + db.table('wf_workflow') + ' w ON w.id = p.workflow_id AND w.site_id = p.site_id ' +
+                'WHERE p.site_id = ? AND p.status = \'active\' AND p.due_on IS NOT NULL ' +
+                'ORDER BY p.due_on ASC, p.title ASC',
+                [siteId]
+            ).collect {
+                [
+                    id                       : it.id,
+                    workflow_id              : it.workflow_id,
+                    site_id                  : it.site_id,
+                    title                    : it.title,
+                    due_on                   : it.due_on,
+                    status                   : it.status,
+                    workflow_name            : it.workflow_name,
+                    workflow_background_url  : it.workflow_background_url
+                ]
+            }
+        }
+    }
+
+    void updateDueOn(String siteId, String packageId, Date dueOn, Long userId) {
+        def now = WorkflowDb.now()
+        db.withSql { sql ->
+            sql.executeUpdate(
+                'UPDATE ' + db.table('wf_workflow_package') +
+                ' SET due_on = ?, modified_by = ?, modified_on = ? WHERE site_id = ? AND id = ?',
+                [dueOn, userId, now, siteId, packageId]
+            )
+        }
+    }
+
+    void updateDescription(String siteId, String packageId, String description, Long userId) {
+        def now = WorkflowDb.now()
+        db.withSql { sql ->
+            sql.executeUpdate(
+                'UPDATE ' + db.table('wf_workflow_package') +
+                ' SET description = ?, modified_by = ?, modified_on = ? WHERE site_id = ? AND id = ?',
+                [description ?: '', userId, now, siteId, packageId]
             )
         }
     }
@@ -139,6 +197,7 @@ class WorkflowPackageDao {
             description      : row.description,
             position         : row.position,
             cover_color      : row.cover_color,
+            due_on           : row.due_on,
             status           : row.status,
             created_by       : row.created_by,
             created_on       : row.created_on,

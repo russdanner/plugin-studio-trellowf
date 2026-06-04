@@ -30,6 +30,11 @@ class TaskService {
         return toDtos(siteId, rows)
     }
 
+    List<Map> listSiteTasks(String siteId, boolean includeComplete = true, boolean includeArchived = false) {
+        def rows = taskDao.findBySite(siteId, includeComplete, includeArchived)
+        return toDtos(siteId, rows)
+    }
+
     List<Map> listTasksByTarget(String siteId, String targetType, String targetId,
                                 boolean includeComplete = true, boolean includeArchived = false) {
         requireTarget(targetType, targetId)
@@ -48,18 +53,21 @@ class TaskService {
     }
 
     Map createTask(String siteId, String title, String priority, Long assigneeId, String assigneeUsername,
-                 Date dueOn, String targetType, String targetId, Long actorUserId, String actorUsername) {
+                 Date startOn, Date dueOn, String targetType, String targetId,
+                 Long actorUserId, String actorUsername) {
         def trimmedTitle = title?.trim()
         if (!trimmedTitle) {
             throw new IllegalArgumentException('title is required')
         }
         requireAssigneeId(assigneeId)
+        validateTaskDates(startOn, dueOn)
         def task = taskDao.insert(
             siteId,
             trimmedTitle,
             TaskPriority.normalize(priority),
             assigneeId,
             assigneeUsername,
+            startOn,
             dueOn,
             targetType?.trim(),
             targetId?.trim()
@@ -93,6 +101,9 @@ class TaskService {
         if (updates.containsKey('dueOn')) {
             fields.due_on = parseDueOn(updates.dueOn)
         }
+        if (updates.containsKey('startOn')) {
+            fields.start_on = parseDueOn(updates.startOn)
+        }
         if (updates.containsKey('assigneeId')) {
             fields.assignee_id = updates.assigneeId as Long
         }
@@ -106,6 +117,10 @@ class TaskService {
             fields.target_id = updates.targetId?.toString()?.trim()
         }
         if (fields) {
+            validateTaskDates(
+                fields.containsKey('start_on') ? fields.start_on : existing.start_on,
+                fields.containsKey('due_on') ? fields.due_on : existing.due_on
+            )
             taskDao.updateFields(siteId, taskId, fields)
         }
         def updated = taskDao.findById(siteId, taskId)
@@ -200,6 +215,9 @@ class TaskService {
         if (fields.containsKey('due_on')) {
             parts << after.due_on ? "Due date set to ${after.due_on}" : 'Due date cleared'
         }
+        if (fields.containsKey('start_on')) {
+            parts << after.start_on ? "Start date set to ${after.start_on}" : 'Start date cleared'
+        }
         if (fields.containsKey('assignee_id') || fields.containsKey('assignee_username')) {
             def assignee = after.assignee_username ?: after.assignee_id
             parts << "Assignee changed to ${assignee}"
@@ -235,7 +253,9 @@ class TaskService {
 
     private List<Map> toDtos(String siteId, List<Map> rows) {
         def packagesById = resolvePackagesById(siteId, rows)
-        return rows.collect { toDto(siteId, it, packagesById[it.target_id as String]) }
+        return rows.collect { row ->
+            toDto(siteId, row, packagesById[row.target_id as String])
+        }
     }
 
     private Map resolvePackagesById(String siteId, List<Map> rows) {
@@ -260,6 +280,7 @@ class TaskService {
             priority         : row.priority,
             assigneeId       : row.assignee_id,
             assigneeUsername : row.assignee_username,
+            startOn          : row.start_on,
             dueOn            : row.due_on,
             complete         : isTrue(row.complete_b),
             archived         : isTrue(row.archived_b),
@@ -277,6 +298,12 @@ class TaskService {
             }
         }
         return dto
+    }
+
+    private static void validateTaskDates(Date startOn, Date dueOn) {
+        if (startOn && dueOn && startOn.after(dueOn)) {
+            throw new IllegalArgumentException('Start date must be on or before due date')
+        }
     }
 
     private static boolean isTrue(value) {

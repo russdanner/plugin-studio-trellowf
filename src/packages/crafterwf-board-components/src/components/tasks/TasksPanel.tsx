@@ -27,7 +27,8 @@ import {
   archiveTask,
   completeTask,
   createTask,
-  listTasks,
+  extractTaskListResult,
+  listAllTasks,
   notifyTasksUpdated,
   openWorkflowPackage,
   TASK_TARGET,
@@ -35,12 +36,17 @@ import {
   updateTask,
   WorkflowTask
 } from '../../api/taskApi';
+import {
+  AssigneeMenuItem,
+  findAssigneeOption,
+  resolveAssigneeLabel,
+  TaskAssigneeOption,
+  UserAvatarLabel,
+  userLabel
+} from '../users/studioUserDisplay';
+import { organizeTasksByAssignee, TaskSortMode } from '../../utils/taskListOrganization';
 
-export interface TaskAssigneeOption {
-  id: number;
-  username: string;
-  label: string;
-}
+export type { TaskAssigneeOption };
 
 function formatDateTime(value?: string | null): string {
   if (!value) {
@@ -89,15 +95,6 @@ function dateTimeInputToApiValue(value: string | null | undefined): string | nul
   return trimmed;
 }
 
-function userLabel(user: { firstName?: string; lastName?: string; username: string }): string {
-  const name = [user.firstName, user.lastName].filter(Boolean).join(' ').trim();
-  return name ? `${name} (${user.username})` : user.username;
-}
-
-function findAssigneeOption(options: TaskAssigneeOption[], id: number, username?: string): TaskAssigneeOption | undefined {
-  return options.find((option) => option.id === id) ?? options.find((option) => option.username === username);
-}
-
 const TasksPanel = () => {
   const siteId = useActiveSiteId();
   const dispatch = useDispatch();
@@ -108,14 +105,18 @@ const TasksPanel = () => {
   const [newTitle, setNewTitle] = useState('');
   const [newPriority, setNewPriority] = useState<TaskPriority>('medium');
   const [newDueOn, setNewDueOn] = useState('');
+  const [newStartOn, setNewStartOn] = useState('');
   const [newAssigneeId, setNewAssigneeId] = useState<number | ''>('');
   const [creating, setCreating] = useState(false);
   const [assigneeOptions, setAssigneeOptions] = useState<TaskAssigneeOption[]>([]);
   const [assigneesLoading, setAssigneesLoading] = useState(false);
   const [editingDueTaskId, setEditingDueTaskId] = useState<string | null>(null);
+  const [editingStartTaskId, setEditingStartTaskId] = useState<string | null>(null);
   const [editingTitleTaskId, setEditingTitleTaskId] = useState<string | null>(null);
   const [titleDraft, setTitleDraft] = useState('');
   const [showAddForm, setShowAddForm] = useState(false);
+  const [sortBy, setSortBy] = useState<TaskSortMode>('due');
+  const [currentUserId, setCurrentUserId] = useState<number | null>(null);
 
   const assigneeById = useMemo(() => {
     const map = new Map<number, TaskAssigneeOption>();
@@ -127,12 +128,17 @@ const TasksPanel = () => {
     setAssigneesLoading(true);
     me().subscribe({
       next(currentUser) {
+        if (currentUser?.id != null) {
+          setCurrentUserId(currentUser.id);
+        }
         fetchAllUsers({ limit: 500, offset: 0 }).subscribe({
           next(users) {
             const enabled = (users ?? []).filter((user) => user.enabled !== false);
             const options = enabled.map((user) => ({
               id: user.id,
               username: user.username,
+              firstName: user.firstName,
+              lastName: user.lastName,
               label: userLabel(user)
             }));
             setAssigneeOptions(options);
@@ -149,6 +155,8 @@ const TasksPanel = () => {
               const fallback = {
                 id: currentUser.id,
                 username: currentUser.username,
+                firstName: currentUser.firstName,
+                lastName: currentUser.lastName,
                 label: userLabel(currentUser)
               };
               setAssigneeOptions([fallback]);
@@ -176,11 +184,10 @@ const TasksPanel = () => {
     }
     setLoading(true);
     setError(null);
-    listTasks(siteId, true, showArchived).subscribe({
+    listAllTasks(siteId, true, showArchived).subscribe({
       next(response) {
-        setTasks(response.response?.result?.tasks ?? []);
+        setTasks(extractTaskListResult(response));
         setLoading(false);
-        notifyTasksUpdated();
       },
       error(e) {
         console.error(e);
@@ -211,15 +218,18 @@ const TasksPanel = () => {
       undefined,
       undefined,
       newAssigneeId,
-      selectedNewAssignee?.username
+      selectedNewAssignee?.username,
+      dateTimeInputToApiValue(newStartOn) || undefined
     ).subscribe({
       next() {
         setNewTitle('');
         setNewDueOn('');
+        setNewStartOn('');
         setNewPriority('medium');
         setCreating(false);
         setShowAddForm(false);
         loadTasks();
+        notifyTasksUpdated();
       },
       error(e) {
         console.error(e);
@@ -236,6 +246,7 @@ const TasksPanel = () => {
     }).subscribe({
       next() {
         loadTasks();
+        notifyTasksUpdated();
       },
       error(e) {
         console.error(e);
@@ -247,6 +258,7 @@ const TasksPanel = () => {
     updateTask(siteId, task.id, { priority }).subscribe({
       next() {
         loadTasks();
+        notifyTasksUpdated();
       },
       error(e) {
         console.error(e);
@@ -259,6 +271,20 @@ const TasksPanel = () => {
       next() {
         setEditingDueTaskId(null);
         loadTasks();
+        notifyTasksUpdated();
+      },
+      error(e) {
+        console.error(e);
+      }
+    });
+  };
+
+  const handleStartDateChange = (task: WorkflowTask, startOn: string | null) => {
+    updateTask(siteId, task.id, { startOn: dateTimeInputToApiValue(startOn) }).subscribe({
+      next() {
+        setEditingStartTaskId(null);
+        loadTasks();
+        notifyTasksUpdated();
       },
       error(e) {
         console.error(e);
@@ -290,6 +316,7 @@ const TasksPanel = () => {
       next() {
         cancelTitleEdit();
         loadTasks();
+        notifyTasksUpdated();
       },
       error(e) {
         console.error(e);
@@ -302,6 +329,7 @@ const TasksPanel = () => {
     completeTask(siteId, taskId, complete).subscribe({
       next() {
         loadTasks();
+        notifyTasksUpdated();
       },
       error(e) {
         console.error(e);
@@ -313,6 +341,7 @@ const TasksPanel = () => {
     archiveTask(siteId, taskId, archived).subscribe({
       next() {
         loadTasks();
+        notifyTasksUpdated();
       },
       error(e) {
         console.error(e);
@@ -327,43 +356,59 @@ const TasksPanel = () => {
     }
   };
 
-  const resolveAssigneeLabel = (task: WorkflowTask): string => {
-    const option = findAssigneeOption(assigneeOptions, task.assigneeId, task.assigneeUsername);
-    if (option) {
-      return option.label;
-    }
-    return task.assigneeUsername || `User #${task.assigneeId}`;
-  };
+  const resolveAssigneeLabelForTask = (task: WorkflowTask): string =>
+    resolveAssigneeLabel(task.assigneeId, task.assigneeUsername, assigneeOptions);
 
-  if ((loading && tasks.length === 0) || (assigneesLoading && assigneeOptions.length === 0)) {
-    return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
-        <CircularProgress size={28} />
-      </Box>
-    );
-  }
+  const groupedTasks = useMemo(
+    () =>
+      organizeTasksByAssignee(tasks, sortBy, currentUserId, (group) =>
+        resolveAssigneeLabel(group.assigneeId, group.assigneeUsername, assigneeOptions)
+      ),
+    [tasks, sortBy, currentUserId, assigneeOptions]
+  );
 
-  if (error) {
-    return (
-      <Box sx={{ p: 2 }}>
-        <Typography variant="body2" color="error">
-          {error}
-        </Typography>
-      </Box>
-    );
-  }
+  const listInitialLoading =
+    (loading && tasks.length === 0) || (assigneesLoading && assigneeOptions.length === 0);
 
   return (
-    <Stack spacing={1.5} sx={{ px: 1, pb: 2, minWidth: 0, width: '100%' }}>
-      <Typography
-        variant="caption"
-        color="text.secondary"
-        sx={{ fontWeight: 600, letterSpacing: 0.06, textTransform: 'uppercase', px: 0.5 }}
-      >
-        Tasks
-      </Typography>
+    <Stack spacing={1.5} sx={{ px: 1, pb: 2, minWidth: 0, width: '100%', height: '100%', minHeight: 0 }}>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1} sx={{ px: 0.5, flexShrink: 0 }}>
+        <Typography
+          variant="caption"
+          color="text.secondary"
+          sx={{ fontWeight: 600, letterSpacing: 0.06, textTransform: 'uppercase' }}
+        >
+          Tasks
+        </Typography>
+        {!listInitialLoading && !error && tasks.length > 0 && (
+          <FormControl size="small" sx={{ minWidth: 130 }}>
+            <InputLabel id="tasks-sort-label">Sort by</InputLabel>
+            <Select
+              labelId="tasks-sort-label"
+              label="Sort by"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as TaskSortMode)}
+            >
+              <MenuItem value="due">Due date</MenuItem>
+              <MenuItem value="priority">Priority</MenuItem>
+            </Select>
+          </FormControl>
+        )}
+      </Stack>
 
-      {!showAddForm && (
+      {listInitialLoading && (
+        <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
+          <CircularProgress size={28} />
+        </Box>
+      )}
+
+      {!listInitialLoading && error && (
+        <Typography variant="body2" color="error" sx={{ px: 0.5 }}>
+          {error}
+        </Typography>
+      )}
+
+      {!listInitialLoading && !error && !showAddForm && (
         <Button
           size="small"
           sx={{ alignSelf: 'flex-start', px: 0.5, minWidth: 0 }}
@@ -373,7 +418,7 @@ const TasksPanel = () => {
         </Button>
       )}
 
-      {showAddForm && (
+      {!listInitialLoading && !error && showAddForm && (
       <Box
         sx={{
           px: 1,
@@ -424,11 +469,16 @@ const TasksPanel = () => {
                 value={newAssigneeId === '' ? '' : newAssigneeId}
                 onChange={(e) => setNewAssigneeId(e.target.value as number)}
                 disabled={assigneeOptions.length === 0}
+                renderValue={(value) => {
+                  const option = assigneeById.get(value as number);
+                  if (!option) {
+                    return '';
+                  }
+                  return <UserAvatarLabel user={option} label={option.label} size={20} typographyVariant="body2" />;
+                }}
               >
                 {assigneeOptions.map((option) => (
-                  <MenuItem key={option.id} value={option.id}>
-                    {option.label}
-                  </MenuItem>
+                  <AssigneeMenuItem key={option.id} option={option} />
                 ))}
               </Select>
             </FormControl>
@@ -438,12 +488,23 @@ const TasksPanel = () => {
             <TextField
               size="small"
               type="datetime-local"
+              label="Start date & time"
+              fullWidth
+              InputLabelProps={{ shrink: true }}
+              value={newStartOn}
+              onChange={(e) => setNewStartOn(e.target.value)}
+            />
+            <TextField
+              size="small"
+              type="datetime-local"
               label="Due date & time"
               fullWidth
               InputLabelProps={{ shrink: true }}
               value={newDueOn}
               onChange={(e) => setNewDueOn(e.target.value)}
             />
+          </Stack>
+          <Stack direction="row" spacing={1} alignItems="center" justifyContent="flex-end">
             <IconButton
               aria-label="Create task"
               color="primary"
@@ -460,6 +521,7 @@ const TasksPanel = () => {
             onClick={() => {
               setNewTitle('');
               setNewDueOn('');
+              setNewStartOn('');
               setNewPriority('medium');
               setShowAddForm(false);
             }}
@@ -470,13 +532,38 @@ const TasksPanel = () => {
       </Box>
       )}
 
-      {tasks.length === 0 ? (
+      {!listInitialLoading && !error && (
+        tasks.length === 0 ? (
         <Typography variant="body2" color="text.secondary" sx={{ px: 0.5, py: 1 }}>
-          No tasks assigned to you.
+          No tasks.
         </Typography>
       ) : (
-        <Stack spacing={1}>
-          {tasks.map((task) => (
+        <Stack spacing={1.5}>
+          {groupedTasks.map((group) => {
+            const assigneeOption = findAssigneeOption(
+              assigneeOptions,
+              group.assigneeId,
+              group.assigneeUsername
+            );
+            const groupUser = assigneeOption ?? {
+              id: group.assigneeId,
+              username: group.assigneeUsername ?? `user-${group.assigneeId}`,
+              firstName: undefined,
+              lastName: undefined,
+              label: resolveAssigneeLabel(group.assigneeId, group.assigneeUsername, assigneeOptions)
+            };
+            const groupTitle =
+              currentUserId != null && group.assigneeId === currentUserId
+                ? 'My tasks'
+                : groupUser.label;
+            return (
+              <Stack key={group.assigneeId} spacing={0.75}>
+                <Stack direction="row" alignItems="center" spacing={1} sx={{ px: 0.25 }}>
+                  <UserAvatarLabel user={groupUser} label={groupTitle} size={28} typographyVariant="subtitle2" fontWeight={600} />
+                  <Chip label={group.tasks.length} size="small" sx={{ height: 20, fontSize: '0.7rem' }} />
+                </Stack>
+                <Stack spacing={1}>
+                  {group.tasks.map((task) => (
             <Box
               key={task.id}
               sx={{
@@ -628,6 +715,43 @@ const TasksPanel = () => {
                         Created {formatDateTime(task.createdOn)}
                       </Typography>
 
+                      {editingStartTaskId === task.id ? (
+                        <TextField
+                          size="small"
+                          type="datetime-local"
+                          autoFocus
+                          disabled={task.archived}
+                          value={toDateTimeInputValue(task.startOn)}
+                          onChange={(e) => handleStartDateChange(task, e.target.value || null)}
+                          onBlur={() => setEditingStartTaskId(null)}
+                          InputLabelProps={{ shrink: true }}
+                          sx={{ maxWidth: 240, '& .MuiInputBase-input': { fontWeight: 700, py: 0.5 } }}
+                        />
+                      ) : (
+                        <Typography
+                          variant="caption"
+                          component="button"
+                          type="button"
+                          disabled={task.archived}
+                          onClick={() => !task.archived && setEditingStartTaskId(task.id)}
+                          sx={{
+                            fontWeight: 700,
+                            border: 0,
+                            bgcolor: 'transparent',
+                            p: 0,
+                            m: 0,
+                            cursor: task.archived ? 'default' : 'pointer',
+                            color: task.startOn ? 'text.primary' : 'primary.main',
+                            textAlign: 'left',
+                            textDecoration: task.archived ? 'none' : 'underline',
+                            textUnderlineOffset: 2,
+                            '&:hover': task.archived ? undefined : { color: 'primary.main' }
+                          }}
+                        >
+                          {task.startOn ? `Start ${formatDateTime(task.startOn)}` : 'Add start date'}
+                        </Typography>
+                      )}
+
                       {editingDueTaskId === task.id ? (
                         <TextField
                           size="small"
@@ -698,21 +822,52 @@ const TasksPanel = () => {
                             value={task.assigneeId}
                             onChange={(e) => handleAssigneeChange(task, e.target.value as number)}
                             disabled={task.archived}
+                            renderValue={(value) => {
+                              const option = assigneeById.get(value as number);
+                              const user = option ?? {
+                                username: task.assigneeUsername ?? `user-${task.assigneeId}`,
+                                firstName: undefined,
+                                lastName: undefined
+                              };
+                              return (
+                                <UserAvatarLabel
+                                  user={user}
+                                  label={option?.label ?? resolveAssigneeLabelForTask(task)}
+                                  size={20}
+                                  typographyVariant="body2"
+                                />
+                              );
+                            }}
                           >
                             {assigneeOptions.map((option) => (
-                              <MenuItem key={option.id} value={option.id}>
-                                {option.label}
-                              </MenuItem>
+                              <AssigneeMenuItem key={option.id} option={option} />
                             ))}
                             {!assigneeById.has(task.assigneeId) && (
-                              <MenuItem value={task.assigneeId}>{resolveAssigneeLabel(task)}</MenuItem>
+                              <MenuItem value={task.assigneeId}>
+                                <UserAvatarLabel
+                                  user={{
+                                    username: task.assigneeUsername ?? `user-${task.assigneeId}`,
+                                    firstName: undefined,
+                                    lastName: undefined
+                                  }}
+                                  label={resolveAssigneeLabelForTask(task)}
+                                  size={22}
+                                />
+                              </MenuItem>
                             )}
                           </Select>
                         </FormControl>
                       ) : (
-                        <Typography variant="caption" color="text.secondary" sx={{ alignSelf: 'center' }}>
-                          Assignee: {resolveAssigneeLabel(task)}
-                        </Typography>
+                        <UserAvatarLabel
+                          user={{
+                            username: task.assigneeUsername ?? `user-${task.assigneeId}`,
+                            firstName: undefined,
+                            lastName: undefined
+                          }}
+                          label={resolveAssigneeLabelForTask(task)}
+                          size={20}
+                          typographyVariant="caption"
+                        />
                       )}
                     </Box>
 
@@ -729,17 +884,23 @@ const TasksPanel = () => {
                 </Stack>
               </Stack>
             </Box>
-          ))}
+                  ))}
+                </Stack>
+              </Stack>
+            );
+          })}
         </Stack>
-      )}
+      ))}
 
-      <Button
-        size="small"
-        sx={{ alignSelf: 'flex-start', px: 0.5, minWidth: 0 }}
-        onClick={() => setShowArchived((prev) => !prev)}
-      >
-        {showArchived ? 'Hide archived' : 'Show archived'}
-      </Button>
+      {!listInitialLoading && !error && (
+        <Button
+          size="small"
+          sx={{ alignSelf: 'flex-start', px: 0.5, minWidth: 0 }}
+          onClick={() => setShowArchived((prev) => !prev)}
+        >
+          {showArchived ? 'Hide archived' : 'Show archived'}
+        </Button>
+      )}
     </Stack>
   );
 };

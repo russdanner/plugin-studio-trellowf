@@ -1,4 +1,4 @@
-import { Dispatch } from 'redux';
+import type { Dispatch } from 'redux';
 
 import { showEditDialog, showPreviewDialog, updatePreviewDialog } from '@craftercms/studio-ui/state/actions/dialogs';
 import { fetchContentXML } from '@craftercms/studio-ui/services/content';

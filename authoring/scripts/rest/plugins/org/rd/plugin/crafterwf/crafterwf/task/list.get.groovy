@@ -16,6 +16,13 @@ if (targetType?.trim() && targetId?.trim()) {
     ]
 }
 
+def allTasks = params.allTasks == 'true' || params.scope == 'all'
+if (allTasks) {
+    return [
+        tasks: ctx.taskService.listSiteTasks(siteId, includeComplete, includeArchived)
+    ]
+}
+
 def assigneeId = params.assigneeId ? Long.parseLong(params.assigneeId as String) : WorkflowContext.resolveUserId(applicationContext, request)
 
 return [

@@ -7,7 +7,7 @@ class SchemaMigrator {
 
     private static final Logger logger = LoggerFactory.getLogger(SchemaMigrator)
     private static final String LOCK_NAME = 'crafter_workflow_schema_migrate'
-    private static final int LATEST_SCHEMA_VERSION = 6
+    private static final int LATEST_SCHEMA_VERSION = 11
 
     private final WorkflowDb db
 
@@ -78,6 +78,41 @@ class SchemaMigrator {
                 if (currentVersion(sql) < 6) {
                     recordVersion(sql, 6, 'Audit log')
                 }
+                current = currentVersion(sql)
+                if (current < 7 || !stepActionColumnsReady(sql)) {
+                    applyV007(sql)
+                }
+                if (currentVersion(sql) < 7) {
+                    recordVersion(sql, 7, 'Step publish actions')
+                }
+                current = currentVersion(sql)
+                if (current < 8 || !stepActionTypeColumnsReady(sql)) {
+                    applyV008(sql)
+                }
+                if (currentVersion(sql) < 8) {
+                    recordVersion(sql, 8, 'Step action type and success step')
+                }
+                current = currentVersion(sql)
+                if (current < 9 || !stepAllowAddPackageColumnReady(sql)) {
+                    applyV009(sql)
+                }
+                if (currentVersion(sql) < 9) {
+                    recordVersion(sql, 9, 'Step allow add package')
+                }
+                current = currentVersion(sql)
+                if (current < 10 || !packageDueOnColumnReady(sql)) {
+                    applyV010(sql)
+                }
+                if (currentVersion(sql) < 10) {
+                    recordVersion(sql, 10, 'Package due date')
+                }
+                current = currentVersion(sql)
+                if (current < 11 || !taskStartOnColumnReady(sql)) {
+                    applyV011(sql)
+                }
+                if (currentVersion(sql) < 11) {
+                    recordVersion(sql, 11, 'Task start date')
+                }
             } finally {
                 sql.execute('SELECT RELEASE_LOCK(?)', [LOCK_NAME])
             }
@@ -106,6 +141,21 @@ class SchemaMigrator {
                 return false
             }
             if (!auditTableReady(sql)) {
+                return false
+            }
+            if (!stepActionColumnsReady(sql)) {
+                return false
+            }
+            if (!stepActionTypeColumnsReady(sql)) {
+                return false
+            }
+            if (!stepAllowAddPackageColumnReady(sql)) {
+                return false
+            }
+            if (!packageDueOnColumnReady(sql)) {
+                return false
+            }
+            if (!taskStartOnColumnReady(sql)) {
                 return false
             }
             def versionRow = sql.firstRow('SELECT MAX(version) AS v FROM ' + db.table('wf_schema_version'))
@@ -158,8 +208,32 @@ class SchemaMigrator {
                     } catch (Exception ignored) {
                         auditReady = false
                     }
+                    def stepActionsReady = false
+                    try {
+                        stepActionsReady = stepActionColumnsReady(sql)
+                    } catch (Exception ignored) {
+                        stepActionsReady = false
+                    }
+                    def stepActionTypeReady = false
+                    try {
+                        stepActionTypeReady = stepActionTypeColumnsReady(sql)
+                    } catch (Exception ignored) {
+                        stepActionTypeReady = false
+                    }
+                    def allowAddPackageReady = false
+                    try {
+                        allowAddPackageReady = stepAllowAddPackageColumnReady(sql)
+                    } catch (Exception ignored) {
+                        allowAddPackageReady = false
+                    }
+                    def packageDueOnReady = false
+                    try {
+                        packageDueOnReady = packageDueOnColumnReady(sql)
+                    } catch (Exception ignored) {
+                        packageDueOnReady = false
+                    }
                     return [
-                        installed  : version >= LATEST_SCHEMA_VERSION && commentTableReady && archiveColumnsReady && notificationReady && taskReady && auditReady,
+                        installed  : version >= LATEST_SCHEMA_VERSION && commentTableReady && archiveColumnsReady && notificationReady && taskReady && auditReady && stepActionsReady && stepActionTypeReady && allowAddPackageReady && packageDueOnReady,
                         schemaName : db.schemaName,
                         version    : version
                     ]
@@ -432,6 +506,122 @@ class SchemaMigrator {
                 )''')
         }
         logger.info('Applied crafter-workflow schema migration V006 to `{}`', db.schemaName)
+    }
+
+    private void applyV007(sql) {
+        def table = db.table('wf_workflow_step')
+        if (!columnExists(sql, 'wf_workflow_step', 'action_request_publish_staging')) {
+            sql.execute('ALTER TABLE ' + table + ' ADD COLUMN action_request_publish_staging TINYINT(1) NOT NULL DEFAULT 0')
+        }
+        if (!columnExists(sql, 'wf_workflow_step', 'action_request_publish_live')) {
+            sql.execute('ALTER TABLE ' + table + ' ADD COLUMN action_request_publish_live TINYINT(1) NOT NULL DEFAULT 0')
+        }
+        if (!columnExists(sql, 'wf_workflow_step', 'action_publish_staging')) {
+            sql.execute('ALTER TABLE ' + table + ' ADD COLUMN action_publish_staging TINYINT(1) NOT NULL DEFAULT 0')
+        }
+        if (!columnExists(sql, 'wf_workflow_step', 'action_publish_live')) {
+            sql.execute('ALTER TABLE ' + table + ' ADD COLUMN action_publish_live TINYINT(1) NOT NULL DEFAULT 0')
+        }
+        logger.info('Applied crafter-workflow schema migration V007 to `{}`', db.schemaName)
+    }
+
+    private boolean stepActionColumnsReady(sql) {
+        return columnExists(sql, 'wf_workflow_step', 'action_request_publish_staging') &&
+            columnExists(sql, 'wf_workflow_step', 'action_request_publish_live') &&
+            columnExists(sql, 'wf_workflow_step', 'action_publish_staging') &&
+            columnExists(sql, 'wf_workflow_step', 'action_publish_live')
+    }
+
+    private void applyV008(sql) {
+        def table = db.table('wf_workflow_step')
+        if (!columnExists(sql, 'wf_workflow_step', 'step_action_type')) {
+            sql.execute('ALTER TABLE ' + table + ' ADD COLUMN step_action_type VARCHAR(64) NULL')
+        }
+        if (!columnExists(sql, 'wf_workflow_step', 'step_action_success_step_id')) {
+            sql.execute('ALTER TABLE ' + table + ' ADD COLUMN step_action_success_step_id CHAR(36) NULL')
+        }
+        sql.execute(
+            'UPDATE ' + table + ' SET step_action_type = ? WHERE action_request_publish_staging = 1 AND (step_action_type IS NULL OR step_action_type = \'\')',
+            ['request_publish_staging']
+        )
+        sql.execute(
+            'UPDATE ' + table + ' SET step_action_type = ? WHERE action_request_publish_live = 1 AND (step_action_type IS NULL OR step_action_type = \'\')',
+            ['request_publish_live']
+        )
+        sql.execute(
+            'UPDATE ' + table + ' SET step_action_type = ? WHERE action_publish_staging = 1 AND (step_action_type IS NULL OR step_action_type = \'\')',
+            ['publish_staging']
+        )
+        sql.execute(
+            'UPDATE ' + table + ' SET step_action_type = ? WHERE action_publish_live = 1 AND (step_action_type IS NULL OR step_action_type = \'\')',
+            ['publish_live']
+        )
+        logger.info('Applied crafter-workflow schema migration V008 to `{}`', db.schemaName)
+    }
+
+    private boolean stepActionTypeColumnsReady(sql) {
+        return columnExists(sql, 'wf_workflow_step', 'step_action_type') &&
+            columnExists(sql, 'wf_workflow_step', 'step_action_success_step_id')
+    }
+
+    private void applyV009(sql) {
+        def table = db.table('wf_workflow_step')
+        def addedColumn = false
+        if (!columnExists(sql, 'wf_workflow_step', 'allow_add_package')) {
+            sql.execute('ALTER TABLE ' + table + ' ADD COLUMN allow_add_package TINYINT(1) NOT NULL DEFAULT 0')
+            addedColumn = true
+        }
+        if (addedColumn) {
+            sql.execute(
+                'UPDATE ' + table + ' s ' +
+                'INNER JOIN (' +
+                '  SELECT workflow_id, site_id, MIN(position) AS min_pos ' +
+                '  FROM ' + table + ' ' +
+                '  GROUP BY workflow_id, site_id' +
+                ') first_step ON s.workflow_id = first_step.workflow_id ' +
+                '  AND s.site_id = first_step.site_id ' +
+                '  AND s.position = first_step.min_pos ' +
+                'SET s.allow_add_package = 1'
+            )
+        }
+        logger.info('Applied crafter-workflow schema migration V009 to `{}`', db.schemaName)
+    }
+
+    private boolean stepAllowAddPackageColumnReady(sql) {
+        return columnExists(sql, 'wf_workflow_step', 'allow_add_package')
+    }
+
+    private void applyV010(sql) {
+        def table = db.table('wf_workflow_package')
+        if (!columnExists(sql, 'wf_workflow_package', 'due_on')) {
+            sql.execute('ALTER TABLE ' + table + ' ADD COLUMN due_on DATETIME NULL')
+        }
+        def indexName = 'idx_workflow_package_due'
+        def indexRow = sql.firstRow(
+            'SELECT COUNT(*) AS c FROM information_schema.statistics ' +
+            'WHERE LOWER(table_schema) = LOWER(?) AND LOWER(table_name) = LOWER(?) AND LOWER(index_name) = LOWER(?)',
+            [db.schemaName, 'wf_workflow_package', indexName]
+        )
+        if (!indexRow || (indexRow.c as int) == 0) {
+            sql.execute('CREATE INDEX ' + indexName + ' ON ' + table + ' (site_id, status, due_on)')
+        }
+        logger.info('Applied crafter-workflow schema migration V010 to `{}`', db.schemaName)
+    }
+
+    private boolean packageDueOnColumnReady(sql) {
+        return columnExists(sql, 'wf_workflow_package', 'due_on')
+    }
+
+    private void applyV011(sql) {
+        def table = db.table('wf_task')
+        if (!columnExists(sql, 'wf_task', 'start_on')) {
+            sql.execute('ALTER TABLE ' + table + ' ADD COLUMN start_on DATETIME NULL')
+        }
+        logger.info('Applied crafter-workflow schema migration V011 to `{}`', db.schemaName)
+    }
+
+    private boolean taskStartOnColumnReady(sql) {
+        return columnExists(sql, 'wf_task', 'start_on')
     }
 
     private boolean notificationTableReady(sql) {

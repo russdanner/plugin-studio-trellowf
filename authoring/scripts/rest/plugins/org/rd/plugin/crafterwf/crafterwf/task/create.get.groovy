@@ -10,10 +10,12 @@ def actorUserId = WorkflowContext.resolveUserId(applicationContext, request)
 def actorUsername = WorkflowContext.resolveUsername(applicationContext, request)
 def title = params.title
 def priority = params.priority
+def startOn = params.startOn ? TaskService.parseDueOn(params.startOn) : null
 def dueOn = params.dueOn ? TaskService.parseDueOn(params.dueOn) : null
 def targetType = params.targetType ?: params.target_type
 def targetId = params.targetId ?: params.target_id
 
 return ctx.taskService.createTask(
-    siteId, title, priority, assigneeId, assigneeUsername, dueOn, targetType, targetId, actorUserId, actorUsername
+    siteId, title, priority, assigneeId, assigneeUsername, startOn, dueOn,
+    targetType, targetId, actorUserId, actorUsername
 )

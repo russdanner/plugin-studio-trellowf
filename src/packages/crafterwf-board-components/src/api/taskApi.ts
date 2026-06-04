@@ -1,5 +1,6 @@
 import { get } from '@craftercms/studio-ui/utils/ajax';
-import { showWidgetDialog } from '@craftercms/studio-ui/state/actions/dialogs';
+
+import { openWorkflowBoard } from '../utils/openWorkflowBoard';
 import type { Dispatch } from 'redux';
 import { PLUGIN_SERVICE_BASE } from './workflowApi';
 
@@ -19,6 +20,7 @@ export interface WorkflowTask {
   priority: TaskPriority;
   assigneeId: number;
   assigneeUsername?: string;
+  startOn?: string;
   dueOn?: string;
   complete: boolean;
   archived: boolean;
@@ -39,6 +41,27 @@ export function notifyTasksUpdated() {
   }
 }
 
+function isTruthy(value: unknown): boolean {
+  return value === true || value === 1 || value === '1' || value === 'true';
+}
+
+export function extractTaskListResult(response: unknown): WorkflowTask[] {
+  const body = (response as { response?: { result?: { tasks?: unknown[] } } })?.response;
+  const rawTasks = body?.result?.tasks;
+  if (!Array.isArray(rawTasks)) {
+    return [];
+  }
+  return rawTasks.map((task) => {
+    const row = task as WorkflowTask;
+    return {
+      ...row,
+      complete: isTruthy(row.complete),
+      archived: isTruthy(row.archived),
+      priority: (row.priority ?? 'medium') as TaskPriority
+    };
+  });
+}
+
 export function formatDueOnForApi(value?: string | null): string | null {
   if (!value?.trim()) {
     return null;
@@ -53,17 +76,24 @@ export function formatDueOnForApi(value?: string | null): string | null {
   return trimmed;
 }
 
+/** @deprecated Use formatTaskDateForApi */
+export const formatTaskDateForApi = formatDueOnForApi;
+
 export function listTasks(
   siteId: string,
   includeComplete = true,
   includeArchived = false,
   targetType?: TaskTargetType,
-  targetId?: string
+  targetId?: string,
+  allTasks = false
 ) {
   let url =
     `${PLUGIN_SERVICE_BASE}/task/list.json?siteId=${encodeURIComponent(siteId)}` +
     `&includeComplete=${includeComplete ? 'true' : 'false'}` +
     `&includeArchived=${includeArchived ? 'true' : 'false'}`;
+  if (allTasks) {
+    url += '&allTasks=true';
+  }
   if (targetType) {
     url += `&targetType=${encodeURIComponent(targetType)}`;
   }
@@ -71,6 +101,10 @@ export function listTasks(
     url += `&targetId=${encodeURIComponent(targetId)}`;
   }
   return get(url);
+}
+
+export function listAllTasks(siteId: string, includeComplete = true, includeArchived = false) {
+  return listTasks(siteId, includeComplete, includeArchived, undefined, undefined, true);
 }
 
 export function getOpenTaskCount(siteId: string) {
@@ -86,12 +120,16 @@ export function createTask(
   targetType?: TaskTargetType,
   targetId?: string,
   assigneeId?: number,
-  assigneeUsername?: string
+  assigneeUsername?: string,
+  startOn?: string
 ) {
   let url =
     `${PLUGIN_SERVICE_BASE}/task/create.json?siteId=${encodeURIComponent(siteId)}` +
     `&title=${encodeURIComponent(title)}` +
     `&priority=${encodeURIComponent(priority)}`;
+  if (startOn) {
+    url += `&startOn=${encodeURIComponent(startOn)}`;
+  }
   if (dueOn) {
     url += `&dueOn=${encodeURIComponent(dueOn)}`;
   }
@@ -116,6 +154,7 @@ export function updateTask(
   updates: {
     title?: string;
     priority?: TaskPriority;
+    startOn?: string | null;
     dueOn?: string | null;
     targetType?: TaskTargetType;
     targetId?: string;
@@ -131,6 +170,9 @@ export function updateTask(
   }
   if (updates.priority != null) {
     url += `&priority=${encodeURIComponent(updates.priority)}`;
+  }
+  if (updates.startOn !== undefined) {
+    url += updates.startOn ? `&startOn=${encodeURIComponent(updates.startOn)}` : '&startOn=';
   }
   if (updates.dueOn !== undefined) {
     url += updates.dueOn ? `&dueOn=${encodeURIComponent(updates.dueOn)}` : '&dueOn=';
@@ -192,15 +234,9 @@ export function openWorkflowPackage(
   dispatch: Dispatch,
   workflowId: string,
   packageId: string,
-  boardTitle = 'Workflow Board'
+  boardTitle = 'Workflow'
 ) {
-  dispatch(
-    showWidgetDialog({
-      title: boardTitle,
-      extraProps: { workflowId, openPackageId: packageId },
-      widget: { id: 'org.rd.plugin.crafterwf.board' }
-    })
-  );
+  openWorkflowBoard(dispatch, boardTitle, { workflowId, openPackageId: packageId });
 }
 
 export function createPackageTask(
@@ -210,7 +246,8 @@ export function createPackageTask(
   priority: TaskPriority = 'medium',
   dueOn?: string,
   assigneeId?: number,
-  assigneeUsername?: string
+  assigneeUsername?: string,
+  startOn?: string
 ) {
   return createTask(
     siteId,
@@ -220,6 +257,7 @@ export function createPackageTask(
     TASK_TARGET.WORKFLOW_PACKAGE,
     workflowPackageId,
     assigneeId,
-    assigneeUsername
+    assigneeUsername,
+    startOn
   );
 }

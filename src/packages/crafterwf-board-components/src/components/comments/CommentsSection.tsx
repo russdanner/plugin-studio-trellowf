@@ -20,6 +20,7 @@ import { fetchAll as fetchAllUsers } from '@craftercms/studio-ui/services/users'
 
 import { WorkflowComment } from '../../api/workflowApi';
 import { extractMentionedUserIds } from '../../utils/mentionUtils';
+import { UserAvatarFromUsername, UserAvatarLabel, userLabel } from '../users/studioUserDisplay';
 
 export interface MentionUserOption {
   id: number;
@@ -36,11 +37,6 @@ function formatCommentDate(value?: string | null): string {
     return value;
   }
   return date.toLocaleString();
-}
-
-function userLabel(user: { firstName?: string; lastName?: string; username: string }): string {
-  const name = [user.firstName, user.lastName].filter(Boolean).join(' ').trim();
-  return name ? `${name} (${user.username})` : user.username;
 }
 
 function getMentionQuery(text: string, cursor: number): string | null {
@@ -196,9 +192,11 @@ const CommentsSection = ({
               }}
             >
               <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" sx={{ mb: 0.5 }}>
-                <Typography variant="caption" fontWeight={600}>
-                  {comment.authorUsername || (comment.authorId ? `User #${comment.authorId}` : 'Unknown')}
-                </Typography>
+                <UserAvatarFromUsername
+                  username={comment.authorUsername || (comment.authorId ? `user-${comment.authorId}` : 'unknown')}
+                  label={comment.authorUsername || (comment.authorId ? `User #${comment.authorId}` : 'Unknown')}
+                  size={22}
+                />
                 {comment.resolved && (
                   <Chip label="Resolved" size="small" color="success" variant="outlined" sx={{ height: 20, fontSize: '0.65rem' }} />
                 )}
@@ -335,7 +333,7 @@ const CommentsSection = ({
                       insertMention(user.username);
                     }}
                   >
-                    <Typography variant="body2">{user.label}</Typography>
+                    <UserAvatarLabel user={user} label={user.label} size={22} typographyVariant="body2" />
                   </ListItemButton>
                 ))}
               </List>
